@@ -1,4 +1,4 @@
-name: Build NoorAlMuslim APK
+name: Build Google Play AAB
 on: [push]
 jobs:
   build:
@@ -12,14 +12,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Android APK
+      - name: Build Signed AAB
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
           npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          keytool -genkey -v -keystore android/app/noor.jks -keyalg RSA -keysize 2048 -validity 10000 -alias noor -storepass Noor123456 -keypass Noor123456 -dname "CN=NoorAlMuslim, O=Noor, C=EG"
+          cd android && chmod +x gradlew
+          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/app/noor.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
       - uses: actions/upload-artifact@v4
         with:
-          name: NoorAlMuslim-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: NoorAlMuslim-GooglePlay-AAB
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/noor.jks
