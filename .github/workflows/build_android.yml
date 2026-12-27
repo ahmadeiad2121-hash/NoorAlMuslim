@@ -12,16 +12,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Android APK & AAB
+      - name: Build Android APK
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap add android
           npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug bundleRelease
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: NoorAlMuslim-Android
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          name: NoorAlMuslim-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
