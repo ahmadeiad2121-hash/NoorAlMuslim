@@ -1,4 +1,4 @@
-name: Build Google Play AAB
+name: Build Google Play AAB & APK
 on: [push]
 jobs:
   build:
@@ -12,18 +12,21 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Signed AAB
+      - name: Build Signed AAB & APK with Logo
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap add android
+          mkdir -p assets && cp www/icon.png assets/icon-only.png && cp www/icon.png assets/icon-foreground.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           npx cap sync android
           keytool -genkey -v -keystore android/app/noor.jks -keyalg RSA -keysize 2048 -validity 10000 -alias noor -storepass Noor123456 -keypass Noor123456 -dname "CN=NoorAlMuslim, O=Noor, C=EG"
           cd android && chmod +x gradlew
-          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/app/noor.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
+          ./gradlew assembleDebug bundleRelease -Pandroid.injected.signing.store.file=$PWD/app/noor.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
       - uses: actions/upload-artifact@v4
         with:
-          name: NoorAlMuslim-GooglePlay-AAB
+          name: NoorAlMuslim-Final-Release
           path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/noor.jks
