@@ -12,12 +12,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Signed AAB & APK with Logo
+      - name: Build Signed AAB & APK
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6
           npx cap add android
-          mkdir -p assets && cp www/icon.png assets/icon-only.png && cp www/icon.png assets/icon-foreground.png
+          mkdir -p assets android/app/src/main/res/raw
+          cp www/icon.png assets/icon.png
+          cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           npx cap sync android
           keytool -genkey -v -keystore android/app/noor.jks -keyalg RSA -keysize 2048 -validity 10000 -alias noor -storepass Noor123456 -keypass Noor123456 -dname "CN=NoorAlMuslim, O=Noor, C=EG"
