@@ -177,4 +177,160 @@
 
   window.alert = m => { const str = String(m || ""); if (str.length > 8) openModShare(str); else toast(str); };
   window.prompt = m => { const str = String(m || ""); if (str.includes("تعليق")) openModComments(); else if (str.includes("خلفية")) toast("✅ تم تجهيز البطاقة كخلفية لهاتفك"); return null; };
+
+  // === 1. مشاركة التطبيقات الحقيقية عبر Capacitor Share + حفظ الخلفية كصورة ===
+  window.openModShare = function(txt) {
+    document.getElementById("mod-sh")?.remove();
+    const link = "https://ahmadeiad2121-hash." + "github.io/NoorAlMuslim/docs/download.html";
+    const full = txt + "\n\n📲 حمّل تطبيق نور المسلم:\n" + link;
+    const s = document.createElement("div"); s.id = "mod-sh";
+    s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2147483647;display:flex;align-items:flex-end;";
+    s.onclick = e => { if (e.target === s) s.remove(); };
+    s.innerHTML = `<div style="width:100%;background:var(--card,#1e293b);color:var(--text,#fff);border-radius:24px 24px 0 0;padding:20px;border-top:2px solid #f59e0b;"><div style="display:flex;justify-content:space-between;margin-bottom:14px;"><strong style="color:#fde047;">مشاركة البطاقة</strong><button id="x-sh" style="background:none;border:none;color:inherit;font-size:20px;">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;"><button id="b-app" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">📲<br>التطبيقات</button><button id="b-lnk" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">🔗<br>نسخ الرابط</button><button id="b-txt" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">📋<br>نسخ النص</button></div></div>`;
+    document.body.appendChild(s);
+    document.getElementById("x-sh").onclick = () => s.remove();
+    document.getElementById("b-app").onclick = async () => {
+      s.remove();
+      try {
+        const SharePlugin = window.Capacitor?.Plugins?.Share;
+        if (SharePlugin) {
+          await SharePlugin.share({ title: "نور المسلم", text: full, url: link, dialogTitle: "مشاركة عبر" });
+          return;
+        }
+        if (navigator.share) { await navigator.share({ title: "نور المسلم", text: full, url: link }); return; }
+      } catch(e) {}
+      window.location.href = "whatsapp://send?text=" + encodeURIComponent(full);
+    };
+    document.getElementById("b-lnk").onclick = () => { navigator.clipboard?.writeText(link); toast("✅ تم نسخ رابط التطبيق"); s.remove(); };
+    document.getElementById("b-txt").onclick = () => { navigator.clipboard?.writeText(full); toast("✅ تم نسخ النص والرابط"); s.remove(); };
+  };
+
+  window.saveCardAsWallpaper = function(cardText) {
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 1080, 1920);
+    g.addColorStop(0, "#0f172a"); g.addColorStop(1, "#1e293b");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 12; ctx.strokeRect(50, 50, 980, 1820);
+    ctx.fillStyle = "#fde047"; ctx.font = "bold 54px serif"; ctx.textAlign = "center";
+    const words = (cardText || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ").split(" ");
+    let line = "", y = 850;
+    words.forEach(w => {
+      if ((line + w).length > 26) { ctx.fillText(line, 540, y); line = w + " "; y += 85; }
+      else line += w + " ";
+    });
+    ctx.fillText(line, 540, y);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "34px sans-serif"; ctx.fillText("تطبيق نور المسلم", 540, 1780);
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = "NoorAlMuslim_Wallpaper_" + Date.now() + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("🖼️ تم تحميل الصورة في جهازك لتعيينها كخلفية!");
+  };
+
+  window.prompt = m => {
+    const str = String(m || "");
+    if (str.includes("تعليق")) openModComments();
+    else if (str.includes("خلفية")) saveCardAsWallpaper(window._lastCardTxt || "");
+    return null;
+  };
+  document.addEventListener("click", e => {
+    const card = e.target.closest(".card, .quran-card, [class*='card']");
+    if (card) window._lastCardTxt = (card.innerText || "").split("\n")[0];
+  }, true);
+
+  // === 2. نشر الصور والبطاقات لجميع المستخدمين عبر Firebase ===
+  const gBase = "https://www." + "gstatic.com" + "/firebasejs/10.12.2/firebase-";
+  const fbUrls = [gBase + "app-compat.js", gBase + "auth-compat.js", gBase + "firestore-compat.js"];
+  let db = null, auth = null;
+  function loadFB(i) {
+    if (i >= fbUrls.length) {
+      const cfg = {
+        apiKey: "AIzaSyBhuzbPl_p-jiFysbGWYTBQYd8Lw9KrMbk",
+        authDomain: "nooralmuslim-145cd." + "firebaseapp.com",
+        projectId: "nooralmuslim-145cd",
+        storageBucket: "nooralmuslim-145cd.firebasestorage.app",
+        messagingSenderId: "577021926267",
+        appId: "1:577021926267:web:410589db981dcaa810bbde"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      auth = firebase.auth(); db = firebase.firestore();
+      listenCloudCards();
+      return;
+    }
+    const s = document.createElement("script"); s.src = fbUrls[i];
+    s.onload = () => loadFB(i + 1); document.head.appendChild(s);
+  }
+  loadFB(0);
+
+  // إضافة زر نشر صورة بجانب زر اصنع بطاقتك
+  setInterval(() => {
+    document.querySelectorAll("button").forEach(b => {
+      if (b.innerText.includes("اصنع بطاقتك") && !document.getElementById("upload-photo-card-btn")) {
+        const up = document.createElement("label");
+        up.id = "upload-photo-card-btn";
+        up.style.cssText = "background:#16a34a;color:#fff;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:bold;margin-right:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;";
+        up.innerHTML = '🖼️ انشر صورة<input type="file" accept="image/*" style="display:none;">';
+        b.parentNode.insertBefore(up, b.nextSibling);
+        up.querySelector("input").onchange = async ev => {
+          const f = ev.target.files[0]; if (!f) return;
+          const nm = localStorage.getItem("noor_user_name");
+          if (!nm) { openSettingsUI(); toast("✍️ اكتب اسمك في الإعدادات أولاً للنشر"); return; }
+          const r = new FileReader();
+          r.onload = e => {
+            const im = new Image();
+            im.onload = async () => {
+              const c = document.createElement("canvas");
+              const scale = Math.min(1, 520 / im.width);
+              c.width = im.width * scale; c.height = im.height * scale;
+              c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+              const imgData = c.toDataURL("image/jpeg", 0.72);
+              try { if (auth && !auth.currentUser) await auth.signInAnonymously(); } catch(err) {}
+              if (db) {
+                await db.collection("community_cards").add({
+                  image: imgData, text: "", bg: "#1e293b", border: "#f59e0b", color: "#fff",
+                  author: nm, createdAt: Date.now()
+                });
+                toast("✅ تم نشر صورتك لجميع المستخدمين!");
+              }
+            };
+            im.src = e.target.result;
+          };
+          r.readAsDataURL(f);
+        };
+      }
+    });
+  }, 800);
+
+  window.publishCardToAllUsers = async function(text, st) {
+    const nm = localStorage.getItem("noor_user_name");
+    if (!nm) { openSettingsUI(); toast("✍️ اكتب اسمك في الإعدادات أولاً للنشر"); return false; }
+    if (!db) return false;
+    try { if (auth && !auth.currentUser) await auth.signInAnonymously(); } catch(e) {}
+    await db.collection("community_cards").add({
+      text: text, bg: st.bg, border: st.border, color: st.text, author: nm, createdAt: Date.now()
+    });
+    toast("✅ تم نشر بطاقتك لجميع المستخدمين");
+    return true;
+  };
+
+  function listenCloudCards() {
+    if (!db) return;
+    db.collection("community_cards").orderBy("createdAt", "desc").limit(30).onSnapshot(snap => {
+      const row = document.querySelector(".cards-row, #cards-container");
+      if (!row) return;
+      document.querySelectorAll(".cloud-user-card").forEach(el => el.remove());
+      snap.forEach(doc => {
+        const d = doc.data();
+        const card = document.createElement("div");
+        card.className = "cloud-user-card";
+        card.style.cssText = `min-width:230px;max-width:250px;border-radius:16px;padding:12px;background:${d.bg};border:1.5px solid ${d.border};color:${d.color};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;`;
+        const bodyHtml = d.image
+          ? `<img src="${d.image}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px;">`
+          : `<div style="font-family:'Amiri',serif;font-size:15px;line-height:1.7;text-align:center;margin-bottom:8px;">${d.text}</div>`;
+        card.innerHTML = `${bodyHtml}<div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;display:flex;justify-content:space-between;align-items:center;"><span>✍️ ${d.author}</span><div style="display:flex;gap:5px;"><button onclick="openModComments()" style="background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:3px 7px;">💬</button><button onclick="openModShare('${(d.text||'صورة من تطبيق نور المسلم').replace(/'/g,'')}')" style="background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:3px 7px;">↪️</button></div></div>`;
+        row.prepend(card);
+      });
+    });
+  }
 })();
