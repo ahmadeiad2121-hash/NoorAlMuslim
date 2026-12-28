@@ -10,19 +10,37 @@
       eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9" }
     }[mode] || { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d" };
 
+    // إجبار التطبيق الأصلي على احترام الوضع المختار وعدم قلبه للوضع الليلي
+    document.body.classList.remove("dark", "light", "dark-mode", "light-mode", "eye-care");
+    document.body.classList.add(mode === "dark" ? "dark-mode" : "light-mode");
+    document.documentElement.setAttribute("data-theme", mode);
     document.documentElement.style.setProperty("--bg", map.bg);
     document.documentElement.style.setProperty("--card", map.card);
     document.documentElement.style.setProperty("--text", map.text);
 
     let st = document.getElementById("noor-theme-override");
     if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
+
+    const lightFix = (mode !== "dark") ? `
+      main > div:not(:first-child), section > div:not(:first-child),
+      main div[style*="border-radius"]:not(#hero-card):not(.hero-card):not(.cloud-user-card),
+      section div[style*="border-radius"]:not(#hero-card):not(.hero-card):not(.cloud-user-card) {
+        background: ${map.card} !important;
+        color: ${map.text} !important;
+        border: 1px solid ${map.border} !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
+      }
+      main > div:not(:first-child) *, section > div:not(:first-child) * {
+        color: ${map.text} !important;
+      }
+    ` : "";
+
     st.innerHTML = `
       html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
       body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
-      .prayer-card, .qibla-banner, .shuruq-bar, .quick-card, .surah-card, #set-scr > div > div {
-        background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important;
-      }
-      .prayer-card *, .qibla-banner *, .shuruq-bar *, .quick-card *, .surah-card *, #set-scr label, #set-scr span { color: ${map.text} !important; }
+      ${lightFix}
+      #set-scr > div > div { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
+      #set-scr label, #set-scr span, #set-scr div { color: ${map.text} !important; }
       #close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p {
         background: ${map.card} !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
       }
@@ -30,10 +48,12 @@
         background: rgba(128,128,128,0.16) !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
       }
       nav, .bottom-nav, #samsung-dock { background: ${map.card} !important; border-top: 1px solid ${map.border} !important; }
+      nav *, .bottom-nav * { color: ${map.text} !important; }
     `;
   };
   applyTheme();
-  setInterval(() => { if ((localStorage.getItem("noor_theme") || "dynamic") === "dynamic") applyTheme(); }, 30000);
+  // تثبيت الوضع المختار كل نصف ثانية لمنع السكربت الأصلي من قلبه للوضع الليلي
+  setInterval(() => { applyTheme(); }, 600);
 
   function toast(msg) {
     const t = document.createElement("div");
@@ -383,27 +403,91 @@
     s.onclick = e => { if (e.target === s) s.remove(); };
     let saved = JSON.parse(localStorage.getItem("noor_local_comments") || "[]");
 
-    const renderItem = (x, idx) => `<div style="margin-bottom:8px;padding:9px 12px;background:rgba(0,0,0,0.25);border-radius:14px;">${x.replyTo ? `<div style="background:rgba(245,158,11,0.15);border-right:3px solid #f59e0b;padding:4px 8px;border-radius:6px;margin-bottom:4px;font-size:11px;"><strong style="color:#fde047;">${x.replyTo.n}</strong><div>${x.replyTo.t}</div></div>` : ""}<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#fde047;font-size:11px;">${x.n}</strong><div style="display:flex;gap:10px;"><button data-i="${idx}" class="wa-rep" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:bold;">↩️ رد</button><button data-i="${idx}" class="wa-del" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:bold;">🗑️ حذف</button></div></div><div style="margin-top:3px;font-size:13px;">${x.t}</div></div>`;
+    const renderItem = (x, idx) => `<div data-i="${idx}" class="wa-msg-item" style="margin-bottom:9px;padding:10px 13px;background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.22);border-radius:16px;transition:transform 0.15s ease;user-select:none;position:relative;">
+      ${x.replyTo ? `<div style="background:rgba(245,158,11,0.16);border-right:3px solid #f59e0b;padding:4px 8px;border-radius:6px;margin-bottom:5px;font-size:11px;"><strong style="color:#fde047;">${x.replyTo.n}</strong><div style="opacity:0.9;">${x.replyTo.t}</div></div>` : ""}
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#fde047;font-size:11.5px;">${x.n}</strong>
+        <span style="font-size:10px;opacity:0.55;">اسحب للرد • اضغط مطولاً للحذف</span>
+      </div>
+      <div style="margin-top:4px;font-size:13.5px;line-height:1.5;">${x.t}</div>
+    </div>`;
 
-    s.innerHTML = `<div style="width:100%;height:65vh;background:#1e293b;color:#fff;border-radius:24px 24px 0 0;padding:16px;border-top:2px solid #f59e0b;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);"><strong style="color:#fde047;">💬 التعليقات والردود</strong><button id="x-cm" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div><div id="cm-box" style="flex:1;overflow-y:auto;padding:10px 0;">${saved.map(renderItem).join("")}</div><div id="wa-bar" style="display:none;background:rgba(245,158,11,0.16);border-right:3px solid #f59e0b;padding:6px 10px;border-radius:10px;margin-bottom:6px;justify-content:space-between;align-items:center;font-size:11px;"><div><strong id="wa-n" style="color:#fde047;"></strong><div id="wa-t"></div></div><button id="wa-x" style="background:none;border:none;color:#fff;">✕</button></div><div style="display:flex;gap:8px;"><input id="cm-txt" type="text" placeholder="اكتب تعليقاً أو رداً..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid #475569;background:rgba(0,0,0,0.25);color:#fff;"><button id="cm-go" style="background:#f59e0b;color:#000;border:none;border-radius:20px;padding:0 16px;font-weight:bold;">إرسال</button></div></div>`;
+    s.innerHTML = `<div style="width:100%;height:68vh;background:#1e293b;color:#fff;border-radius:24px 24px 0 0;padding:16px;border-top:2px solid #f59e0b;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <strong style="color:#fde047;">💬 التعليقات (اسحب للرد / ضغطة مطولة للحذف)</strong>
+        <button id="x-cm" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      </div>
+      <div id="cm-box" style="flex:1;overflow-y:auto;padding:10px 2px;">${saved.length ? saved.map(renderItem).join("") : "<div style='text-align:center;opacity:0.65;margin-top:30px;'>لا توجد تعليقات بعد ✨</div>"}</div>
+      <div id="wa-bar" style="display:none;background:rgba(245,158,11,0.18);border-right:3px solid #f59e0b;padding:6px 10px;border-radius:10px;margin-bottom:6px;justify-content:space-between;align-items:center;font-size:11.5px;">
+        <div><strong id="wa-n" style="color:#fde047;"></strong><div id="wa-t" style="opacity:0.9;"></div></div>
+        <button id="wa-x" style="background:none;border:none;color:#fff;font-size:16px;">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="cm-txt" type="text" placeholder="اكتب تعليقاً أو رداً..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid #475569;background:rgba(0,0,0,0.3);color:#fff;">
+        <button id="cm-go" style="background:#f59e0b;color:#000;border:none;border-radius:20px;padding:0 16px;font-weight:bold;">إرسال</button>
+      </div>
+    </div>`;
     document.body.appendChild(s);
+
+    function triggerReply(idx) {
+      const it = saved.at(idx); if (!it) return;
+      window._replyTarget = { n: it.n, t: it.t };
+      document.getElementById("wa-n").innerText = "↩️ الرد على: " + it.n;
+      document.getElementById("wa-t").innerText = it.t;
+      document.getElementById("wa-bar").style.display = "flex";
+      document.getElementById("cm-txt").focus();
+    }
+
+    function openActionPopup(idx) {
+      const it = saved.at(idx); if (!it) return;
+      document.getElementById("wa-act-pop")?.remove();
+      const pop = document.createElement("div"); pop.id = "wa-act-pop";
+      pop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;";
+      pop.onclick = e => { if (e.target === pop) pop.remove(); };
+      pop.innerHTML = `<div style="width:100%;max-width:300px;background:#0f172a;border:1.5px solid #f59e0b;border-radius:20px;padding:14px;color:#fff;">
+        <div style="font-size:12px;color:#fde047;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.t}</div>
+        <button id="pop-rep" style="width:100%;padding:11px;border-radius:12px;border:none;background:#1e293b;color:#38bdf8;font-weight:bold;margin-bottom:8px;text-align:right;">↩️ رد على الرسالة</button>
+        <button id="pop-cpy" style="width:100%;padding:11px;border-radius:12px;border:none;background:#1e293b;color:#fde047;font-weight:bold;margin-bottom:8px;text-align:right;">📋 نسخ النص</button>
+        <button id="pop-del" style="width:100%;padding:11px;border-radius:12px;border:none;background:#7f1d1d;color:#fecaca;font-weight:bold;text-align:right;">🗑️ حذف التعليق</button>
+      </div>`;
+      document.body.appendChild(pop);
+      document.getElementById("pop-rep").onclick = () => { pop.remove(); triggerReply(idx); };
+      document.getElementById("pop-cpy").onclick = () => { navigator.clipboard?.writeText(it.t); pop.remove(); toast("📋 تم نسخ التعليق"); };
+      document.getElementById("pop-del").onclick = () => {
+        saved.splice(idx, 1);
+        localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+        pop.remove();
+        refreshList();
+        toast("🗑️ تم حذف التعليق");
+      };
+    }
 
     function refreshList() {
       const box = document.getElementById("cm-box");
-      box.innerHTML = saved.map(renderItem).join("");
-      box.querySelectorAll(".wa-rep").forEach(b => b.onclick = () => {
-        const it = saved.at(Number(b.dataset.i));
-        window._replyTarget = { n: it.n, t: it.t };
-        document.getElementById("wa-n").innerText = "الرد على: " + it.n;
-        document.getElementById("wa-t").innerText = it.t;
-        document.getElementById("wa-bar").style.display = "flex";
-        document.getElementById("cm-txt").focus();
-      });
-      box.querySelectorAll(".wa-del").forEach(b => b.onclick = () => {
-        saved.splice(Number(b.dataset.i), 1);
-        localStorage.setItem("noor_local_comments", JSON.stringify(saved));
-        refreshList();
-        toast("🗑️ تم حذف التعليق");
+      box.innerHTML = saved.length ? saved.map(renderItem).join("") : "<div style='text-align:center;opacity:0.65;margin-top:30px;'>لا توجد تعليقات بعد ✨</div>";
+      box.querySelectorAll(".wa-msg-item").forEach(el => {
+        const idx = Number(el.dataset.i);
+        let startX = 0, dx = 0, pressTimer = null;
+
+        el.addEventListener("touchstart", e => {
+          startX = e.touches.item(0).clientX;
+          dx = 0;
+          pressTimer = setTimeout(() => { openActionPopup(idx); }, 520);
+        }, { passive: true });
+
+        el.addEventListener("touchmove", e => {
+          dx = e.touches.item(0).clientX - startX;
+          if (Math.abs(dx) > 10 && pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          if (Math.abs(dx) < 95) el.style.transform = `translateX(${dx}px)`;
+        }, { passive: true });
+
+        el.addEventListener("touchend", () => {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          el.style.transform = "translateX(0px)";
+          if (Math.abs(dx) > 55) triggerReply(idx);
+        });
+
+        el.oncontextmenu = e => { e.preventDefault(); openActionPopup(idx); };
       });
     }
     refreshList();
