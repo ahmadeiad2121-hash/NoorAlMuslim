@@ -16,25 +16,31 @@ jobs:
           java-version: '17'
       - name: Generate Natural Arabic Voice Alerts & Build APK V11
         run: |
+          sudo apt-get update && sudo apt-get install -y python3-pip ffmpeg
+          pip install --break-system-packages gTTS
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
-          for item in \
-            "pre_fajr:اقترب+موعد+صلاة+الفجر،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_dhuhr:اقترب+موعد+صلاة+الظهر،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_jumuah:اقترب+موعد+صلاة+الجمعة،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_asr:اقترب+موعد+صلاة+العصر،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_maghrib:اقترب+موعد+صلاة+المغرب،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_isha:اقترب+موعد+صلاة+العشاء،+متبقي+خمس+عشرة+دقيقة" \
-            "pre_eid:اقترب+موعد+صلاة+العيد،+كل+عام+وأنتم+بخير" \
-            "salat_nabi:اللهم+صل+وسلم+وبارك+على+نبينا+محمد"; do
-            name="${item%%:*}"
-            q="${item#*:}"
-            curl -s -A "Mozilla/5.0" "https://google.com{q}" -o "android/app/src/main/res/raw/${name}.mp3"
-          done
+          python3 -c '
+import os
+from gtts import gTTS
+alerts = {
+  "pre_fajr": "اقترب موعد صلاة الفجر، متبقي خمس عشرة دقيقة",
+  "pre_dhuhr": "اقترب موعد صلاة الظهر، متبقي خمس عشرة دقيقة",
+  "pre_jumuah": "اقترب موعد صلاة الجمعة، متبقي خمس عشرة دقيقة",
+  "pre_asr": "اقترب موعد صلاة العصر، متبقي خمس عشرة دقيقة",
+  "pre_maghrib": "اقترب موعد صلاة المغرب، متبقي خمس عشرة دقيقة",
+  "pre_isha": "اقترب موعد صلاة العشاء، متبقي خمس عشرة دقيقة",
+  "pre_eid": "اقترب موعد صلاة العيد، كل عام وأنتم بخير",
+  "salat_nabi": "اللهم صل وسلم وبارك على نبينا محمد"
+}
+for k, v in alerts.items():
+  gTTS(text=v, lang="ar", slow=False).save(f"/tmp/{k}.mp3")
+  os.system(f"ffmpeg -y -i /tmp/{k}.mp3 -ar 44100 -ac 1 -b:a 128k android/app/src/main/res/raw/{k}.mp3")
+'
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; c=open(p).read(); perms="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; c=c.replace("<application", perms+"<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(c)'
           sed -i 's/versionCode 1/versionCode 11/' android/app/build.gradle
