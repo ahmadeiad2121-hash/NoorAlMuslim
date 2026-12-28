@@ -1,38 +1,48 @@
 (function(){
+  function getDynamicPalette() {
+    const now = new Date();
+    const h = now.getHours() + now.getMinutes() / 60;
+    if (h >= 4.5 && h < 6.5)   return { bg:"#0f172a", card:"#1e293b", text:"#f8fafc", border:"#334155", sky:"linear-gradient(180deg,#1e1b4b,#312e81,#f59e0b)", arc:"rgba(253,224,71,0.75)", mosque:"#090d16" };
+    if (h >= 6.5 && h < 11.5)  return { bg:"#e0f2fe", card:"#ffffff", text:"#0c4a6e", border:"#bae6fd", sky:"linear-gradient(180deg,#0284c7,#38bdf8,#bae6fd)", arc:"rgba(255,255,255,0.85)", mosque:"#0369a1" };
+    if (h >= 11.5 && h < 15.5) return { bg:"#f0f9ff", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0369a1,#0ea5e9,#e0f2fe)", arc:"rgba(253,224,71,0.95)", mosque:"#0c4a6e" };
+    if (h >= 15.5 && h < 17.5) return { bg:"#fef3c7", card:"#fffbeb", text:"#451a03", border:"#fde68a", sky:"linear-gradient(180deg,#d97706,#f59e0b,#fef3c7)", arc:"rgba(255,255,255,0.9)", mosque:"#78350f" };
+    if (h >= 17.5 && h < 19.5) return { bg:"#1e1b4b", card:"#2e1065", text:"#fef3c7", border:"#5b21b6", sky:"linear-gradient(180deg,#311042,#9a3412,#f59e0b)", arc:"rgba(253,224,71,0.8)", mosque:"#090d16" };
+    return { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#090d16,#1e293b)", arc:"rgba(245,158,11,0.65)", mosque:"#05080f" };
+  }
+
   window.applyTheme = function(t) {
-    localStorage.setItem("noor_theme", t);
-    document.getElementById("noor-theme-override")?.remove();
-    let mode = t;
-    if (t === "dynamic") {
-      const hr = new Date().getHours();
-      mode = (hr >= 6 && hr < 18) ? "light" : "dark";
-    }
-    const map = {
-      dark:  { bg:"#0b1120", card:"#1e293b", text:"#f8fafc", border:"#334155" },
-      light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1" },
-      eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9" }
-    }[mode] || { bg:"#0b1120", card:"#1e293b", text:"#f8fafc", border:"#334155" };
+    if (t) localStorage.setItem("noor_theme", t);
+    const curTheme = localStorage.getItem("noor_theme") || "dynamic";
+    const map = (curTheme === "dynamic") ? getDynamicPalette() : ({
+      dark:  { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#0f172a,#1e293b)", arc:"rgba(245,158,11,0.7)", mosque:"#05080f" },
+      light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0284c7,#7dd3fc,#e0f2fe)", arc:"rgba(255,255,255,0.9)", mosque:"#0369a1" },
+      eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9", sky:"linear-gradient(180deg,#b45309,#f59e0b,#fef3c7)", arc:"rgba(255,255,255,0.85)", mosque:"#451a03" }
+    }[curTheme] || getDynamicPalette());
 
     document.documentElement.style.setProperty("--bg", map.bg);
     document.documentElement.style.setProperty("--card", map.card);
     document.documentElement.style.setProperty("--text", map.text);
-    const scr = document.getElementById("set-scr");
-    if (scr) { scr.style.background = map.bg; scr.style.color = map.text; }
 
-    const st = document.createElement("style");
-    st.id = "noor-theme-override";
+    let st = document.getElementById("noor-theme-override");
+    if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
     st.innerHTML = `
       html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
-      .card, .prayer-card, .box, .qibla-banner, .shuruq-bar, .quick-card, #set-scr > div > div, [class*="card"]:not(.cloud-user-card) {
-        background: ${map.card} !important; color: ${map.text} !important; border-color: ${map.border} !important;
+      div[class*="card"]:not(.cloud-user-card), div[class*="prayer"], div[class*="box"], div[class*="tile"], div[class*="qibla"], div[class*="shuruq"], #set-scr > div > div {
+        background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important;
       }
-      .card *, .prayer-card *, .quick-card *, .shuruq-bar *, .qibla-banner *, #set-scr label, #set-scr span { color: ${map.text} !important; }
+      div[class*="card"]:not(.cloud-user-card) *, div[class*="prayer"] *, div[class*="qibla"] *, div[class*="shuruq"] *, #set-scr label, #set-scr span {
+        color: ${map.text} !important;
+      }
+      #hero-card, .hero-card, [class*="hero"] { background: ${map.sky} !important; border: none !important; }
+      #hero-card *, .hero-card *, [class*="hero"] * { color: #ffffff !important; }
+      svg path[stroke-dasharray], svg circle[stroke-dasharray] { stroke: ${map.arc} !important; stroke-width: 2.5 !important; opacity: 1 !important; }
+      svg path[fill="#000"], svg path[fill="#000000"], svg .mosque-sil { fill: ${map.mosque} !important; }
       #set-scr input[type="text"], #set-scr input[type="email"] { background: rgba(128,128,128,0.16) !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important; }
       nav, .bottom-nav, #samsung-dock { background: ${map.card} !important; border-top: 1px solid ${map.border} !important; }
     `;
-    document.head.appendChild(st);
   };
-  applyTheme(localStorage.getItem("noor_theme") || "dynamic");
+  applyTheme();
+  setInterval(() => applyTheme(), 1500);
 
   const host = "mp3quran" + ".net";
   const reciters = [
@@ -467,8 +477,13 @@
 })();
 
 (function(){
-  function parseTime(txt, label, isMorning) {
-    const m = txt.match(new RegExp(label + "[\\s\\S]{0,25}?(\\d{1,2}):(\\d{2})\\s*(ص|م|AM|PM)?"));
+  function toEnDigits(s) {
+    return String(s || "").replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
+  }
+
+  function parseTime(rawTxt, label, isMorning) {
+    const txt = toEnDigits(rawTxt);
+    const m = txt.match(new RegExp(label + "[\\s\\S]{0,30}?(\\d{1,2}):(\\d{2})\\s*(ص|م|AM|PM)?"));
     if (!m) return null;
     let hh = parseInt(m[1], 10);
     const mm = parseInt(m[2], 10);
@@ -488,30 +503,30 @@
     } catch(e) { return false; }
   }
 
-  async function scheduleFullPrayerAlerts() {
+  async function scheduleLockscreenVoiceAlerts() {
     try {
-      const cap = window.Capacitor;
-      if (!cap || !cap.Plugins || !cap.Plugins.LocalNotifications) return;
-      const LN = cap.Plugins.LocalNotifications;
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (!LN) return;
       await LN.requestPermissions();
 
       const channels = [
-        { id: "adhan_main_v6", name: "الأذان الكامل", sound: "adhan.ogg" },
-        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
-        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
-        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
-        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
-        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
-        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah.mp3" },
-        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid.mp3" }
+        { id: "adhan_loud_v9", name: "الأذان الكامل", sound: "adhan" },
+        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
+        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
+        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
+        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib" },
+        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha" },
+        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah" },
+        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid" },
+        { id: "salawat_loud_v9", name: "الصلاة على النبي ﷺ", sound: "salat_nabi" }
       ];
       for (const ch of channels) {
-        await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, sound: ch.sound, vibration: true });
+        await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, lights: true });
       }
 
       const txt = document.body.innerText || "";
       const prayers = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
-      const sndFiles = ["pre_fajr.mp3", "pre_dhuhr.mp3", "pre_asr.mp3", "pre_maghrib.mp3", "pre_isha.mp3"];
+      const sndFiles = ["pre_fajr", "pre_dhuhr", "pre_asr", "pre_maghrib", "pre_isha"];
       const list = [];
       const now = new Date();
 
@@ -521,17 +536,17 @@
         const adhanTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), tm.hh, tm.mm, 0);
         if (adhanTime <= now) adhanTime.setDate(adhanTime.getDate() + 1);
 
-        const isFridayDhuhr = (pName === "الظهر" && adhanTime.getDay() === 5);
-        const displayName = isFridayDhuhr ? "الجمعة" : pName;
-        const chId = isFridayDhuhr ? "pre_ch_jumuah" : ("pre_ch_" + i);
-        const snd = isFridayDhuhr ? "pre_jumuah.mp3" : sndFiles[i];
+        const isFri = (pName === "الظهر" && adhanTime.getDay() === 5);
+        const disp = isFri ? "الجمعة" : pName;
+        const chId = isFri ? "pre_ch_jumuah" : ("pre_ch_" + i);
+        const snd = isFri ? "pre_jumuah" : sndFiles[i];
 
         list.push({
           id: 700 + i,
-          title: "🕌 حان الآن موعد أذان " + displayName,
+          title: "🕌 حان الآن موعد أذان " + disp,
           body: "حي على الصلاة، حي على الفلاح — تطبيق نور المسلم",
-          channelId: "adhan_main_v6",
-          sound: "adhan.ogg",
+          channelId: "adhan_loud_v9",
+          sound: "adhan",
           schedule: { at: adhanTime, allowWhileIdle: true, repeats: true, every: "day" }
         });
 
@@ -539,29 +554,41 @@
         if (preTime <= now) preTime.setDate(preTime.getDate() + 1);
         list.push({
           id: 800 + i,
-          title: "⏰ اقترب موعد صلاة " + displayName,
-          body: "متبقي 15 دقيقة على أذان " + displayName + " — استعد للصلاة",
+          title: "⏰ اقترب موعد صلاة " + disp,
+          body: "متبقي 15 دقيقة على أذان " + disp + " — استعد للصلاة",
           channelId: chId,
           sound: snd,
           schedule: { at: preTime, allowWhileIdle: true, repeats: true, every: "day" }
         });
       });
 
-      // جدولة تذكير صلاة العيد تلقائياً إذا صادف اليوم أو الغد عيد الفطر أو الأضحى
       const shuruq = parseTime(txt, "الشروق", true);
       if (shuruq) {
-        [0, 1].forEach(offsetDays => {
-          const eidDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays, shuruq.hh, shuruq.mm + 5, 0);
+        [0, 1].forEach(dOff => {
+          const eidDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dOff, shuruq.hh, shuruq.mm + 5, 0);
           if (eidDate > now && isEidDate(eidDate)) {
             list.push({
-              id: 900 + offsetDays,
+              id: 900 + dOff,
               title: "🎉 اقترب موعد صلاة العيد",
               body: "كل عام وأنتم بخير — استعد لصلاة العيد",
               channelId: "pre_ch_eid",
-              sound: "pre_eid.mp3",
+              sound: "pre_eid",
               schedule: { at: eidDate, allowWhileIdle: true }
             });
           }
+        });
+      }
+
+      for (let hr = 8; hr <= 22; hr += 2) {
+        const sTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0);
+        if (sTime <= now) sTime.setDate(sTime.getDate() + 1);
+        list.push({
+          id: 950 + hr,
+          title: "ﷺ صلِّ على الحبيب محمد",
+          body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
+          channelId: "salawat_loud_v9",
+          sound: "salat_nabi",
+          schedule: { at: sTime, allowWhileIdle: true, repeats: true, every: "day" }
         });
       }
 
@@ -571,33 +598,6 @@
       }
     } catch(e) {}
   }
-  setTimeout(scheduleFullPrayerAlerts, 3000);
-  setInterval(scheduleFullPrayerAlerts, 600000);
+  setTimeout(scheduleLockscreenVoiceAlerts, 2500);
+  setInterval(scheduleLockscreenVoiceAlerts, 300000);
 })();
-
-
-  // جدولة تذكير الصلاة على النبي ﷺ كل ساعتين (من 8 صباحاً حتى 10 مساءً)
-  (async function scheduleSalawatAlerts() {
-    try {
-      const cap = window.Capacitor;
-      if (!cap || !cap.Plugins || !cap.Plugins.LocalNotifications) return;
-      const LN = cap.Plugins.LocalNotifications;
-      await LN.createChannel({ id: "salawat_ch", name: "تذكير الصلاة على النبي ﷺ", importance: 4, sound: "salat_nabi.mp3", vibration: true });
-      const hours = [8, 10, 12, 14, 16, 18, 20, 22];
-      const now = new Date();
-      const items = hours.map((hr, idx) => {
-        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0);
-        if (dt <= now) dt.setDate(dt.getDate() + 1);
-        return {
-          id: 950 + idx,
-          title: "ﷺ صلِّ على الحبيب محمد",
-          body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
-          channelId: "salawat_ch",
-          sound: "salat_nabi.mp3",
-          schedule: { at: dt, allowWhileIdle: true, repeats: true, every: "day" }
-        };
-      });
-      await LN.cancel({ notifications: items.map(x => ({ id: x.id })) }).catch(()=>{});
-      await LN.schedule({ notifications: items });
-    } catch(e) {}
-  })();
