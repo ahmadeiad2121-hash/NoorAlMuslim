@@ -333,4 +333,75 @@
       });
     });
   }
+
+  // نافذة اختيار مكان تعيين الخلفية بنفس تصميم نور المسلم
+  window.saveCardAsWallpaper = function(cardText) {
+    document.getElementById("wp-choice-modal")?.remove();
+    const m = document.createElement("div");
+    m.id = "wp-choice-modal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:flex-end;";
+    m.onclick = e => { if (e.target === m) m.remove(); };
+    m.innerHTML = `
+      <div style="width:100%;background:linear-gradient(180deg,#1e293b,#0f172a);color:#f8fafc;border-radius:26px 26px 0 0;padding:22px 18px;border-top:2px solid #f59e0b;box-shadow:0 -10px 35px rgba(0,0,0,0.6);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong style="font-size:16px;color:#fde047;">🖼️ تعيين البطاقة كخلفية للهاتف</strong>
+          <button id="cls-wp" style="background:none;border:none;color:#cbd5e1;font-size:20px;">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:#cbd5e1;margin-top:0;margin-bottom:16px;">اختر أين تريد وضع هذه الخلفية:</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button data-loc="home" class="wp-opt" style="width:100%;padding:13px 16px;border-radius:16px;border:1.5px solid rgba(245,158,11,0.45);background:rgba(30,41,59,0.9);color:#fff;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;">
+            <span>📱 الشاشة الرئيسية (Home Screen)</span><span style="color:#f59e0b;">تعيين ←</span>
+          </button>
+          <button data-loc="lock" class="wp-opt" style="width:100%;padding:13px 16px;border-radius:16px;border:1.5px solid rgba(245,158,11,0.45);background:rgba(30,41,59,0.9);color:#fff;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;">
+            <span>🔒 شاشة القفل (Lock Screen)</span><span style="color:#f59e0b;">تعيين ←</span>
+          </button>
+          <button data-loc="both" class="wp-opt" style="width:100%;padding:14px 16px;border-radius:16px;border:none;background:linear-gradient(135deg,#b45309,#d97706);color:#fff;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(217,119,6,0.35);">
+            <span>✨ الشاشة الرئيسية وقفل الشاشة معاً</span><span>تعيين ←</span>
+          </button>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    document.getElementById("cls-wp").onclick = () => m.remove();
+
+    m.querySelectorAll(".wp-opt").forEach(btn => {
+      btn.onclick = async () => {
+        const loc = btn.getAttribute("data-loc");
+        m.remove();
+        const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, 1080, 1920);
+        g.addColorStop(0, "#0f172a"); g.addColorStop(1, "#1e293b");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 12; ctx.strokeRect(55, 55, 970, 1810);
+        ctx.fillStyle = "#fde047"; ctx.font = "bold 46px serif"; ctx.textAlign = "center";
+        ctx.fillText("﷽", 540, 320);
+        ctx.font = "bold 54px serif";
+        const words = (cardText || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ").split(" ");
+        let line = "", y = 820;
+        words.forEach(w => {
+          if ((line + w).length > 25) { ctx.fillText(line, 540, y); line = w + " "; y += 85; }
+          else line += w + " ";
+        });
+        ctx.fillText(line, 540, y);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "32px sans-serif"; ctx.fillText("تطبيق نور المسلم", 540, 1770);
+        const dataUrl = c.toDataURL("image/png");
+        const b64 = dataUrl.split(",")[1];
+
+        try {
+          const WP = window.Capacitor?.Plugins?.Wallpaper;
+          if (WP && WP.setImage) {
+            await WP.setImage({ base64: b64, data: b64, screen: loc });
+            toast("✅ تم تعيين الخلفية بنجاح!");
+            return;
+          }
+        } catch(e) {}
+
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "NoorAlMuslim_" + loc + "_" + Date.now() + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("🖼️ تم حفظ الخلفية في هاتفك بنجاح!");
+      };
+    });
+  };
 })();
