@@ -27,8 +27,8 @@ jobs:
           sed -i 's/versionCode 1/versionCode 4/' android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew
-          ./gradlew assembleDebug -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/debug/app-debug.apk ../NoorAlMuslim_PRO_V4.apk
+          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V4.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v4.0
