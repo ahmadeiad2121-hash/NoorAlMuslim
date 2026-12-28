@@ -398,12 +398,13 @@
     if (b && (b.innerText.includes("اصنع بطاقتك") || b.innerText.includes("انشر صورة"))) { e.preventDefault(); e.stopPropagation(); openFancyCardStudio(); }
   }, true);
 
-  window.openModComments = () => {
+  window.openModComments = (cid) => {
+    cid = cid || "global_card";
     document.getElementById("mod-cm")?.remove(); window._replyTarget = null;
     const s = document.createElement("div"); s.id = "mod-cm";
     s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:2147483647;display:flex;align-items:flex-end;";
     s.onclick = e => { if (e.target === s) s.remove(); };
-    let saved = JSON.parse(localStorage.getItem("noor_local_comments") || "[]");
+    let saved = getCardStats(cid).comments || [];
 
     const renderItem = (x, idx) => `<div data-i="${idx}" class="wa-msg-item" style="margin-bottom:9px;padding:10px 13px;background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.22);border-radius:16px;transition:transform 0.15s ease;user-select:none;position:relative;">
       ${x.replyTo ? `<div style="background:rgba(245,158,11,0.16);border-right:3px solid #f59e0b;padding:4px 8px;border-radius:6px;margin-bottom:5px;font-size:11px;"><strong style="color:#fde047;">${x.replyTo.n}</strong><div style="opacity:0.9;">${x.replyTo.t}</div></div>` : ""}
@@ -457,7 +458,7 @@
       document.getElementById("pop-cpy").onclick = () => { navigator.clipboard?.writeText(it.t); pop.remove(); toast("📋 تم نسخ التعليق"); };
       document.getElementById("pop-del").onclick = () => {
         saved.splice(idx, 1);
-        localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+        const _st = getCardStats(cid); _st.comments = saved; saveCardStats(cid, _st); updateCardCommentBadge(cid);
         pop.remove();
         refreshList();
         toast("🗑️ تم حذف التعليق");
@@ -500,7 +501,7 @@
       const v = document.getElementById("cm-txt").value.trim(); if (!v) return;
       const n = localStorage.getItem("noor_user_name") || "مستخدم نور المسلم";
       saved.push({ n, t: v, replyTo: window._replyTarget });
-      localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+      const _st = getCardStats(cid); _st.comments = saved; saveCardStats(cid, _st); updateCardCommentBadge(cid);
       document.getElementById("cm-txt").value = "";
       window._replyTarget = null;
       document.getElementById("wa-bar").style.display = "none";
@@ -760,3 +761,60 @@
     }
   };
   setTimeout(() => checkLightOtaUpdate(true), 4500);
+
+
+  // === نظام عداد الإعجابات وعداد التعليقات التفاعلي لكل بطاقة (إصدار 2.1) ===
+  window.getCardStats = function(cid) {
+    const all = JSON.parse(localStorage.getItem("noor_card_stats") || "{}");
+    return all[cid] || { likes: 0, liked: false, comments: [] };
+  };
+  window.saveCardStats = function(cid, st) {
+    const all = JSON.parse(localStorage.getItem("noor_card_stats") || "{}");
+    all[cid] = st;
+    localStorage.setItem("noor_card_stats", JSON.stringify(all));
+  };
+
+  window.toggleCardLike = function(cid, btnEl) {
+    const st = getCardStats(cid);
+    st.liked = !st.liked;
+    st.likes = Math.max(0, (st.likes || 0) + (st.liked ? 1 : -1));
+    saveCardStats(cid, st);
+    if (btnEl) {
+      btnEl.innerHTML = `${st.liked ? "❤️" : "🤍"} <span>${st.likes}</span>`;
+      btnEl.style.borderColor = st.liked ? "#ef4444" : "rgba(255,255,255,0.25)";
+    }
+  };
+
+  window.updateCardCommentBadge = function(cid) {
+    const st = getCardStats(cid);
+    const cnt = (st.comments || []).length;
+    document.querySelectorAll(`.cm-cnt-badge[data-cid="${cid}"]`).forEach(el => {
+      el.innerText = cnt > 0 ? String(cnt) : "0";
+    });
+  };
+
+  // ربط عدادات اللايكات والتعليقات بجميع البطاقات الموجودة في الشاشة
+  setInterval(() => {
+    document.querySelectorAll(".cloud-user-card, .card-item, [class*='cards-row'] > div").forEach((card, idx) => {
+      if (card.dataset.statsBound === "1") return;
+      card.dataset.statsBound = "1";
+      const cid = card.dataset.cid || ("card_" + idx + "_" + (card.innerText || "").trim().slice(0, 12));
+      card.dataset.cid = cid;
+      const st = getCardStats(cid);
+
+      // تحديث أي زر تعليق موجود ليحمل العداد
+      const cmBtn = card.querySelector("button[onclick*='openModComments']");
+      if (cmBtn) {
+        cmBtn.setAttribute("onclick", `openModComments('${cid}')`);
+        cmBtn.innerHTML = `💬 <span class="cm-cnt-badge" data-cid="${cid}">${(st.comments || []).length}</span>`;
+        if (!card.querySelector(".like-cnt-btn")) {
+          const lk = document.createElement("button");
+          lk.className = "like-cnt-btn";
+          lk.style.cssText = `background:rgba(0,0,0,0.4);color:#fff;border:1px solid ${st.liked ? "#ef4444" : "rgba(255,255,255,0.25)"};border-radius:8px;padding:3px 7px;font-size:11px;display:inline-flex;align-items:center;gap:3px;`;
+          lk.innerHTML = `${st.liked ? "❤️" : "🤍"} <span>${st.likes || 0}</span>`;
+          lk.onclick = (e) => { e.stopPropagation(); toggleCardLike(cid, lk); };
+          cmBtn.parentNode.insertBefore(lk, cmBtn);
+        }
+      }
+    });
+  }, 800);
