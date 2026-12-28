@@ -16,7 +16,9 @@
     { name: "الشيخ أحمد العجمي", offline: false, url: "https://mp3quran.net" },
     { name: "الشيخ محمود علي البنا", offline: false, url: "https://mp3quran.net" }
   ];
+
   let current = reciters[0];
+  let lastSurahNum = "001";
 
   function buildCustomDropdown() {
     const sel = document.querySelector("#page-quran select, #reciter-select");
@@ -53,6 +55,10 @@
     });
   }
 
+  function getAudioUrl(reciter, num) {
+    return reciter.offline ? (reciter.url + num + ".ogg") : (reciter.url + num + ".mp3");
+  }
+
   window.selectProReciter = function(idx) {
     current = reciters[idx];
     const badge = current.offline
@@ -62,14 +68,17 @@
     document.getElementById("reciter-menu").style.display = "none";
 
     const audio = document.querySelector("audio:not(#adhan-player)");
-    if (audio && audio.src) {
-      const m = audio.src.match(/(\d{3})\.(ogg|mp3)/);
-      if (m) {
-        const num = m[1];
-        const wasPlaying = !audio.paused;
-        audio.src = current.offline ? `${current.url}${num}.ogg` : `${current.url}${num}.mp3`;
-        if (wasPlaying) audio.play().catch(()=>{});
-      }
+    if (audio) {
+      const m = (audio.src || "").match(/(\d{3})\.(ogg|mp3)/);
+      if (m) lastSurahNum = m[1];
+      audio.removeAttribute("crossorigin");
+      audio.src = getAudioUrl(current, lastSurahNum);
+      audio.load();
+      audio.play().catch(() => {
+        if (!current.offline && !navigator.onLine) {
+          alert("⚠️ يرجى الاتصال بالإنترنت للاستماع لتلاوة " + current.name);
+        }
+      });
     }
   };
 
@@ -80,9 +89,10 @@
         if (this.id !== "adhan-player" && typeof val === "string") {
           const m = val.match(/(\d{3})\.(ogg|mp3)/);
           if (m) {
-            const num = m[1];
-            val = current.offline ? `${current.url}${num}.ogg` : `${current.url}${num}.mp3`;
+            lastSurahNum = m[1];
+            val = getAudioUrl(current, lastSurahNum);
           }
+          this.removeAttribute("crossorigin");
         }
         origSrcDesc.set.call(this, val);
       },
