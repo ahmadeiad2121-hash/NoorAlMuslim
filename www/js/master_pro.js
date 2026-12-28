@@ -1,44 +1,51 @@
 (function(){
   window.applyTheme = function(t) {
-    if (t) localStorage.setItem("noor_theme", t);
-    const cur = localStorage.getItem("noor_theme") || "dynamic";
+    if (t) {
+      localStorage.setItem("noor_theme", t);
+      localStorage.setItem("theme", t === "dark" ? "dark" : "light");
+    }
+    const cur = localStorage.getItem("noor_theme") || "light";
     const hr = new Date().getHours();
     const mode = (cur === "dynamic") ? ((hr >= 6 && hr < 18) ? "light" : "dark") : cur;
     const map = {
       dark:  { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d" },
       light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1" },
       eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9" }
-    }[mode] || { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d" };
+    }[mode] || { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1" };
 
-    // إجبار التطبيق الأصلي على احترام الوضع المختار وعدم قلبه للوضع الليلي
-    document.body.classList.remove("dark", "light", "dark-mode", "light-mode", "eye-care");
-    document.body.classList.add(mode === "dark" ? "dark-mode" : "light-mode");
+    // إجبار التطبيق الأصلي على عدم قلب الوضع إلى الأسود تلقائياً
+    if (localStorage.getItem("theme") !== (mode === "dark" ? "dark" : "light")) {
+      localStorage.setItem("theme", mode === "dark" ? "dark" : "light");
+    }
+    document.body.classList.remove("dark", "dark-mode", "night-mode");
+    if (mode === "dark") document.body.classList.add("dark", "dark-mode");
     document.documentElement.setAttribute("data-theme", mode);
     document.documentElement.style.setProperty("--bg", map.bg);
     document.documentElement.style.setProperty("--card", map.card);
     document.documentElement.style.setProperty("--text", map.text);
 
+    // تلوين كل البطاقات الداكنة مباشرة في الوضع النهاري ووضع راحة العين مع استثناء اللوحة العلوية
+    if (mode !== "dark") {
+      document.querySelectorAll("main div, section div").forEach(el => {
+        if (el.id === "hero-card" || el.closest("#hero-card") || el.classList.contains("hero-card") || el.closest(".hero-card") || el.classList.contains("cloud-user-card") || el.closest(".cloud-user-card") || el.closest("#set-scr")) return;
+        const bg = getComputedStyle(el).backgroundColor;
+        if (bg === "rgb(15, 23, 42)" || bg === "rgb(22, 32, 50)" || bg === "rgb(30, 41, 59)" || bg === "rgb(9, 13, 22)" || bg === "rgb(17, 24, 39)") {
+          el.style.setProperty("background", map.card, "important");
+          el.style.setProperty("background-color", map.card, "important");
+          el.style.setProperty("color", map.text, "important");
+          el.style.setProperty("border", "1px solid " + map.border, "important");
+          el.querySelectorAll("*").forEach(ch => {
+            if (!ch.closest("svg")) ch.style.setProperty("color", map.text, "important");
+          });
+        }
+      });
+    }
+
     let st = document.getElementById("noor-theme-override");
     if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
-
-    const lightFix = (mode !== "dark") ? `
-      main > div:not(:first-child), section > div:not(:first-child),
-      main div[style*="border-radius"]:not(#hero-card):not(.hero-card):not(.cloud-user-card),
-      section div[style*="border-radius"]:not(#hero-card):not(.hero-card):not(.cloud-user-card) {
-        background: ${map.card} !important;
-        color: ${map.text} !important;
-        border: 1px solid ${map.border} !important;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
-      }
-      main > div:not(:first-child) *, section > div:not(:first-child) * {
-        color: ${map.text} !important;
-      }
-    ` : "";
-
     st.innerHTML = `
       html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
       body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
-      ${lightFix}
       #set-scr > div > div { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
       #set-scr label, #set-scr span, #set-scr div { color: ${map.text} !important; }
       #close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p {
@@ -52,8 +59,7 @@
     `;
   };
   applyTheme();
-  // تثبيت الوضع المختار كل نصف ثانية لمنع السكربت الأصلي من قلبه للوضع الليلي
-  setInterval(() => { applyTheme(); }, 600);
+  setInterval(() => { applyTheme(); }, 400);
 
   function toast(msg) {
     const t = document.createElement("div");
