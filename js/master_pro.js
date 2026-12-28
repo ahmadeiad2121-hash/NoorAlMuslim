@@ -2,21 +2,33 @@
   window.applyTheme = function(t) {
     localStorage.setItem("noor_theme", t);
     document.getElementById("noor-theme-override")?.remove();
-    if (t === "dynamic") return;
+    let mode = t;
+    if (t === "dynamic") {
+      const hr = new Date().getHours();
+      mode = (hr >= 6 && hr < 18) ? "light" : "dark";
+    }
     const map = {
       dark:  { bg:"#0b1120", card:"#1e293b", text:"#f8fafc", border:"#334155" },
       light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1" },
       eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9" }
-    }[t];
-    if (!map) return;
+    }[mode] || { bg:"#0b1120", card:"#1e293b", text:"#f8fafc", border:"#334155" };
+
+    document.documentElement.style.setProperty("--bg", map.bg);
+    document.documentElement.style.setProperty("--card", map.card);
+    document.documentElement.style.setProperty("--text", map.text);
+    const scr = document.getElementById("set-scr");
+    if (scr) { scr.style.background = map.bg; scr.style.color = map.text; }
+
     const st = document.createElement("style");
     st.id = "noor-theme-override";
     st.innerHTML = `
-      body, #app, main, .page { background: ${map.bg} !important; color: ${map.text} !important; }
-      .card, .prayer-card, .box, .qibla-banner, .shuruq-bar, .quick-card, [class*="card"] {
+      html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
+      .card, .prayer-card, .box, .qibla-banner, .shuruq-bar, .quick-card, #set-scr > div > div, [class*="card"]:not(.cloud-user-card) {
         background: ${map.card} !important; color: ${map.text} !important; border-color: ${map.border} !important;
       }
-      .card *, .prayer-card *, .quick-card *, .shuruq-bar *, .qibla-banner * { color: ${map.text} !important; }
+      .card *, .prayer-card *, .quick-card *, .shuruq-bar *, .qibla-banner *, #set-scr label, #set-scr span { color: ${map.text} !important; }
+      #set-scr input[type="text"], #set-scr input[type="email"] { background: rgba(128,128,128,0.16) !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important; }
+      nav, .bottom-nav, #samsung-dock { background: ${map.card} !important; border-top: 1px solid ${map.border} !important; }
     `;
     document.head.appendChild(st);
   };
@@ -115,7 +127,7 @@
       if (m) {
         const want = window._curRec.off ? (window._curRec.url + m[1] + ".ogg") : (window._curRec.url + m[1] + ".mp3");
         if (!(au.src || "").endsWith(want)) {
-          const wp = !au.paused; au.pause(); au.removeAttribute("crossorigin"); au.src = want; au.load();
+          const wp = !au.paused; au.pause(); au.removeAttribute("crossorigin"); au.preload = "auto"; au.src = want; au.load(); au.play().catch(()=>{});
           if (wp || window._forceRecPlay) { window._forceRecPlay = false; au.play().catch(()=>{}); }
         }
       }
@@ -151,21 +163,27 @@
     const fs = localStorage.getItem("noor_font_scale") || "22";
     const s = document.createElement("div"); s.id = "set-scr";
     s.style.cssText = "position:fixed;inset:0;background:var(--bg,#0f172a);color:var(--text,#f8fafc);z-index:2147483646;overflow-y:auto;padding:18px 16px 90px;";
-    s.innerHTML = `<div style="max-width:440px;margin:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong><button id="cls-set" style="background:var(--card,#1e293b);border:1px solid #f59e0b;color:inherit;border-radius:12px;padding:6px 14px;">✕ إغلاق</button></div><div style="background:var(--card,#1e293b);border:1.5px solid rgba(245,158,11,0.5);border-radius:24px;padding:22px 16px;text-align:center;margin-bottom:16px;"><div id="av-prev" style="margin-bottom:10px;">${avImg(av, 90)}</div><div style="font-weight:bold;font-size:17px;color:#fde047;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div><label style="background:#334155;color:#fde047;padding:7px 14px;border-radius:12px;font-size:12px;display:inline-block;margin-bottom:14px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label><input id="in-nm" type="text" value="${nm}" placeholder="الاسم (يظهر للناس)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;margin-bottom:8px;"><input id="in-em" type="email" value="${em}" placeholder="البريد الإلكتروني (اختياري)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;"></div><div style="background:var(--card,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:18px 16px;margin-bottom:16px;"><strong style="color:#f59e0b;display:block;margin-bottom:12px;">🎨 أوضاع الشاشة والمظهر</strong><button data-t="dynamic" class="t-b" style="width:100%;padding:11px;border-radius:12px;border:2px solid #f59e0b;background:linear-gradient(90deg,#0284c7,#0f172a);color:#fff;font-weight:bold;margin-bottom:8px;">✨ الوضع الديناميكي التلقائي (مُوصى به)</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;"><button data-t="dark" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #f59e0b;background:#0f172a;color:#fde047;font-weight:bold;font-size:12px;">🌙 الليلي</button><button data-t="light" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:bold;font-size:12px;">☀️ النهار</button><button data-t="eye" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #d97706;background:#f5eedc;color:#3b2f1e;font-weight:bold;font-size:12px;">👁️ العين</button></div><label style="font-size:13px;">حجم خط المصحف: <strong id="f-lbl">${fs}px</strong></label><input id="f-rng" type="range" min="16" max="34" value="${fs}" style="width:100%;margin-top:6px;"></div><button id="sv-set" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button></div>`;
+    s.innerHTML = `<div style="max-width:440px;margin:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong><button id="cls-set" style="background:var(--card,#1e293b);border:1px solid #f59e0b;color:inherit;border-radius:12px;padding:6px 14px;">✕ إغلاق</button></div><div style="background:var(--card,#1e293b);border:1.5px solid rgba(245,158,11,0.5);border-radius:24px;padding:22px 16px;text-align:center;margin-bottom:16px;"><div id="av-prev" style="margin-bottom:10px;">${avImg(av, 90)}</div><div style="font-weight:bold;font-size:17px;color:#fde047;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div><label style="background:#334155;color:#fde047;padding:7px 14px;border-radius:12px;font-size:12px;display:inline-block;margin-bottom:14px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label><input id="in-nm" type="text" value="${nm}" placeholder="الاسم (يظهر للناس)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;margin-bottom:8px;"><input id="in-em" type="email" value="${em}" placeholder="البريد الإلكتروني (اختياري)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;"></div><div style="background:var(--card,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:18px 16px;margin-bottom:16px;"><strong style="color:#f59e0b;display:block;margin-bottom:12px;">🎨 أوضاع الشاشة والمظهر</strong><button data-t="dynamic" class="t-b" style="width:100%;padding:11px;border-radius:12px;border:2px solid #f59e0b;background:linear-gradient(90deg,#0284c7,#0f172a);color:#fff;font-weight:bold;margin-bottom:8px;">✨ الوضع الديناميكي التلقائي (مُوصى به)</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;"><button data-t="dark" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #f59e0b;background:#0f172a;color:#fde047;font-weight:bold;font-size:12px;">🌙 الليلي</button><button data-t="light" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:bold;font-size:12px;">☀️ النهار</button><button data-t="eye" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #d97706;background:#f5eedc;color:#3b2f1e;font-weight:bold;font-size:12px;">👁️ العين</button></div><label style="font-size:13px;">حجم خط المصحف: <strong id="f-lbl">${fs}px</strong></label><input id="f-rng" type="range" min="16" max="36" value="${fs}" style="width:100%;margin-top:6px;"><div id="ayah-preview-box" style="margin-top:10px;padding:12px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px dashed #f59e0b;text-align:center;font-family:'Amiri',serif;font-size:${fs}px;line-height:1.9;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div></div><button id="sv-set" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button></div>`;
     document.body.appendChild(s);
     document.getElementById("cls-set").onclick = () => s.remove();
     s.querySelectorAll(".t-b").forEach(b => b.onclick = () => applyTheme(b.dataset.t));
-    document.getElementById("f-rng").oninput = e => { localStorage.setItem("noor_font_scale", e.target.value); document.getElementById("f-lbl").innerText = e.target.value + "px"; document.querySelectorAll(".ayah-text,#quran-text").forEach(x => x.style.fontSize = e.target.value + "px"); };
+    document.getElementById("f-rng").oninput = e => { localStorage.setItem("noor_font_scale", e.target.value); document.getElementById("f-lbl").innerText = e.target.value + "px"; const pv = document.getElementById("ayah-preview-box"); if (pv) pv.style.fontSize = e.target.value + "px"; document.querySelectorAll(".ayah-text,.ayah-item,.ayah-box,#quran-text,.surah-content").forEach(x => x.style.setProperty("font-size", e.target.value + "px", "important")); };
     document.getElementById("av-file").onchange = e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = ev => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 96; c.height = 96; c.getContext("2d").drawImage(im,0,0,96,96); window._tmpAv = c.toDataURL("image/jpeg",0.75); document.getElementById("av-prev").innerHTML = avImg(window._tmpAv, 90); }; im.src = ev.target.result; }; r.readAsDataURL(f);
     };
+    const nmInp = document.getElementById("in-nm");
+    const emInp = document.getElementById("in-em");
+    if (nmInp) nmInp.oninput = () => localStorage.setItem("noor_user_name", nmInp.value.trim());
+    if (emInp) emInp.oninput = () => localStorage.setItem("noor_user_email", emInp.value.trim());
     document.getElementById("sv-set").onclick = () => {
-      const n = document.getElementById("in-nm").value.trim(); const m = document.getElementById("in-em").value.trim();
-      if (n.length >= 2) localStorage.setItem("noor_user_name", n);
-      if (m) localStorage.setItem("noor_user_email", m);
+      const n = (nmInp ? nmInp.value : "").trim();
+      const m = (emInp ? emInp.value : "").trim();
+      localStorage.setItem("noor_user_name", n);
+      localStorage.setItem("noor_user_email", m);
       if (window._tmpAv) localStorage.setItem("noor_user_avatar", window._tmpAv);
       s.remove();
+      toast("✅ تم حفظ الاسم والإعدادات بنجاح!");
     };
   };
 
