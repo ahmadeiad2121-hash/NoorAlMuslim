@@ -729,36 +729,62 @@
 
   window.checkLightOtaUpdate = async function(silent) {
     try {
-      if (!silent) toast("🔍 جاري البحث عن تحديثات خفيفة...");
+      if (!silent) toast("🔍 جاري البحث عن تحديثات...");
       const r = await fetch(RAW_BASE + "version.json?t=" + Date.now());
       if (!r.ok) return;
       const info = await r.json();
       const activeVer = localStorage.getItem("noor_ota_ver") || window.CURRENT_NOOR_VER;
+
       if (info.version && info.version !== activeVer) {
         document.getElementById("ota-modal")?.remove();
         const m = document.createElement("div"); m.id = "ota-modal";
         m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;";
-        m.innerHTML = `<div style="width:100%;max-width:350px;background:#1e293b;color:#fff;border:2px solid #f59e0b;border-radius:24px;padding:20px;text-align:center;">
+        m.innerHTML = `<div style="width:100%;max-width:355px;background:#1e293b;color:#fff;border:2px solid #f59e0b;border-radius:24px;padding:20px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.6);">
           <div style="font-size:34px;margin-bottom:6px;">🚀</div>
-          <strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">يتوفر تحديث خفيف (${info.title})</strong>
-          <div style="background:rgba(22,163,74,0.2);border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:10px;">حجم التحديث: ${info.size || "35 KB"} فقط!</div>
+          <strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">يتوفر تحديث جديد (${info.title})</strong>
+          <div style="background:rgba(22,163,74,0.2);border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:10px;">حجم التحديث: ${info.size || "40 KB"} فقط</div>
           <p style="font-size:13px;opacity:0.9;margin-bottom:16px;line-height:1.6;">${info.notes || "تحسينات ومميزات جديدة في التطبيق"}</p>
-          <button id="ota-go-btn" style="width:100%;padding:12px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;margin-bottom:8px;">⚡ تنزيل وتثبيت التحديث الآن</button>
-          <button id="ota-later-btn" style="width:100%;padding:9px;border-radius:12px;border:none;background:transparent;color:#94a3b8;font-size:13px;">لاحقاً</button>
+          <button id="ota-now-btn" style="width:100%;padding:12px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:14.5px;margin-bottom:8px;">⚡ تحديث الآن</button>
+          <button id="ota-bg-btn" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.2);color:#7dd3fc;font-weight:bold;font-size:13.5px;margin-bottom:8px;">📥 التحديث في الخلفية أثناء الاستخدام</button>
+          <button id="ota-later-btn" style="width:100%;padding:8px;border-radius:12px;border:none;background:transparent;color:#94a3b8;font-size:13px;">لاحقاً</button>
         </div>`;
         document.body.appendChild(m);
-        document.getElementById("ota-later-btn").onclick = () => m.remove();
-        document.getElementById("ota-go-btn").onclick = async () => {
-          document.getElementById("ota-go-btn").innerText = "⏳ جاري تنزيل الـ 35 KB...";
+
+        async function downloadOtaPayload(inBackground) {
+          if (inBackground) {
+            m.remove();
+            toast("📥 جاري تنزيل التحديث في الخلفية...");
+          } else {
+            document.getElementById("ota-now-btn").innerText = "⏳ جاري التنزيل والتثبيت...";
+          }
           const cr = await fetch(RAW_BASE + "www/js/master_pro.js?t=" + Date.now());
           const newCode = await cr.text();
           if (newCode && newCode.length > 500) {
             localStorage.setItem("noor_ota_code", newCode);
             localStorage.setItem("noor_ota_ver", info.version);
-            toast("✅ تم التحديث إلى " + info.title + " بنجاح!");
-            setTimeout(() => location.reload(), 900);
+            if (!inBackground) {
+              toast("✅ تم التحديث إلى " + info.title + " بنجاح!");
+              setTimeout(() => location.reload(), 800);
+            } else {
+              // إظهار شريط إشعار اكتمال التنزيل (تطبيق الآن / لاحقاً)
+              document.getElementById("ota-ready-banner")?.remove();
+              const bn = document.createElement("div"); bn.id = "ota-ready-banner";
+              bn.style.cssText = "position:fixed;bottom:76px;left:12px;right:12px;background:#0f172a;color:#fff;border:2px solid #22c55e;border-radius:18px;padding:12px 14px;z-index:2147483647;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.65);";
+              bn.innerHTML = `<div style="font-size:12.5px;"><strong style="color:#4ade80;display:block;">✅ اكتمل تنزيل ${info.title}</strong><span style="opacity:0.85;">جاهز للتطبيق الآن</span></div>
+                <div style="display:flex;gap:6px;">
+                  <button id="bn-apply" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:bold;font-size:12px;">🚀 تطبيق</button>
+                  <button id="bn-later" style="background:#334155;color:#cbd5e1;border:none;border-radius:10px;padding:7px 10px;font-size:12px;">لاحقاً</button>
+                </div>`;
+              document.body.appendChild(bn);
+              document.getElementById("bn-apply").onclick = () => { bn.remove(); location.reload(); };
+              document.getElementById("bn-later").onclick = () => { bn.remove(); toast("📌 سيُطبّق التحديث تلقائياً عند فتح التطبيق مرة أخرى"); };
+            }
           }
-        };
+        }
+
+        document.getElementById("ota-later-btn").onclick = () => m.remove();
+        document.getElementById("ota-now-btn").onclick = () => downloadOtaPayload(false);
+        document.getElementById("ota-bg-btn").onclick = () => downloadOtaPayload(true);
       } else if (!silent) {
         toast("✅ تطبيقك محدّث على آخر إصدار (" + activeVer + ")");
       }
