@@ -1,4 +1,27 @@
 (function(){
+  window.applyTheme = function(t) {
+    localStorage.setItem("noor_theme", t);
+    document.getElementById("noor-theme-override")?.remove();
+    if (t === "dynamic") return;
+    const map = {
+      dark:  { bg:"#0b1120", card:"#1e293b", text:"#f8fafc", border:"#334155" },
+      light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1" },
+      eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9" }
+    }[t];
+    if (!map) return;
+    const st = document.createElement("style");
+    st.id = "noor-theme-override";
+    st.innerHTML = `
+      body, #app, main, .page { background: ${map.bg} !important; color: ${map.text} !important; }
+      .card, .prayer-card, .box, .qibla-banner, .shuruq-bar, .quick-card, [class*="card"] {
+        background: ${map.card} !important; color: ${map.text} !important; border-color: ${map.border} !important;
+      }
+      .card *, .prayer-card *, .quick-card *, .shuruq-bar *, .qibla-banner * { color: ${map.text} !important; }
+    `;
+    document.head.appendChild(st);
+  };
+  applyTheme(localStorage.getItem("noor_theme") || "dynamic");
+
   const host = "mp3quran" + ".net";
   const reciters = [
     { name: "الشيخ إسلام صبحي", off: 1, url: "reciters/audio/islam-sobhi/" },
@@ -18,18 +41,35 @@
     { name: "الشيخ محمود علي البنا", off: 0, url: "https://server8." + host + "/bna/" }
   ];
   window._curRec = reciters[0];
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "0");
+
+  function syncAyah(au) {
+    if (!au || !au.duration || isNaN(au.duration) || au.paused) return;
+    const ayahs = document.querySelectorAll(".ayah-item, .ayah-box, [data-ayah], .ayah-text span");
+    if (!ayahs.length) return;
+    let tot = 0; const w = [];
+    ayahs.forEach(el => { const l = Math.max(10, (el.innerText || "").trim().length); w.push(l); tot += l; });
+    const ratio = Math.max(0, Math.min(au.duration, au.currentTime + window._syncOffset)) / au.duration;
+    let acc = 0, idx = 0;
+    for (let i = 0; i < w.length; i++) { acc += w[i] / tot; if (ratio <= acc) { idx = i; break; } }
+    ayahs.forEach((el, i) => {
+      el.style.background = (i === idx) ? "rgba(245,158,11,0.25)" : "";
+      if (i === idx && el.dataset.sc !== "1") { el.dataset.sc = "1"; el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      else if (i !== idx) el.dataset.sc = "";
+    });
+  }
 
   setInterval(() => {
-    document.getElementById("user-auth-bar")?.remove();
     const sel = document.querySelector("#page-quran select, #reciter-select");
     if (sel && !document.getElementById("pro-rec-btn")) {
       sel.style.display = "none";
-      const b = document.createElement("button");
-      b.id = "pro-rec-btn"; b.type = "button";
-      b.style.cssText = "width:100%;margin:6px 0 12px;background:var(--card,#1e293b);color:var(--text,#fff);border:1.5px solid #f59e0b;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px;";
-      b.innerHTML = `<span id="rec-txt">🎙️ ${window._curRec.name} (بدون نت)</span><span>▾ اختر القارئ</span>`;
-      b.onclick = openRecModal;
-      sel.parentNode.insertBefore(b, sel);
+      const wrap = document.createElement("div"); wrap.id = "pro-rec-btn";
+      wrap.style.cssText = "margin:6px 0 12px;display:flex;gap:6px;align-items:center;";
+      wrap.innerHTML = `<button id="rec-open" type="button" style="flex:1;background:var(--card,#1e293b);color:var(--text,#fff);border:1.5px solid #f59e0b;border-radius:14px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;"><span id="rec-txt">🎙️ ${window._curRec.name} (بدون نت)</span><span>▾</span></button><button id="sync-m" style="background:var(--card,#1e293b);color:#fde047;border:1px solid #475569;border-radius:12px;padding:10px 9px;font-size:12px;">-1ث</button><button id="sync-p" style="background:var(--card,#1e293b);color:#fde047;border:1px solid #475569;border-radius:12px;padding:10px 9px;font-size:12px;">+1ث</button>`;
+      sel.parentNode.insertBefore(wrap, sel);
+      document.getElementById("rec-open").onclick = openRecModal;
+      document.getElementById("sync-m").onclick = () => { window._syncOffset -= 1; localStorage.setItem("noor_sync_offset", window._syncOffset); };
+      document.getElementById("sync-p").onclick = () => { window._syncOffset += 1; localStorage.setItem("noor_sync_offset", window._syncOffset); };
     }
     const au = document.querySelector("audio:not(#adhan-player)");
     if (au) {
@@ -37,11 +77,11 @@
       if (m) {
         const want = window._curRec.off ? (window._curRec.url + m[1] + ".ogg") : (window._curRec.url + m[1] + ".mp3");
         if (!(au.src || "").endsWith(want)) {
-          const wasPlaying = !au.paused;
-          au.pause(); au.removeAttribute("crossorigin"); au.src = want; au.load();
-          if (wasPlaying || window._forceRecPlay) { window._forceRecPlay = false; au.play().catch(()=>{}); }
+          const wp = !au.paused; au.pause(); au.removeAttribute("crossorigin"); au.src = want; au.load();
+          if (wp || window._forceRecPlay) { window._forceRecPlay = false; au.play().catch(()=>{}); }
         }
       }
+      syncAyah(au);
     }
   }, 300);
 
@@ -54,21 +94,11 @@
     document.body.appendChild(ov);
     document.getElementById("cls-r").onclick = () => ov.remove();
     ov.querySelectorAll(".r-item").forEach(el => el.onclick = () => {
-      window._curRec = reciters[Number(el.dataset.i)];
-      window._forceRecPlay = true;
-      const t = document.getElementById("rec-txt");
-      if (t) t.innerText = `🎙️ ${window._curRec.name} (${window._curRec.off ? 'بدون نت' : 'يحتاج نت'})`;
+      window._curRec = reciters[Number(el.dataset.i)]; window._forceRecPlay = true;
+      const t = document.getElementById("rec-txt"); if (t) t.innerText = `🎙️ ${window._curRec.name} (${window._curRec.off ? 'بدون نت' : 'يحتاج نت'})`;
       ov.remove();
     });
   }
-  window.applyTheme = t => {
-    localStorage.setItem("noor_theme", t);
-    const th = { dark:["#0f172a","#1e293b","#f8fafc"], light:["#f1f5f9","#ffffff","#0f172a"], eye:["#f5eedc","#fbf7ec","#3b2f1e"], emerald:["#022c22","#064e3b","#ecfdf5"] }[t] || ["#0f172a","#1e293b","#f8fafc"];
-    document.documentElement.style.setProperty("--bg", th[0]); document.documentElement.style.setProperty("--card", th[1]); document.documentElement.style.setProperty("--text", th[2]);
-    document.body.style.background = th[0]; document.body.style.color = th[2];
-  };
-  applyTheme(localStorage.getItem("noor_theme") || "dark");
-
   function avImg(av, sz) {
     return (av && av.startsWith("data:image"))
       ? `<img src="${av}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;box-shadow:0 0 25px rgba(245,158,11,0.65);">`
@@ -83,7 +113,7 @@
     const fs = localStorage.getItem("noor_font_scale") || "22";
     const s = document.createElement("div"); s.id = "set-scr";
     s.style.cssText = "position:fixed;inset:0;background:var(--bg,#0f172a);color:var(--text,#f8fafc);z-index:2147483646;overflow-y:auto;padding:18px 16px 90px;";
-    s.innerHTML = `<div style="max-width:440px;margin:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong><button id="cls-set" style="background:var(--card,#1e293b);border:1px solid #f59e0b;color:inherit;border-radius:12px;padding:6px 14px;">✕ إغلاق</button></div><div style="background:var(--card,#1e293b);border:1.5px solid rgba(245,158,11,0.5);border-radius:24px;padding:22px 16px;text-align:center;margin-bottom:16px;"><div id="av-prev" style="margin-bottom:10px;">${avImg(av, 90)}</div><div style="font-weight:bold;font-size:17px;color:#fde047;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div><label style="background:#334155;color:#fde047;padding:7px 14px;border-radius:12px;font-size:12px;display:inline-block;margin-bottom:14px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label><input id="in-nm" type="text" value="${nm}" placeholder="الاسم (يظهر للناس)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;margin-bottom:8px;"><input id="in-em" type="email" value="${em}" placeholder="البريد الإلكتروني (اختياري)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;"></div><div style="background:var(--card,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:18px 16px;margin-bottom:16px;"><strong style="color:#f59e0b;display:block;margin-bottom:12px;">🎨 أوضاع الشاشة والمظهر</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;"><button data-t="dark" class="t-b" style="padding:10px;border-radius:12px;border:1.5px solid #f59e0b;background:#0f172a;color:#fde047;font-weight:bold;">🌙 الوضع الليلي</button><button data-t="light" class="t-b" style="padding:10px;border-radius:12px;border:1.5px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:bold;">☀️ وضع النهار</button><button data-t="eye" class="t-b" style="padding:10px;border-radius:12px;border:1.5px solid #d97706;background:#f5eedc;color:#3b2f1e;font-weight:bold;">👁️ راحة العين</button><button data-t="emerald" class="t-b" style="padding:10px;border-radius:12px;border:1.5px solid #10b981;background:#064e3b;color:#ecfdf5;font-weight:bold;">🕌 الوضع الزمردي</button></div><label style="font-size:13px;">حجم خط المصحف: <strong id="f-lbl">${fs}px</strong></label><input id="f-rng" type="range" min="16" max="34" value="${fs}" style="width:100%;margin-top:6px;"></div><button id="sv-set" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button></div>`;
+    s.innerHTML = `<div style="max-width:440px;margin:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong><button id="cls-set" style="background:var(--card,#1e293b);border:1px solid #f59e0b;color:inherit;border-radius:12px;padding:6px 14px;">✕ إغلاق</button></div><div style="background:var(--card,#1e293b);border:1.5px solid rgba(245,158,11,0.5);border-radius:24px;padding:22px 16px;text-align:center;margin-bottom:16px;"><div id="av-prev" style="margin-bottom:10px;">${avImg(av, 90)}</div><div style="font-weight:bold;font-size:17px;color:#fde047;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div><label style="background:#334155;color:#fde047;padding:7px 14px;border-radius:12px;font-size:12px;display:inline-block;margin-bottom:14px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label><input id="in-nm" type="text" value="${nm}" placeholder="الاسم (يظهر للناس)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;margin-bottom:8px;"><input id="in-em" type="email" value="${em}" placeholder="البريد الإلكتروني (اختياري)" style="width:100%;padding:11px;border-radius:12px;border:1px solid #475569;background:rgba(0,0,0,0.2);color:inherit;"></div><div style="background:var(--card,#1e293b);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:18px 16px;margin-bottom:16px;"><strong style="color:#f59e0b;display:block;margin-bottom:12px;">🎨 أوضاع الشاشة والمظهر</strong><button data-t="dynamic" class="t-b" style="width:100%;padding:11px;border-radius:12px;border:2px solid #f59e0b;background:linear-gradient(90deg,#0284c7,#0f172a);color:#fff;font-weight:bold;margin-bottom:8px;">✨ الوضع الديناميكي التلقائي (مُوصى به)</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;"><button data-t="dark" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #f59e0b;background:#0f172a;color:#fde047;font-weight:bold;font-size:12px;">🌙 الليلي</button><button data-t="light" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:bold;font-size:12px;">☀️ النهار</button><button data-t="eye" class="t-b" style="padding:9px;border-radius:10px;border:1px solid #d97706;background:#f5eedc;color:#3b2f1e;font-weight:bold;font-size:12px;">👁️ العين</button></div><label style="font-size:13px;">حجم خط المصحف: <strong id="f-lbl">${fs}px</strong></label><input id="f-rng" type="range" min="16" max="34" value="${fs}" style="width:100%;margin-top:6px;"></div><button id="sv-set" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button></div>`;
     document.body.appendChild(s);
     document.getElementById("cls-set").onclick = () => s.remove();
     s.querySelectorAll(".t-b").forEach(b => b.onclick = () => applyTheme(b.dataset.t));
@@ -106,10 +136,45 @@
     if (el && ((el.innerText || "").trim() === "الإعدادات" || el.id === "nav-settings")) { e.preventDefault(); e.stopPropagation(); openSettingsUI(); }
   }, true);
 
-  window.alert = m => {
-    const txt = String(m || "");
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.style.cssText = "position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:bold;z-index:2147483647;";
+    t.innerText = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  window.openModShare = txt => {
+    document.getElementById("mod-sh")?.remove();
     const link = "https://ahmadeiad2121-hash." + "github.io/NoorAlMuslim/docs/download.html";
-    if (navigator.share && txt.length > 5) navigator.share({ title: "نور المسلم", text: txt + "\n\n📲 " + link, url: link }).catch(()=>{});
+    const full = txt + "\n\n📲 حمّل تطبيق نور المسلم:\n" + link;
+    const s = document.createElement("div"); s.id = "mod-sh";
+    s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2147483647;display:flex;align-items:flex-end;";
+    s.onclick = e => { if (e.target === s) s.remove(); };
+    s.innerHTML = `<div style="width:100%;background:var(--card,#1e293b);color:var(--text,#fff);border-radius:24px 24px 0 0;padding:20px;border-top:2px solid #f59e0b;"><div style="display:flex;justify-content:space-between;margin-bottom:14px;"><strong style="color:#fde047;">مشاركة البطاقة</strong><button id="x-sh" style="background:none;border:none;color:inherit;font-size:20px;">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;"><button id="b-app" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">📲<br>التطبيقات</button><button id="b-lnk" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">🔗<br>نسخ الرابط</button><button id="b-txt" style="background:#0f172a;border:1px solid #334155;color:#fff;border-radius:14px;padding:12px;">📋<br>نسخ النص</button></div></div>`;
+    document.body.appendChild(s);
+    document.getElementById("x-sh").onclick = () => s.remove();
+    document.getElementById("b-app").onclick = async () => { if (navigator.share) await navigator.share({ title: "نور المسلم", text: full, url: link }).catch(()=>{}); s.remove(); };
+    document.getElementById("b-lnk").onclick = () => { navigator.clipboard?.writeText(link); toast("✅ تم نسخ الرابط"); s.remove(); };
+    document.getElementById("b-txt").onclick = () => { navigator.clipboard?.writeText(full); toast("✅ تم نسخ النص والرابط"); s.remove(); };
   };
-  window.prompt = () => null;
+
+  window.openModComments = () => {
+    document.getElementById("mod-cm")?.remove();
+    const s = document.createElement("div"); s.id = "mod-cm";
+    s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2147483647;display:flex;align-items:flex-end;";
+    s.onclick = e => { if (e.target === s) s.remove(); };
+    const saved = JSON.parse(localStorage.getItem("noor_local_comments") || "[]");
+    s.innerHTML = `<div style="width:100%;height:55vh;background:var(--card,#1e293b);color:var(--text,#fff);border-radius:24px 24px 0 0;padding:16px;border-top:2px solid #f59e0b;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);"><strong style="color:#fde047;">💬 التعليقات</strong><button id="x-cm" style="background:none;border:none;color:inherit;font-size:20px;">✕</button></div><div id="cm-box" style="flex:1;overflow-y:auto;padding:10px 0;font-size:13px;">${saved.map(x=>`<div style="margin-bottom:8px;padding:8px 12px;background:rgba(0,0,0,0.2);border-radius:12px;"><strong style="color:#fde047;font-size:11px;">${x.n}</strong><div>${x.t}</div></div>`).join("")}</div><div style="display:flex;gap:8px;"><input id="cm-txt" type="text" placeholder="اكتب تعليقاً..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid #475569;background:rgba(0,0,0,0.25);color:#fff;"><button id="cm-go" style="background:#f59e0b;color:#000;border:none;border-radius:20px;padding:0 16px;font-weight:bold;">إرسال</button></div></div>`;
+    document.body.appendChild(s);
+    document.getElementById("x-cm").onclick = () => s.remove();
+    document.getElementById("cm-go").onclick = () => {
+      const v = document.getElementById("cm-txt").value.trim(); if (!v) return;
+      const n = localStorage.getItem("noor_user_name") || "مستخدم نور المسلم";
+      saved.push({ n, t: v }); localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+      document.getElementById("cm-box").innerHTML += `<div style="margin-bottom:8px;padding:8px 12px;background:rgba(0,0,0,0.2);border-radius:12px;"><strong style="color:#fde047;font-size:11px;">${n}</strong><div>${v}</div></div>`;
+      document.getElementById("cm-txt").value = "";
+    };
+  };
+
+  window.alert = m => { const str = String(m || ""); if (str.length > 8) openModShare(str); else toast(str); };
+  window.prompt = m => { const str = String(m || ""); if (str.includes("تعليق")) openModComments(); else if (str.includes("خلفية")) toast("✅ تم تجهيز البطاقة كخلفية لهاتفك"); return null; };
 })();
