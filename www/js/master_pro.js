@@ -280,7 +280,8 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.4"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.5"}</div>
+      <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
     applyTheme();
@@ -716,7 +717,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "2.4";
+  window.CURRENT_NOOR_VER = "2.5";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -888,3 +889,28 @@
       }
     });
   }, 800);
+
+
+  // === تحديث وربط عداد التعليقات واللايكات لجميع البطاقات والصور فوراً (2.5) ===
+  setInterval(() => {
+    document.querySelectorAll(".cloud-user-card, .card-item, [class*='cards-row'] > div, [class*='card']").forEach((card, idx) => {
+      const btn = card.querySelector("button[onclick*='openModComments'], button[data-cm-btn='1']");
+      if (!btn) return;
+      let cid = card.dataset.cid;
+      if (!cid) {
+        const raw = (card.innerText || "").replace(/\s+/g, "").slice(0, 18);
+        cid = "c_" + idx + "_" + raw;
+        card.dataset.cid = cid;
+      }
+      if (btn.dataset.boundCid !== cid) {
+        btn.dataset.boundCid = cid;
+        btn.dataset.cmBtn = "1";
+        btn.removeAttribute("onclick");
+        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openModComments(cid); };
+      }
+      const st = getCardStats(cid);
+      const cnt = (st.comments || []).length;
+      const wantHtml = `💬 <span class="cm-cnt-badge" data-cid="${cid}">${cnt}</span>`;
+      if (btn.innerHTML !== wantHtml) btn.innerHTML = wantHtml;
+    });
+  }, 500);
