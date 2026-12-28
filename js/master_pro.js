@@ -43,7 +43,45 @@
   window._curRec = reciters[0];
   window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "0");
 
+  
+  window._detectedStart = {};
+  function attachVoiceDetector(au) {
+    if (!au || au.dataset.vdAttached === "1") return;
+    au.dataset.vdAttached = "1";
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const src = ctx.createMediaElementSource(au);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      analyser.connect(ctx.destination);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let hadVoice = false, silentFrames = 0;
+
+      setInterval(() => {
+        if (au.paused || au.currentTime > 14) return;
+        const key = (au.currentSrc || au.src || "");
+        if (window._detectedStart[key] !== undefined) return;
+        if (ctx.state === "suspended") ctx.resume().catch(()=>{});
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        if (avg > 12) { hadVoice = true; silentFrames = 0; }
+        else if (hadVoice) {
+          silentFrames++;
+          if (silentFrames >= 4 && au.currentTime >= 2.2) {
+            window._detectedStart[key] = au.currentTime;
+          }
+        }
+      }, 150);
+    } catch(e) {}
+  }
+
   function syncAyah(au) {
+    attachVoiceDetector(au);
     if (!au || !au.duration || isNaN(au.duration) || au.paused) return;
     const ayahs = document.querySelectorAll(".ayah-item, .ayah-box, [data-ayah], .ayah-text span");
     if (!ayahs.length) return;
