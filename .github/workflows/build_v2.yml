@@ -14,23 +14,30 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Generate Human Natural Arabic Voice Alerts & Build APK V11
+      - name: Generate Natural Arabic Voice Alerts & Build APK V11
         run: |
-          pip install --break-system-packages edge-tts
+          pip install --break-system-packages gTTS
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْفَجْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_fajr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الظُّهْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_dhuhr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْجُمُعَةِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_jumuah.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعَصْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_asr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْمَغْرِبِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_maghrib.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعِشَاءِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_isha.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعِيدِ، كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ" --write-media android/app/src/main/res/raw/pre_eid.mp3
-          edge-tts --voice ar-EG-ShakirNeural --rate="-10%" --text "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ" --write-media android/app/src/main/res/raw/salat_nabi.mp3
+          python3 -c '
+from gtts import gTTS
+alerts = {
+  "pre_fajr": "اقترب موعد صلاة الفجر، متبقي خمس عشرة دقيقة",
+  "pre_dhuhr": "اقترب موعد صلاة الظهر، متبقي خمس عشرة دقيقة",
+  "pre_jumuah": "اقترب موعد صلاة الجمعة، متبقي خمس عشرة دقيقة",
+  "pre_asr": "اقترب موعد صلاة العصر، متبقي خمس عشرة دقيقة",
+  "pre_maghrib": "اقترب موعد صلاة المغرب، متبقي خمس عشرة دقيقة",
+  "pre_isha": "اقترب موعد صلاة العشاء، متبقي خمس عشرة دقيقة",
+  "pre_eid": "اقترب موعد صلاة العيد، كل عام وأنتم بخير",
+  "salat_nabi": "اللهم صل وسلم وبارك على نبينا محمد"
+}
+for k, v in alerts.items():
+  gTTS(text=v, lang="ar", slow=False).save(f"android/app/src/main/res/raw/{k}.mp3")
+'
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; c=open(p).read(); perms="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; c=c.replace("<application", perms+"<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(c)'
           sed -i 's/versionCode 1/versionCode 11/' android/app/build.gradle
