@@ -20,7 +20,7 @@ function renderHadiths() {
 
 function playAdhan(type) {
   const player = document.getElementById('adhan-player');
-  player.src = type === 'fajr' ? './reciters/audio/adhan/fajr_adhan_lite.mp3' : './reciters/audio/adhan/other_adhan_lite.mp3';
+  player.src = type === 'fajr' ? './reciters/audio/adhan/fajr_adhan_lite.ogg' : './reciters/audio/adhan/other_adhan_lite.ogg';
   player.play().catch(() => {});
 }
 

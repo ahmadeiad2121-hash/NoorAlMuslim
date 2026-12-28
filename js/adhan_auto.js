@@ -1,6 +1,6 @@
 (function(){
   let unlocked = false, lastPlayed = "";
-  const adhanSrc = "./reciters/audio/islam-sobhi/adhan.mp3";
+  const adhanSrc = "./reciters/audio/islam-sobhi/adhan.ogg";
   const fallbackSrc = "https://aladhan.com";
 
   function getAudio() {

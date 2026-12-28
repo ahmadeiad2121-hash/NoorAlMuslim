@@ -109,7 +109,7 @@ function loadAudio(id) {
   const player = document.getElementById('audio-player');
   const reciterBadge = document.getElementById('reader-reciter');
   if (reciterBadge) reciterBadge.innerText = `القارئ: ${currentReciter.name}`;
-  player.src = `${currentReciter.url}${pad3(id)}.mp3`;
+  player.src = `${currentReciter.url}${pad3(id)}.ogg`;
   player.play().catch(() => {});
 }
 
