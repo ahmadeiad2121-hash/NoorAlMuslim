@@ -479,13 +479,13 @@
 
       const channels = [
         { id: "adhan_main_v6", name: "الأذان الكامل", sound: "adhan.ogg" },
-        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.ogg" },
-        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.ogg" },
-        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.ogg" },
-        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.ogg" },
-        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.ogg" },
-        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah.ogg" },
-        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid.ogg" }
+        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
+        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
+        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
+        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
+        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
+        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah.mp3" },
+        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid.mp3" }
       ];
       for (const ch of channels) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, sound: ch.sound, vibration: true });
@@ -493,7 +493,7 @@
 
       const txt = document.body.innerText || "";
       const prayers = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
-      const sndFiles = ["pre_fajr.ogg", "pre_dhuhr.ogg", "pre_asr.ogg", "pre_maghrib.ogg", "pre_isha.ogg"];
+      const sndFiles = ["pre_fajr.mp3", "pre_dhuhr.mp3", "pre_asr.mp3", "pre_maghrib.mp3", "pre_isha.mp3"];
       const list = [];
       const now = new Date();
 
@@ -506,7 +506,7 @@
         const isFridayDhuhr = (pName === "الظهر" && adhanTime.getDay() === 5);
         const displayName = isFridayDhuhr ? "الجمعة" : pName;
         const chId = isFridayDhuhr ? "pre_ch_jumuah" : ("pre_ch_" + i);
-        const snd = isFridayDhuhr ? "pre_jumuah.ogg" : sndFiles[i];
+        const snd = isFridayDhuhr ? "pre_jumuah.mp3" : sndFiles[i];
 
         list.push({
           id: 700 + i,
@@ -540,7 +540,7 @@
               title: "🎉 اقترب موعد صلاة العيد",
               body: "كل عام وأنتم بخير — استعد لصلاة العيد",
               channelId: "pre_ch_eid",
-              sound: "pre_eid.ogg",
+              sound: "pre_eid.mp3",
               schedule: { at: eidDate, allowWhileIdle: true }
             });
           }
