@@ -47,7 +47,8 @@
       html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
       body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
       #set-scr > div > div { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
-      #set-scr label, #set-scr span, #set-scr div { color: ${map.text} !important; }
+      #set-scr label, #set-scr span, #set-scr div:not(.noor-hero-box):not(.noor-hero-box *) { color: ${map.text} !important; }
+      .noor-hero-box, .noor-hero-box * { color: #fde047 !important; }
       #close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p {
         background: ${map.card} !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
       }
@@ -203,6 +204,7 @@
   };
 
   window.applyAppLanguage = function(lang) {
+    if (!lang) lang = localStorage.getItem("noor_app_lang") || "ar";
     if (!Object.prototype.hasOwnProperty.call(uiDict, lang)) lang = "ar";
     localStorage.setItem("noor_app_lang", lang);
     const d = Object.getOwnPropertyDescriptor(uiDict, lang).value;
@@ -246,7 +248,7 @@
         <strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong>
         <button id="close-settings-btn" style="border-radius:12px;padding:6px 14px;font-weight:bold;">✕ إغلاق</button>
       </div>
-      <div style="border-radius:26px;padding:22px 16px;text-align:center;margin-bottom:14px;background:linear-gradient(180deg,#090d16 0%,#1e1b4b 55%,#162032 100%) !important;border:1.5px solid #f59e0b !important;box-shadow:0 10px 28px rgba(0,0,0,0.45);"><div style="font-size:20px;margin-bottom:4px;">🕌 ✨ 🌙</div>
+      <div style="border-radius:26px;padding:22px 16px;text-align:center;margin-bottom:14px;background:linear-gradient(180deg,#090d16 0%,#1e1b4b 55%,#162032 100%) !important;" class="noor-hero-boxborder:1.5px solid #f59e0b !important;box-shadow:0 10px 28px rgba(0,0,0,0.45);"><div style="font-size:20px;margin-bottom:4px;">🕌 ✨ 🌙</div>
         <div id="av-prev" style="margin-bottom:10px;">${avImg(av, 86)}</div>
         <div style="font-weight:bold;font-size:17px;color:#f59e0b;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div>
         <label style="background:#f59e0b;color:#0f172a;padding:7px 14px;border-radius:12px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:12px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label>
@@ -287,7 +289,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.6"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.7"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -346,7 +348,7 @@
 
   document.addEventListener("click", e => {
     const el = e.target.closest("button, a, div, span");
-    if (el && ((el.innerText || "").trim() === "الإعدادات" || el.id === "nav-settings")) { e.preventDefault(); e.stopPropagation(); openSettingsUI(); }
+    const _tx = (el?.innerText || "").trim(); if (el && (_tx === "الإعدادات" || _tx === "Settings" || _tx === "Paramètres" || _tx === "Ayarlar" || _tx === "ترتیبات" || _tx === "Pengaturan" || el.id === "nav-settings")) { e.preventDefault(); e.stopPropagation(); openSettingsUI(); }
   }, true);
   window.openFancyCardStudio = function() {
     document.getElementById("fancy-studio-modal")?.remove();
@@ -724,12 +726,14 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "2.6";
+  window.CURRENT_NOOR_VER = "2.7";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
   const cachedVer = localStorage.getItem("noor_ota_ver");
-  if (cachedPatch && cachedVer && cachedVer !== window.CURRENT_NOOR_VER && !window._otaApplied) {
+  if (cachedPatch && cachedVer && !window._otaApplied) {
+    window._otaApplied = true;
+    for (let i = 1; i < 9999; i++) clearInterval(i);
     window._otaApplied = true;
     try { new Function(cachedPatch)(); } catch(e) {}
   }
