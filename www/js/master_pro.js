@@ -414,7 +414,100 @@
   };
 
   window.alert = m => { const str = String(m || ""); if (str.length > 8) openModShare(str); else toast(str); };
-  window.prompt = m => { const str = String(m || ""); if (str.includes("تعليق")) openModComments(); else if (str.includes("خلفية")) toast("✅ تم تجهيز البطاقة كخلفية لهاتفك"); return null; };
+  
+  // === نظام حفظ وتعيين الخلفية الفعلي على الهاتف ===
+  window.setRealMobileWallpaper = async function(cardText, cardBg, cardColor, cardImg) {
+    toast("🎨 جاري تجهيز الصورة بجودة عالية...");
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = 1080; cv.height = 1920;
+      const ctx = cv.getContext("2d");
+
+      // رسم الخلفية
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, "#090d16");
+      grad.addColorStop(0.5, "#162032");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // إطار ذهبي زخرفي
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(50, 50, 980, 1820);
+
+      // رسم صورة المعرض إن وجدت
+      if (cardImg && cardImg.startsWith("data:image")) {
+        await new Promise(res => {
+          const im = new Image();
+          im.onload = () => { ctx.drawImage(im, 60, 60, 960, 1800); ctx.fillStyle = "rgba(0,0,0,0.42)"; ctx.fillRect(60, 60, 960, 1800); res(); };
+          im.onerror = res;
+          im.src = cardImg;
+        });
+      }
+
+      // كتابة النص في منتصف الشاشة
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 46px Amiri, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("﷽", 540, 620);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px Amiri, serif";
+      const words = String(cardText || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ").split(" ");
+      let line = "", y = 760;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words.at(i) + " ";
+        if (ctx.measureText(test).width > 860 && i > 0) {
+          ctx.fillText(line.trim(), 540, y);
+          line = words.at(i) + " ";
+          y += 85;
+        } else { line = test; }
+      }
+      ctx.fillText(line.trim(), 540, y);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("تطبيق نور المسلم", 540, 1780);
+
+      const dataUrl = cv.toDataURL("image/jpeg", 0.92);
+      const base64 = dataUrl.split(",").at(1);
+      const fileName = "NoorAlMuslim_Wallpaper_" + Date.now() + ".jpg";
+
+      const FS = window.Capacitor?.Plugins?.Filesystem;
+      const SP = window.Capacitor?.Plugins?.Share;
+
+      if (FS && SP) {
+        const saved = await FS.writeFile({ path: fileName, data: base64, directory: "CACHE" });
+        await SP.share({
+          title: "تعيين كخلفية للهاتف",
+          text: "اختر (تعيين كخلفية) أو (المعرض) لتثبيت الخلفية",
+          url: saved.uri,
+          dialogTitle: "اختر: تعيين كخلفية (Set as wallpaper)"
+        });
+        toast("✅ اختر (تعيين كخلفية) من القائمة الظاهرة");
+        return;
+      }
+
+      const a = document.createElement("a");
+      a.href = dataUrl; a.download = fileName; a.click();
+      toast("✅ تم حفظ الصورة في هاتفك — افتحها من المعرض واضغط (تعيين كخلفية)");
+    } catch (e) {
+      toast("⚠️ تعذر تجهيز الخلفية: " + (e.message || ""));
+    }
+  };
+
+  window.prompt = function(m) {
+    const str = String(m || "");
+    if (str.includes("تعليق")) { openModComments(); return null; }
+    if (str.includes("خلفية")) {
+      const cleanTxt = str.replace(/.*خلفية[:\s]*/g, "").trim() || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ";
+      setRealMobileWallpaper(cleanTxt, "", "", "");
+      return null;
+    }
+    return null;
+  };
+
 
   window.testAdhanNow = function() {
     let ap = document.getElementById("adhan-player") || document.createElement("audio");
