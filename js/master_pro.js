@@ -321,21 +321,90 @@
       }, () => toast("⚠️ فعّل زر الموقع في الهاتف"), { enableHighAccuracy: true, timeout: 8000 });
     };
     document.getElementById("world-city-btn").onclick = async () => {
-      const q = document.getElementById("world-city-inp").value.trim(); if (q.length < 2) return;
-      const resBox = document.getElementById("world-city-res"); resBox.innerHTML = "⏳...";
-      try {
-        const r = await fetch("https://nominatim.openstreetmap" + ".org/search?format=json&limit=5&q=" + encodeURIComponent(q));
-        const data = await r.json();
-        resBox.innerHTML = data.map((it, i) => `<div data-i="${i}" class="wc-it" style="padding:8px;margin-top:5px;border-radius:10px;border:1px solid #f59e0b;font-size:12px;cursor:pointer;">📍 ${it.display_name}</div>`).join("");
-        resBox.querySelectorAll(".wc-it").forEach(el => el.onclick = () => {
-          const pk = data.at(Number(el.dataset.i));
-          const lbl = pk.display_name.split(",").slice(0, 2).join(" - ");
-          localStorage.setItem("noor_city_name", lbl);
-          localStorage.setItem("user_lat", Number(pk.lat).toFixed(4)); localStorage.setItem("user_lon", Number(pk.lon).toFixed(4));
-          toast("🌍 " + lbl); setTimeout(() => location.reload(), 1000);
-        });
-      } catch(e) { resBox.innerHTML = "⚠️ تأكد من الإنترنت"; }
+      runGlobalVillageSearch();
     };
+    const wInp = document.getElementById("world-city-inp");
+    let wTimer = null;
+    wInp.oninput = () => {
+      clearTimeout(wTimer);
+      wTimer = setTimeout(runGlobalVillageSearch, 450);
+    };
+
+    async function runGlobalVillageSearch() {
+      const rawQ = (wInp.value || "").trim();
+      const resBox = document.getElementById("world-city-res");
+      if (rawQ.length < 2) { resBox.innerHTML = ""; return; }
+      resBox.innerHTML = "<div style='font-size:12px;padding:6px;opacity:0.8;'>⏳ جاري البحث في قرى ومدن العالم...</div>";
+
+      // تجهيز صيغ بحث ذكية للقرى والمراكز (مثلاً: "سنورس الإخصاص" -> "الإخصاص، سنورس" وأيضاً النص كما هو)
+      const parts = rawQ.split(/\s+/);
+      const queries = [rawQ];
+      if (parts.length >= 2) queries.push(parts.slice().reverse().join(", "));
+
+      let results = new Array();
+      try {
+        for (const qStr of queries) {
+          if (results.length >= 5) break;
+          const url = "https://nominatim.openstreetmap" + ".org/search?format=json&addressdetails=1&limit=8&accept-language=ar,en&q=" + encodeURIComponent(qStr);
+          const r = await fetch(url);
+          if (r.ok) {
+            const arr = await r.json();
+            arr.forEach(item => {
+              if (!results.some(x => x.place_id === item.place_id)) results.push(item);
+            });
+          }
+        }
+      } catch(e) {}
+
+      // محرك احتياطي عالمي للقرى والمدن (Open-Meteo Geocoding)
+      if (results.length === 0) {
+        try {
+          const r2 = await fetch("https://geocoding-api.open-meteo" + ".com/v1/search?count=8&language=ar&format=json&name=" + encodeURIComponent(parts.at(-1)));
+          if (r2.ok) {
+            const d2 = await r2.json();
+            (d2.results || new Array()).forEach(it => {
+              results.push({
+                display_name: [it.name, it.admin2, it.admin1, it.country].filter(Boolean).join("، "),
+                lat: it.latitude,
+                lon: it.longitude
+              });
+            });
+          }
+        } catch(e) {}
+      }
+
+      if (!results.length) {
+        resBox.innerHTML = "<div style='font-size:12px;padding:6px;color:#fbbf24;'>⚠️ لم يُعثر على نتائج، جرب كتابة اسم القرية أو المركز</div>";
+        return;
+      }
+
+      resBox.innerHTML = results.slice(0, 6).map((it, i) => {
+        const addr = it.address || {};
+        const vName = addr.village || addr.hamlet || addr.suburb || addr.town || addr.city || it.display_name.split(",").at(0);
+        const region = [addr.county || addr.state_district, addr.state, addr.country].filter(Boolean).join(" - ");
+        const fullLabel = region ? `${vName} (${region})` : it.display_name.split(",").slice(0, 3).join("، ");
+        return `<div data-i="${i}" class="wc-it" style="padding:9px 11px;margin-top:6px;border-radius:12px;border:1px solid #f59e0b;background:rgba(245,158,11,0.12);font-size:12.5px;cursor:pointer;line-height:1.5;">📍 <strong>${fullLabel}</strong></div>`;
+      }).join("");
+
+      resBox.querySelectorAll(".wc-it").forEach(el => el.onclick = () => {
+        const pk = results.at(Number(el.dataset.i));
+        const addr = pk.address || {};
+        const vName = addr.village || addr.hamlet || addr.suburb || addr.town || addr.city || pk.display_name.split(",").at(0);
+        const stateName = addr.state || addr.country || "";
+        const shortLbl = stateName ? `${vName}، ${stateName}` : vName;
+
+        localStorage.setItem("noor_city_name", shortLbl);
+        localStorage.setItem("user_lat", Number(pk.lat).toFixed(5));
+        localStorage.setItem("user_lon", Number(pk.lon).toFixed(5));
+        localStorage.setItem("noor_lat", Number(pk.lat).toFixed(5));
+        localStorage.setItem("noor_lon", Number(pk.lon).toFixed(5));
+
+        const lblEl = document.getElementById("cur-loc-lbl");
+        if (lblEl) lblEl.innerText = shortLbl;
+        toast("🌍 تم ضبط الموقع: " + shortLbl);
+        setTimeout(() => location.reload(), 900);
+      });
+    }
     document.getElementById("ota-chk-btn").onclick = () => checkLightOtaUpdate(false);
     document.getElementById("test-adhan-btn").onclick = () => { scheduleLockscreenVoiceAlerts(true); testAdhanNow(); };
     document.getElementById("sv-set").onclick = () => {
@@ -925,3 +994,17 @@
       if (btn.innerHTML !== wantHtml) btn.innerHTML = wantHtml;
     });
   }, 500);
+
+
+  setInterval(() => {
+    const savedCity = localStorage.getItem("noor_city_name");
+    if (!savedCity) return;
+    document.querySelectorAll("#hero-card span, #hero-card div, .hero-card span, .hero-card div, [id*='loc'], [class*='loc']").forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.innerText || "").trim();
+        if ((t.includes("الفيوم") || t.includes("القاهرة") || t.includes("GPS") || t.includes("مصر")) && t !== savedCity && t.length < 45) {
+          el.innerText = savedCity;
+        }
+      }
+    });
+  }, 1500);
