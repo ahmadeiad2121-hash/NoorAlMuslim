@@ -556,3 +556,30 @@
   setTimeout(scheduleFullPrayerAlerts, 3000);
   setInterval(scheduleFullPrayerAlerts, 600000);
 })();
+
+
+  // جدولة تذكير الصلاة على النبي ﷺ كل ساعتين (من 8 صباحاً حتى 10 مساءً)
+  (async function scheduleSalawatAlerts() {
+    try {
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins || !cap.Plugins.LocalNotifications) return;
+      const LN = cap.Plugins.LocalNotifications;
+      await LN.createChannel({ id: "salawat_ch", name: "تذكير الصلاة على النبي ﷺ", importance: 4, sound: "salat_nabi.mp3", vibration: true });
+      const hours =;
+      const now = new Date();
+      const items = hours.map((hr, idx) => {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0);
+        if (dt <= now) dt.setDate(dt.getDate() + 1);
+        return {
+          id: 950 + idx,
+          title: "ﷺ صلِّ على الحبيب محمد",
+          body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
+          channelId: "salawat_ch",
+          sound: "salat_nabi.mp3",
+          schedule: { at: dt, allowWhileIdle: true, repeats: true, every: "day" }
+        };
+      });
+      await LN.cancel({ notifications: items.map(x => ({ id: x.id })) }).catch(()=>{});
+      await LN.schedule({ notifications: items });
+    } catch(e) {}
+  })();

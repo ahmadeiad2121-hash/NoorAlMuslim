@@ -14,22 +14,21 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Generate 7 Arabic Voice Alerts & Build APK V6
+      - name: Generate Voice Alerts & Build APK V6
         run: |
-          pip install edge-tts
+          sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الفجر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_fajr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الظهر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_dhuhr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الجمعة، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_jumuah.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العصر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_asr.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة المغرب، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_maghrib.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العشاء، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_isha.mp3
-          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العيد، كل عام وأنتم بخير" --write-media android/app/src/main/res/raw/pre_eid.mp3
+          for item in "pre_fajr:اقترب موعد صلاة الفجر" "pre_dhuhr:اقترب موعد صلاة الظهر" "pre_jumuah:اقترب موعد صلاة الجمعة" "pre_asr:اقترب موعد صلاة العصر" "pre_maghrib:اقترب موعد صلاة المغرب" "pre_isha:اقترب موعد صلاة العشاء" "pre_eid:اقترب موعد صلاة العيد" "salat_nabi:اللهم صل وسلم على نبينا محمد"; do
+            name="${item%%:*}"
+            text="${item#*:}"
+            espeak-ng -v ar -s 135 "$text" -w /tmp/${name}.wav
+            ffmpeg -y -i /tmp/${name}.wav android/app/src/main/res/raw/${name}.mp3
+          done
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; c=open(p).read(); perms="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; c=c.replace("<application", perms+"<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(c)'
           sed -i 's/versionCode 1/versionCode 6/' android/app/build.gradle
