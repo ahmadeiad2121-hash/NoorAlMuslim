@@ -83,22 +83,50 @@
 
   function syncAyah(au) {
     if (!au || !au.duration || isNaN(au.duration) || au.paused) return;
-    const ayahs = Array.from(document.querySelectorAll(".ayah-item, .ayah-box, .ayah-text"));
+    const ayahs = Array.from(document.querySelectorAll(".ayah-item, .ayah-box, .ayah-text, [data-ayah]"));
     if (!ayahs.length) return;
     document.querySelectorAll(".active-ayah, .highlight-ayah, .playing-ayah").forEach(el => el.classList.remove("active-ayah", "highlight-ayah", "playing-ayah"));
+
     const firstTxt = (ayahs.at(0).innerText || "").trim();
     const isFatiha = firstTxt.includes("الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ") && ayahs.length <= 8;
     const isTawbah = firstTxt.includes("بَرَاءَةٌ مِّنَ اللَّهِ");
-    const intro = (isFatiha || isTawbah) ? 1.0 : (window._curRec.off ? 5.5 : 3.0);
+
+    // إسلام صبحي يأخذ حوالي 6.2 ثانية للاستعاذة والبسملة في أول السورة، والأونلاين 3.8 ثانية
+    const intro = (isFatiha || isTawbah) ? 1.1 : (window._curRec.off ? 6.2 : 3.8);
+    const tail = 1.8;
+    const effectiveDur = Math.max(1, au.duration - intro - tail);
     const cur = Math.max(0, au.currentTime - intro + window._syncOffset);
+
     let tot = 0;
-    const w = ayahs.map(el => { const t = (el.innerText || "").trim(); const l = Math.max(12, t.length + (t.match(/[\u06DA\u06D6\u06DB\u06D7\u06D9]/g) || new Array()).length * 6); tot += l; return l; });
-    const ratio = Math.min(1, cur / Math.max(1, au.duration - intro - 1.5));
+    const w = ayahs.map(el => {
+      const t = (el.innerText || "").trim();
+      const madd = (t.match(/[آىويا]/g) || new Array()).length * 0.45;
+      const stops = (t.match(/[\u06DA\u06D6\u06DB\u06D7\u06D9]/g) || new Array()).length * 5.0;
+      const weight = Math.max(10, t.length + madd + stops);
+      tot += weight;
+      return weight;
+    });
+
+    const ratio = Math.min(1, cur / effectiveDur);
     let acc = 0, idx = 0;
-    for (let i = 0; i < w.length; i++) { acc += w.at(i) / tot; if (ratio <= acc) { idx = i; break; } }
+    for (let i = 0; i < w.length; i++) {
+      acc += w.at(i) / tot;
+      if (ratio <= acc) { idx = i; break; }
+    }
+
     ayahs.forEach((el, i) => {
-      if (i === idx) { el.style.setProperty("background", "rgba(245,158,11,0.28)", "important"); if (el.dataset.sc !== "1") { el.dataset.sc = "1"; el.scrollIntoView({ behavior: "smooth", block: "center" }); } }
-      else { el.style.removeProperty("background"); el.dataset.sc = ""; }
+      if (i === idx) {
+        el.style.setProperty("background", "rgba(245, 158, 11, 0.34)", "important");
+        el.style.setProperty("border-right", "3.5px solid #f59e0b", "important");
+        el.style.setProperty("padding-right", "8px", "important");
+        el.style.setProperty("border-radius", "10px", "important");
+        if (el.dataset.sc !== "1") { el.dataset.sc = "1"; el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      } else {
+        el.style.removeProperty("background");
+        el.style.removeProperty("border-right");
+        el.style.removeProperty("padding-right");
+        el.dataset.sc = "";
+      }
     });
   }
 
@@ -448,3 +476,28 @@
   }
   setTimeout(() => scheduleLockscreenVoiceAlerts(false), 3000);
 })();
+
+
+  document.addEventListener("click", function(e) {
+    const ayEl = e.target.closest(".ayah-item, .ayah-box, .ayah-text, [data-ayah]");
+    if (!ayEl) return;
+    const au = document.querySelector("audio:not(#adhan-player)");
+    if (!au || !au.duration || isNaN(au.duration)) return;
+    const ayahs = Array.from(document.querySelectorAll(".ayah-item, .ayah-box, .ayah-text, [data-ayah]"));
+    const targetIdx = ayahs.indexOf(ayEl);
+    if (targetIdx < 0) return;
+    const firstTxt = (ayahs.at(0).innerText || "").trim();
+    const isFatiha = firstTxt.includes("الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ") && ayahs.length <= 8;
+    const isTawbah = firstTxt.includes("بَرَاءَةٌ مِّنَ اللَّهِ");
+    const intro = (isFatiha || isTawbah) ? 1.1 : (window._curRec.off ? 6.2 : 3.8);
+    const effectiveDur = Math.max(1, au.duration - intro - 1.8);
+    let tot = 0, before = 0;
+    ayahs.forEach((el, i) => {
+      const t = (el.innerText || "").trim();
+      const w = Math.max(10, t.length + (t.match(/[آىويا]/g) || new Array()).length * 0.45 + (t.match(/[\u06DA\u06D6\u06DB\u06D7\u06D9]/g) || new Array()).length * 5.0);
+      if (i < targetIdx) before += w;
+      tot += w;
+    });
+    au.currentTime = Math.min(au.duration - 1, intro + (before / tot) * effectiveDur);
+    if (au.paused) au.play().catch(()=>{});
+  });
