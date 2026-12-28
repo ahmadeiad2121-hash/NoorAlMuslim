@@ -528,15 +528,15 @@
       try { const ex = await LN.checkExactNotificationSetting(); if (ex && ex.exact_alarm !== 'granted') await LN.changeExactNotificationSetting(); } catch(e) {}
 
       const channels = [
-        { id: "adhan_loud_v9", name: "الأذان الكامل", sound: "adhan" },
-        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
-        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
-        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
-        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib" },
-        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha" },
-        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah" },
-        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid" },
-        { id: "salawat_loud_v9", name: "الصلاة على النبي ﷺ", sound: "salat_nabi" }
+        { id: "adhan_alarm_v12", name: "الأذان الكامل", sound: "adhan.ogg" },
+        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
+        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
+        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
+        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
+        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
+        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah.mp3" },
+        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid.mp3" },
+        { id: "salawat_alarm_v12", name: "الصلاة على النبي ﷺ", sound: "salat_nabi.mp3" }
       ];
       for (const ch of channels) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, lights: true });
@@ -544,7 +544,7 @@
 
       const txt = document.body.innerText || "";
       const prayers = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
-      const sndFiles = ["pre_fajr", "pre_dhuhr", "pre_asr", "pre_maghrib", "pre_isha"];
+      const sndFiles = ["pre_fajr.mp3", "pre_dhuhr.mp3", "pre_asr.mp3", "pre_maghrib.mp3", "pre_isha.mp3"];
       const list = [];
       const now = new Date();
 
@@ -557,14 +557,14 @@
         const isFri = (pName === "الظهر" && adhanTime.getDay() === 5);
         const disp = isFri ? "الجمعة" : pName;
         const chId = isFri ? "pre_ch_jumuah" : ("pre_ch_" + i);
-        const snd = isFri ? "pre_jumuah" : sndFiles[i];
+        const snd = isFri ? "pre_jumuah.mp3" : sndFiles[i];
 
         list.push({
           id: 700 + i,
           title: "🕌 حان الآن موعد أذان " + disp,
           body: "حي على الصلاة، حي على الفلاح — تطبيق نور المسلم",
-          channelId: "adhan_loud_v9",
-          sound: "adhan",
+          channelId: "adhan_alarm_v12",
+          sound: "adhan.ogg",
           schedule: { at: adhanTime, allowWhileIdle: true }
         });
 
@@ -590,7 +590,7 @@
               title: "🎉 اقترب موعد صلاة العيد",
               body: "كل عام وأنتم بخير — استعد لصلاة العيد",
               channelId: "pre_ch_eid",
-              sound: "pre_eid",
+              sound: "pre_eid.mp3",
               schedule: { at: eidDate, allowWhileIdle: true }
             });
           }
@@ -604,8 +604,8 @@
           id: 950 + hr,
           title: "ﷺ صلِّ على الحبيب محمد",
           body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
-          channelId: "salawat_loud_v9",
-          sound: "salat_nabi",
+          channelId: "salawat_alarm_v12",
+          sound: "salat_nabi.mp3",
           schedule: { at: sTime, allowWhileIdle: true }
         });
       }

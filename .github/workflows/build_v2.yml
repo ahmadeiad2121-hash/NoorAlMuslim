@@ -1,4 +1,4 @@
-name: Build NoorAlMuslim V11
+name: Build NoorAlMuslim V12
 on: [push]
 permissions:
   contents: write
@@ -14,7 +14,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build APK V11
+      - name: Build APK V12
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip ffmpeg
           pip install --break-system-packages gTTS
@@ -27,13 +27,13 @@ jobs:
           python3 make_voices.py
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 -c 'f="android/app/src/main/AndroidManifest.xml"; s=open(f).read(); pm="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; s=s.replace("<application", pm+"<application android:usesCleartextTraffic=\"true\""); open(f,"w").write(s)'
-          sed -i 's/versionCode 1/versionCode 11/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 12/' android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V11.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V12.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v11.0
-          name: تطبيق نور المسلم - الإصدار المحدث V11
-          files: NoorAlMuslim_PRO_V11.apk
+          tag_name: v12.0
+          name: تطبيق نور المسلم - الإصدار المحدث V12
+          files: NoorAlMuslim_PRO_V12.apk
