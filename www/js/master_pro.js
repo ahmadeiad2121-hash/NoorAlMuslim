@@ -207,9 +207,16 @@
     localStorage.setItem("noor_app_lang", lang);
     const d = Object.getOwnPropertyDescriptor(uiDict, lang).value;
     document.documentElement.dir = d.dir;
-    const arMap = { "الرئيسية": d.home, "القرآن": d.quran, "القرآن الكريم": d.quran, "الأذكار": d.azkar, "التسبيح": d.tasbih, "القبلة": d.qibla, "اتجاه القبلة": d.qibla, "الإعدادات": d.settings, "الفجر": d.fajr, "الشروق": d.shuruq, "الظهر": d.dhuhr, "العصر": d.asr, "المغرب": d.maghrib, "العشاء": d.isha };
+    const arMap = { "الرئيسية": d.home, "القرآن": d.quran, "القرآن الكريم": d.quran, "الأذكار": d.azkar, "التسبيح": d.tasbih, "القبلة": d.qibla, "اتجاه القبلة": d.qibla, "الإعدادات": d.settings, "الفجر": d.fajr, "الشروق": d.shuruq, "الظهر": d.dhuhr, "العصر": d.asr, "المغرب": d.maghrib, "العشاء": d.isha,
+      "الصلاة القادمة": lang==="en"?"Next Prayer":lang==="fr"?"Prochaine Prière":lang==="tr"?"Sonraki Namaz":lang==="ur"?"اگلی نماز":lang==="id"?"Sholat Berikutnya":"الصلاة القادمة",
+      "التقويم": lang==="en"?"Calendar":lang==="fr"?"Calendrier":lang==="tr"?"Takvim":lang==="ur"?"کیلنڈر":lang==="id"?"Kalender":"التقويم",
+      "التقويم الهجري": lang==="en"?"Hijri Calendar":lang==="fr"?"Calendrier Hégirien":lang==="tr"?"Hicri Takvim":lang==="ur"?"ہجری کیلنڈر":lang==="id"?"Kalender Hijriah":"التقويم الهجري",
+      "بطاقات وصور هادئة": lang==="en"?"Serene Cards & Photos":lang==="fr"?"Cartes & Photos":lang==="tr"?"Kartlar ve Fotoğraflar":lang==="ur"?"پرسکون کارڈز":lang==="id"?"Kartu & Foto":"بطاقات وصور هادئة",
+      "+ اصنع بطاقتك": lang==="en"?"+ Create Card":lang==="fr"?"+ Créer une carte":lang==="tr"?"+ Kart Oluştur":lang==="ur"?"+ کارڈ بنائیں":lang==="id"?"+ Buat Kartu":"+ اصنع بطاقتك",
+      "الإعدادات والملف الشخصي": lang==="en"?"Settings & Profile":lang==="fr"?"Paramètres & Profil":lang==="tr"?"Ayarlar ve Profil":lang==="ur"?"ترتیبات اور پروفائل":lang==="id"?"Pengaturan & Profil":"الإعدادات والملف الشخصي"
+    };
     document.querySelectorAll("button, a, span, div, h1, h2, h3").forEach(el => {
-      if (el.children.length === 0) {
+      if (el.children.length === 0) { const rw = el.dataset.origAr || (el.innerText || "").trim(); if (rw.startsWith("متبقي")) { if (!el.dataset.origAr) el.dataset.origAr = rw; const remW = lang==="en"?"Remaining":lang==="fr"?"Restant":lang==="tr"?"Kalan":lang==="ur"?"باقی":lang==="id"?"Tersisa":"متبقي"; el.innerText = el.dataset.origAr.replace("متبقي", remW); return; }
         const raw = el.dataset.origAr || (el.innerText || "").trim();
         if (Object.prototype.hasOwnProperty.call(arMap, raw)) { if (!el.dataset.origAr) el.dataset.origAr = raw; el.innerText = Object.getOwnPropertyDescriptor(arMap, raw).value; }
       }
@@ -239,7 +246,7 @@
         <strong style="font-size:18px;color:#f59e0b;">⚙️ الإعدادات والملف الشخصي</strong>
         <button id="close-settings-btn" style="border-radius:12px;padding:6px 14px;font-weight:bold;">✕ إغلاق</button>
       </div>
-      <div style="border-radius:24px;padding:20px 16px;text-align:center;margin-bottom:14px;">
+      <div style="border-radius:26px;padding:22px 16px;text-align:center;margin-bottom:14px;background:linear-gradient(180deg,#090d16 0%,#1e1b4b 55%,#162032 100%) !important;border:1.5px solid #f59e0b !important;box-shadow:0 10px 28px rgba(0,0,0,0.45);"><div style="font-size:20px;margin-bottom:4px;">🕌 ✨ 🌙</div>
         <div id="av-prev" style="margin-bottom:10px;">${avImg(av, 86)}</div>
         <div style="font-weight:bold;font-size:17px;color:#f59e0b;margin-bottom:10px;">${nm || "زائر نور المسلم"}</div>
         <label style="background:#f59e0b;color:#0f172a;padding:7px 14px;border-radius:12px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:12px;">📷 تغيير الصورة الشخصية<input id="av-file" type="file" accept="image/*" style="display:none;"></label>
@@ -280,7 +287,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.5"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.6"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -717,7 +724,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "2.5";
+  window.CURRENT_NOOR_VER = "2.6";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
