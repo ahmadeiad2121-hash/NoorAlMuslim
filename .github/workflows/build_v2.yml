@@ -1,4 +1,4 @@
-name: Build NoorAlMuslim V10
+name: Build NoorAlMuslim V11
 on: [push]
 permissions:
   contents: write
@@ -14,30 +14,32 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Generate Voice Alerts & Build APK V10
+      - name: Generate Human Natural Arabic Voice Alerts & Build APK V11
         run: |
-          sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+          pip install --break-system-packages edge-tts
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
-          for item in "pre_fajr:اقترب موعد صلاة الفجر" "pre_dhuhr:اقترب موعد صلاة الظهر" "pre_jumuah:اقترب موعد صلاة الجمعة" "pre_asr:اقترب موعد صلاة العصر" "pre_maghrib:اقترب موعد صلاة المغرب" "pre_isha:اقترب موعد صلاة العشاء" "pre_eid:اقترب موعد صلاة العيد" "salat_nabi:اللهم صل وسلم على نبينا محمد"; do
-            name="${item%%:*}"
-            text="${item#*:}"
-            espeak-ng -v ar -s 135 "$text" -w /tmp/${name}.wav
-            ffmpeg -y -i /tmp/${name}.wav android/app/src/main/res/raw/${name}.mp3
-          done
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْفَجْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_fajr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الظُّهْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_dhuhr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْجُمُعَةِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_jumuah.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعَصْرِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_asr.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْمَغْرِبِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_maghrib.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعِشَاءِ، مُتَبَقٍّ خَمْسَ عَشْرَةَ دَقِيقَةً" --write-media android/app/src/main/res/raw/pre_isha.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-8%" --text "اقْتَرَبَ مَوْعِدُ صَلَاةِ الْعِيدِ، كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ" --write-media android/app/src/main/res/raw/pre_eid.mp3
+          edge-tts --voice ar-EG-ShakirNeural --rate="-10%" --text "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ" --write-media android/app/src/main/res/raw/salat_nabi.mp3
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; c=open(p).read(); perms="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; c=c.replace("<application", perms+"<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(c)'
-          sed -i 's/versionCode 1/versionCode 10/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode 11/' android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V10.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V11.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v10.0
-          name: تطبيق نور المسلم - الإصدار المحدث V10
-          files: NoorAlMuslim_PRO_V10.apk
+          tag_name: v11.0
+          name: تطبيق نور المسلم - الإصدار المحدث V11
+          files: NoorAlMuslim_PRO_V11.apk
