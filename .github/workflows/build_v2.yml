@@ -1,5 +1,6 @@
-name: Build NoorAlMuslim V12
-on: [push]
+name: Build NoorAlMuslim 2.0
+on:
+  push:
 permissions:
   contents: write
 jobs:
@@ -14,10 +15,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build APK V12
+      - name: Build APK Noor 2.0
         run: |
           sudo apt-get update && sudo apt-get install -y python3-pip ffmpeg
-          pip install --break-system-packages gTTS
+          pip install --break-system-packages edge-tts gTTS
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
@@ -26,14 +27,13 @@ jobs:
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
           python3 make_voices.py
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
-          python3 -c 'f="android/app/src/main/AndroidManifest.xml"; s=open(f).read(); pm="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; s=s.replace("<application", pm+"<application android:usesCleartextTraffic=\"true\""); open(f,"w").write(s)'
-          sed -i 's/versionCode 1/versionCode 12/' android/app/build.gradle
+          python3 patch_android.py
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V12.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_2.0.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v12.0
-          name: تطبيق نور المسلم - الإصدار المحدث V12
-          files: NoorAlMuslim_PRO_V12.apk
+          tag_name: Noor-2.0
+          name: تطبيق نور المسلم — إصدار النور 2.0
+          files: NoorAlMuslim_2.0.apk
