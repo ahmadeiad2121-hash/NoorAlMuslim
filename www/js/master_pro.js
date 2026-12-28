@@ -565,7 +565,7 @@
       if (!cap || !cap.Plugins || !cap.Plugins.LocalNotifications) return;
       const LN = cap.Plugins.LocalNotifications;
       await LN.createChannel({ id: "salawat_ch", name: "تذكير الصلاة على النبي ﷺ", importance: 4, sound: "salat_nabi.mp3", vibration: true });
-      const hours =;
+      const hours = [8, 10, 12, 14, 16, 18, 20, 22];
       const now = new Date();
       const items = hours.map((hr, idx) => {
         const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0);
