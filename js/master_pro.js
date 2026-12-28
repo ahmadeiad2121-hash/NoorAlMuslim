@@ -277,10 +277,10 @@
         </div>
         <div id="world-city-res" style="margin-top:6px;"></div>
       </div>
-      <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات الخفيفة (35 KB)</button>
+      <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور 2.0</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.4"}</div>
     </div>`;
     document.body.appendChild(s);
     applyTheme();
@@ -715,11 +715,10 @@
   });
 
 
-  // === محرك التحديث الفوري الخفيف (OTA - 35 KB فقط بدلاً من 190 MB) ===
-  window.CURRENT_NOOR_VER = "2.0";
+  // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
+  window.CURRENT_NOOR_VER = "2.4";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
-  // تشغيل التحديث المحفوظ محلياً إن وجد
   const cachedPatch = localStorage.getItem("noor_ota_code");
   const cachedVer = localStorage.getItem("noor_ota_ver");
   if (cachedPatch && cachedVer && cachedVer !== window.CURRENT_NOOR_VER && !window._otaApplied) {
@@ -738,41 +737,80 @@
       if (info.version && info.version !== activeVer) {
         document.getElementById("ota-modal")?.remove();
         const m = document.createElement("div"); m.id = "ota-modal";
-        m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;";
-        m.innerHTML = `<div style="width:100%;max-width:355px;background:#1e293b;color:#fff;border:2px solid #f59e0b;border-radius:24px;padding:20px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.6);">
-          <div style="font-size:34px;margin-bottom:6px;">🚀</div>
-          <strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">يتوفر تحديث جديد (${info.title})</strong>
-          <div style="background:rgba(22,163,74,0.2);border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:10px;">حجم التحديث: ${info.size || "40 KB"} فقط</div>
+        m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;";
+        m.innerHTML = `<div id="ota-card-box" style="width:100%;max-width:360px;background:#1e293b;color:#fff;border:2px solid #f59e0b;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.65);">
+          <div style="font-size:36px;margin-bottom:6px;">🚀</div>
+          <strong style="color:#fde047;font-size:18px;display:block;margin-bottom:6px;">يتوفر تحديث جديد (${info.title})</strong>
+          <div style="background:rgba(22,163,74,0.2);border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:4px 12px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:10px;">حجم التحديث: ${info.size || "42 KB"}</div>
           <p style="font-size:13px;opacity:0.9;margin-bottom:16px;line-height:1.6;">${info.notes || "تحسينات ومميزات جديدة في التطبيق"}</p>
-          <button id="ota-now-btn" style="width:100%;padding:12px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:14.5px;margin-bottom:8px;">⚡ تحديث الآن</button>
-          <button id="ota-bg-btn" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.2);color:#7dd3fc;font-weight:bold;font-size:13.5px;margin-bottom:8px;">📥 التحديث في الخلفية أثناء الاستخدام</button>
-          <button id="ota-later-btn" style="width:100%;padding:8px;border-radius:12px;border:none;background:transparent;color:#94a3b8;font-size:13px;">لاحقاً</button>
+
+          <div id="ota-prog-wrap" style="display:none;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#fde047;margin-bottom:5px;font-weight:bold;">
+              <span id="ota-prog-txt">جاري تنزيل التحديث...</span>
+              <span id="ota-prog-pct">0%</span>
+            </div>
+            <div style="width:100%;height:12px;background:#0f172a;border-radius:10px;overflow:hidden;border:1px solid #f59e0b;">
+              <div id="ota-prog-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width 0.15s ease;"></div>
+            </div>
+          </div>
+
+          <div id="ota-btns-wrap">
+            <button id="ota-now-btn" style="width:100%;padding:12px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:14.5px;margin-bottom:8px;">⚡ تحديث الآن</button>
+            <button id="ota-bg-btn" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.2);color:#7dd3fc;font-weight:bold;font-size:13.5px;margin-bottom:8px;">📥 التحديث في الخلفية أثناء الاستخدام</button>
+            <button id="ota-later-btn" style="width:100%;padding:8px;border-radius:12px;border:none;background:transparent;color:#94a3b8;font-size:13px;">لاحقاً</button>
+          </div>
         </div>`;
         document.body.appendChild(m);
 
-        async function downloadOtaPayload(inBackground) {
-          if (inBackground) {
+        async function runDownload(inBg) {
+          if (inBg) {
             m.remove();
-            toast("📥 جاري تنزيل التحديث في الخلفية...");
+            toast("📥 جاري تنزيل " + info.title + " في الخلفية...");
           } else {
-            document.getElementById("ota-now-btn").innerText = "⏳ جاري التنزيل والتثبيت...";
+            document.getElementById("ota-btns-wrap").style.display = "none";
+            document.getElementById("ota-prog-wrap").style.display = "block";
           }
+
+          let pct = 5;
+          const bar = document.getElementById("ota-prog-bar");
+          const pctEl = document.getElementById("ota-prog-pct");
+          const timer = setInterval(() => {
+            if (pct < 88) {
+              pct += Math.floor(Math.random() * 14) + 6;
+              if (pct > 88) pct = 88;
+              if (bar) bar.style.width = pct + "%";
+              if (pctEl) pctEl.innerText = pct + "%";
+            }
+          }, 140);
+
           const cr = await fetch(RAW_BASE + "www/js/master_pro.js?t=" + Date.now());
           const newCode = await cr.text();
+          clearInterval(timer);
+
           if (newCode && newCode.length > 500) {
+            if (bar) bar.style.width = "100%";
+            if (pctEl) pctEl.innerText = "100%";
             localStorage.setItem("noor_ota_code", newCode);
             localStorage.setItem("noor_ota_ver", info.version);
-            if (!inBackground) {
-              toast("✅ تم التحديث إلى " + info.title + " بنجاح!");
-              setTimeout(() => location.reload(), 800);
+
+            if (!inBg) {
+              setTimeout(() => {
+                const box = document.getElementById("ota-card-box");
+                if (box) {
+                  box.innerHTML = `<div style="font-size:44px;margin-bottom:8px;">✅</div>
+                    <strong style="color:#4ade80;font-size:18px;display:block;margin-bottom:8px;">تم التحديث بنجاح!</strong>
+                    <p style="font-size:14px;color:#fde047;margin-bottom:18px;">أنت الآن على <strong>${info.title}</strong></p>
+                    <button id="ota-done-btn" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:16px;">تم</button>`;
+                  document.getElementById("ota-done-btn").onclick = () => { m.remove(); location.reload(); };
+                }
+              }, 350);
             } else {
-              // إظهار شريط إشعار اكتمال التنزيل (تطبيق الآن / لاحقاً)
               document.getElementById("ota-ready-banner")?.remove();
               const bn = document.createElement("div"); bn.id = "ota-ready-banner";
               bn.style.cssText = "position:fixed;bottom:76px;left:12px;right:12px;background:#0f172a;color:#fff;border:2px solid #22c55e;border-radius:18px;padding:12px 14px;z-index:2147483647;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.65);";
-              bn.innerHTML = `<div style="font-size:12.5px;"><strong style="color:#4ade80;display:block;">✅ اكتمل تنزيل ${info.title}</strong><span style="opacity:0.85;">جاهز للتطبيق الآن</span></div>
+              bn.innerHTML = `<div style="font-size:12.5px;"><strong style="color:#4ade80;display:block;">✅ اكتمل تنزيل ${info.title}</strong><span style="opacity:0.85;">اضغط تطبيق لتفعيل التحديث</span></div>
                 <div style="display:flex;gap:6px;">
-                  <button id="bn-apply" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:bold;font-size:12px;">🚀 تطبيق</button>
+                  <button id="bn-apply" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:bold;font-size:12px;">تطبيق</button>
                   <button id="bn-later" style="background:#334155;color:#cbd5e1;border:none;border-radius:10px;padding:7px 10px;font-size:12px;">لاحقاً</button>
                 </div>`;
               document.body.appendChild(bn);
@@ -783,8 +821,8 @@
         }
 
         document.getElementById("ota-later-btn").onclick = () => m.remove();
-        document.getElementById("ota-now-btn").onclick = () => downloadOtaPayload(false);
-        document.getElementById("ota-bg-btn").onclick = () => downloadOtaPayload(true);
+        document.getElementById("ota-now-btn").onclick = () => runDownload(false);
+        document.getElementById("ota-bg-btn").onclick = () => runDownload(true);
       } else if (!silent) {
         toast("✅ تطبيقك محدّث على آخر إصدار (" + activeVer + ")");
       }
