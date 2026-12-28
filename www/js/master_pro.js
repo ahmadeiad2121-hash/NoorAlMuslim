@@ -194,12 +194,16 @@
       try {
         const SharePlugin = window.Capacitor?.Plugins?.Share;
         if (SharePlugin) {
-          await SharePlugin.share({ title: "نور المسلم", text: full, url: link, dialogTitle: "مشاركة عبر" });
+          await SharePlugin.share({ title: "نور المسلم", text: full, dialogTitle: "مشاركة عبر تطبيقاتك" });
           return;
         }
-        if (navigator.share) { await navigator.share({ title: "نور المسلم", text: full, url: link }); return; }
+        if (navigator.share) {
+          await navigator.share({ title: "نور المسلم", text: full });
+          return;
+        }
       } catch(e) {}
-      window.location.href = "whatsapp://send?text=" + encodeURIComponent(full);
+      navigator.clipboard?.writeText(full);
+      toast("✅ تم نسخ البطاقة والرابط — الصقه في أي تطبيق!");
     };
     document.getElementById("b-lnk").onclick = () => { navigator.clipboard?.writeText(link); toast("✅ تم نسخ رابط التطبيق"); s.remove(); };
     document.getElementById("b-txt").onclick = () => { navigator.clipboard?.writeText(full); toast("✅ تم نسخ النص والرابط"); s.remove(); };
