@@ -381,20 +381,46 @@
     const s = document.createElement("div"); s.id = "mod-cm";
     s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:2147483647;display:flex;align-items:flex-end;";
     s.onclick = e => { if (e.target === s) s.remove(); };
-    const saved = JSON.parse(localStorage.getItem("noor_local_comments") || "[]");
-    const renderItem = (x, idx) => `<div style="margin-bottom:8px;padding:9px 12px;background:rgba(0,0,0,0.25);border-radius:14px;">${x.replyTo ? `<div style="background:rgba(245,158,11,0.15);border-right:3px solid #f59e0b;padding:4px 8px;border-radius:6px;margin-bottom:4px;font-size:11px;"><strong style="color:#fde047;">${x.replyTo.n}</strong><div>${x.replyTo.t}</div></div>` : ""}<div style="display:flex;justify-content:space-between;"><strong style="color:#fde047;font-size:11px;">${x.n}</strong><button data-i="${idx}" class="wa-rep" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:bold;">↩️ رد</button></div><div style="margin-top:3px;font-size:13px;">${x.t}</div></div>`;
+    let saved = JSON.parse(localStorage.getItem("noor_local_comments") || "[]");
+
+    const renderItem = (x, idx) => `<div style="margin-bottom:8px;padding:9px 12px;background:rgba(0,0,0,0.25);border-radius:14px;">${x.replyTo ? `<div style="background:rgba(245,158,11,0.15);border-right:3px solid #f59e0b;padding:4px 8px;border-radius:6px;margin-bottom:4px;font-size:11px;"><strong style="color:#fde047;">${x.replyTo.n}</strong><div>${x.replyTo.t}</div></div>` : ""}<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#fde047;font-size:11px;">${x.n}</strong><div style="display:flex;gap:10px;"><button data-i="${idx}" class="wa-rep" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:bold;">↩️ رد</button><button data-i="${idx}" class="wa-del" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:bold;">🗑️ حذف</button></div></div><div style="margin-top:3px;font-size:13px;">${x.t}</div></div>`;
+
     s.innerHTML = `<div style="width:100%;height:65vh;background:#1e293b;color:#fff;border-radius:24px 24px 0 0;padding:16px;border-top:2px solid #f59e0b;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);"><strong style="color:#fde047;">💬 التعليقات والردود</strong><button id="x-cm" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div><div id="cm-box" style="flex:1;overflow-y:auto;padding:10px 0;">${saved.map(renderItem).join("")}</div><div id="wa-bar" style="display:none;background:rgba(245,158,11,0.16);border-right:3px solid #f59e0b;padding:6px 10px;border-radius:10px;margin-bottom:6px;justify-content:space-between;align-items:center;font-size:11px;"><div><strong id="wa-n" style="color:#fde047;"></strong><div id="wa-t"></div></div><button id="wa-x" style="background:none;border:none;color:#fff;">✕</button></div><div style="display:flex;gap:8px;"><input id="cm-txt" type="text" placeholder="اكتب تعليقاً أو رداً..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid #475569;background:rgba(0,0,0,0.25);color:#fff;"><button id="cm-go" style="background:#f59e0b;color:#000;border:none;border-radius:20px;padding:0 16px;font-weight:bold;">إرسال</button></div></div>`;
     document.body.appendChild(s);
-    const bindRep = () => s.querySelectorAll(".wa-rep").forEach(b => b.onclick = () => { const it = saved.at(Number(b.dataset.i)); window._replyTarget = { n: it.n, t: it.t }; document.getElementById("wa-n").innerText = "الرد على: " + it.n; document.getElementById("wa-t").innerText = it.t; document.getElementById("wa-bar").style.display = "flex"; document.getElementById("cm-txt").focus(); });
-    bindRep();
+
+    function refreshList() {
+      const box = document.getElementById("cm-box");
+      box.innerHTML = saved.map(renderItem).join("");
+      box.querySelectorAll(".wa-rep").forEach(b => b.onclick = () => {
+        const it = saved.at(Number(b.dataset.i));
+        window._replyTarget = { n: it.n, t: it.t };
+        document.getElementById("wa-n").innerText = "الرد على: " + it.n;
+        document.getElementById("wa-t").innerText = it.t;
+        document.getElementById("wa-bar").style.display = "flex";
+        document.getElementById("cm-txt").focus();
+      });
+      box.querySelectorAll(".wa-del").forEach(b => b.onclick = () => {
+        saved.splice(Number(b.dataset.i), 1);
+        localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+        refreshList();
+        toast("🗑️ تم حذف التعليق");
+      });
+    }
+    refreshList();
+
     document.getElementById("wa-x").onclick = () => { window._replyTarget = null; document.getElementById("wa-bar").style.display = "none"; };
     document.getElementById("x-cm").onclick = () => s.remove();
     document.getElementById("cm-go").onclick = () => {
       const v = document.getElementById("cm-txt").value.trim(); if (!v) return;
       const n = localStorage.getItem("noor_user_name") || "مستخدم نور المسلم";
-      const entry = { n, t: v, replyTo: window._replyTarget }; saved.push(entry); localStorage.setItem("noor_local_comments", JSON.stringify(saved));
-      document.getElementById("cm-box").innerHTML += renderItem(entry, saved.length - 1);
-      document.getElementById("cm-txt").value = ""; window._replyTarget = null; document.getElementById("wa-bar").style.display = "none"; bindRep();
+      saved.push({ n, t: v, replyTo: window._replyTarget });
+      localStorage.setItem("noor_local_comments", JSON.stringify(saved));
+      document.getElementById("cm-txt").value = "";
+      window._replyTarget = null;
+      document.getElementById("wa-bar").style.display = "none";
+      refreshList();
+      const box = document.getElementById("cm-box");
+      box.scrollTop = box.scrollHeight;
     };
   };
 
