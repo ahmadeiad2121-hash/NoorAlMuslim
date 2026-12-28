@@ -271,6 +271,7 @@
         </div>
         <div id="world-city-res" style="margin-top:6px;"></div>
       </div>
+      <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات الخفيفة (35 KB)</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
       <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور 2.0</div>
@@ -319,6 +320,7 @@
         });
       } catch(e) { resBox.innerHTML = "⚠️ تأكد من الإنترنت"; }
     };
+    document.getElementById("ota-chk-btn").onclick = () => checkLightOtaUpdate(false);
     document.getElementById("test-adhan-btn").onclick = () => { scheduleLockscreenVoiceAlerts(true); testAdhanNow(); };
     document.getElementById("sv-set").onclick = () => {
       localStorage.setItem("noor_user_name", nmInp.value.trim());
@@ -704,3 +706,57 @@
     au.currentTime = Math.min(au.duration - 1, intro + (before / tot) * effectiveDur);
     if (au.paused) au.play().catch(()=>{});
   });
+
+
+  // === محرك التحديث الفوري الخفيف (OTA - 35 KB فقط بدلاً من 190 MB) ===
+  window.CURRENT_NOOR_VER = "2.0";
+  const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
+
+  // تشغيل التحديث المحفوظ محلياً إن وجد
+  const cachedPatch = localStorage.getItem("noor_ota_code");
+  const cachedVer = localStorage.getItem("noor_ota_ver");
+  if (cachedPatch && cachedVer && cachedVer !== window.CURRENT_NOOR_VER && !window._otaApplied) {
+    window._otaApplied = true;
+    try { new Function(cachedPatch)(); } catch(e) {}
+  }
+
+  window.checkLightOtaUpdate = async function(silent) {
+    try {
+      if (!silent) toast("🔍 جاري البحث عن تحديثات خفيفة...");
+      const r = await fetch(RAW_BASE + "version.json?t=" + Date.now());
+      if (!r.ok) return;
+      const info = await r.json();
+      const activeVer = localStorage.getItem("noor_ota_ver") || window.CURRENT_NOOR_VER;
+      if (info.version && info.version !== activeVer) {
+        document.getElementById("ota-modal")?.remove();
+        const m = document.createElement("div"); m.id = "ota-modal";
+        m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;";
+        m.innerHTML = `<div style="width:100%;max-width:350px;background:#1e293b;color:#fff;border:2px solid #f59e0b;border-radius:24px;padding:20px;text-align:center;">
+          <div style="font-size:34px;margin-bottom:6px;">🚀</div>
+          <strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">يتوفر تحديث خفيف (${info.title})</strong>
+          <div style="background:rgba(22,163,74,0.2);border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:bold;display:inline-block;margin-bottom:10px;">حجم التحديث: ${info.size || "35 KB"} فقط!</div>
+          <p style="font-size:13px;opacity:0.9;margin-bottom:16px;line-height:1.6;">${info.notes || "تحسينات ومميزات جديدة في التطبيق"}</p>
+          <button id="ota-go-btn" style="width:100%;padding:12px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;margin-bottom:8px;">⚡ تنزيل وتثبيت التحديث الآن</button>
+          <button id="ota-later-btn" style="width:100%;padding:9px;border-radius:12px;border:none;background:transparent;color:#94a3b8;font-size:13px;">لاحقاً</button>
+        </div>`;
+        document.body.appendChild(m);
+        document.getElementById("ota-later-btn").onclick = () => m.remove();
+        document.getElementById("ota-go-btn").onclick = async () => {
+          document.getElementById("ota-go-btn").innerText = "⏳ جاري تنزيل الـ 35 KB...";
+          const cr = await fetch(RAW_BASE + "www/js/master_pro.js?t=" + Date.now());
+          const newCode = await cr.text();
+          if (newCode && newCode.length > 500) {
+            localStorage.setItem("noor_ota_code", newCode);
+            localStorage.setItem("noor_ota_ver", info.version);
+            toast("✅ تم التحديث إلى " + info.title + " بنجاح!");
+            setTimeout(() => location.reload(), 900);
+          }
+        };
+      } else if (!silent) {
+        toast("✅ تطبيقك محدّث على آخر إصدار (" + activeVer + ")");
+      }
+    } catch(e) {
+      if (!silent) toast("⚠️ تأكد من اتصال الإنترنت للبحث عن التحديثات");
+    }
+  };
+  setTimeout(() => checkLightOtaUpdate(true), 4500);
