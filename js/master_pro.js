@@ -525,6 +525,7 @@
       const LN = window.Capacitor?.Plugins?.LocalNotifications;
       if (!LN) return;
       await LN.requestPermissions();
+      try { const ex = await LN.checkExactNotificationSetting(); if (ex && ex.exact_alarm !== 'granted') await LN.changeExactNotificationSetting(); } catch(e) {}
 
       const channels = [
         { id: "adhan_loud_v9", name: "الأذان الكامل", sound: "adhan" },
@@ -564,7 +565,7 @@
           body: "حي على الصلاة، حي على الفلاح — تطبيق نور المسلم",
           channelId: "adhan_loud_v9",
           sound: "adhan",
-          schedule: { at: adhanTime, allowWhileIdle: true, repeats: true, every: "day" }
+          schedule: { at: adhanTime, allowWhileIdle: true }
         });
 
         const preTime = new Date(adhanTime.getTime() - 15 * 60000);
@@ -575,7 +576,7 @@
           body: "متبقي 15 دقيقة على أذان " + disp + " — استعد للصلاة",
           channelId: chId,
           sound: snd,
-          schedule: { at: preTime, allowWhileIdle: true, repeats: true, every: "day" }
+          schedule: { at: preTime, allowWhileIdle: true }
         });
       });
 
@@ -605,7 +606,7 @@
           body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
           channelId: "salawat_loud_v9",
           sound: "salat_nabi",
-          schedule: { at: sTime, allowWhileIdle: true, repeats: true, every: "day" }
+          schedule: { at: sTime, allowWhileIdle: true }
         });
       }
 

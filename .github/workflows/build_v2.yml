@@ -26,7 +26,7 @@ jobs:
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
           python3 make_voices.py
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
-          sed -i 's/<manifest/<manifest xmlns:android="http:\/\/https://android.com\/apk\/res\/android"/; s/<application/<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/><uses-permission android:name="android.permission.USE_EXACT_ALARM"\/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/><uses-permission android:name="android.permission.WAKE_LOCK"\/><application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          python3 -c 'f="android/app/src/main/AndroidManifest.xml"; s=open(f).read(); pm="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; s=s.replace("<application", pm+"<application android:usesCleartextTraffic=\"true\""); open(f,"w").write(s)'
           sed -i 's/versionCode 1/versionCode 11/' android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew
