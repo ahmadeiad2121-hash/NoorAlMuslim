@@ -447,3 +447,112 @@
     });
   };
 })();
+
+(function(){
+  function parseTime(txt, label, isMorning) {
+    const m = txt.match(new RegExp(label + "[\\s\\S]{0,25}?(\\d{1,2}):(\\d{2})\\s*(ص|م|AM|PM)?"));
+    if (!m) return null;
+    let hh = parseInt(m[1], 10);
+    const mm = parseInt(m[2], 10);
+    const ap = (m[3] || "").trim();
+    if ((ap === "م" || ap === "PM") && hh < 12) hh += 12;
+    if ((ap === "ص" || ap === "AM") && hh === 12) hh = 0;
+    if (!ap && !isMorning && hh < 12) hh += 12;
+    return { hh, mm };
+  }
+
+  function isEidDate(dt) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric", day: "numeric" }).formatToParts(dt);
+      const m = parts.find(x => x.type === "month")?.value;
+      const d = parts.find(x => x.type === "day")?.value;
+      return (m === "10" && d === "1") || (m === "12" && d === "10");
+    } catch(e) { return false; }
+  }
+
+  async function scheduleFullPrayerAlerts() {
+    try {
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins || !cap.Plugins.LocalNotifications) return;
+      const LN = cap.Plugins.LocalNotifications;
+      await LN.requestPermissions();
+
+      const channels = [
+        { id: "adhan_main_v6", name: "الأذان الكامل", sound: "adhan.ogg" },
+        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.ogg" },
+        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.ogg" },
+        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.ogg" },
+        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.ogg" },
+        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.ogg" },
+        { id: "pre_ch_jumuah", name: "تذكير صلاة الجمعة", sound: "pre_jumuah.ogg" },
+        { id: "pre_ch_eid", name: "تذكير صلاة العيد", sound: "pre_eid.ogg" }
+      ];
+      for (const ch of channels) {
+        await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, sound: ch.sound, vibration: true });
+      }
+
+      const txt = document.body.innerText || "";
+      const prayers = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
+      const sndFiles = ["pre_fajr.ogg", "pre_dhuhr.ogg", "pre_asr.ogg", "pre_maghrib.ogg", "pre_isha.ogg"];
+      const list = [];
+      const now = new Date();
+
+      prayers.forEach((pName, i) => {
+        const tm = parseTime(txt, pName, pName === "الفجر");
+        if (!tm) return;
+        const adhanTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), tm.hh, tm.mm, 0);
+        if (adhanTime <= now) adhanTime.setDate(adhanTime.getDate() + 1);
+
+        const isFridayDhuhr = (pName === "الظهر" && adhanTime.getDay() === 5);
+        const displayName = isFridayDhuhr ? "الجمعة" : pName;
+        const chId = isFridayDhuhr ? "pre_ch_jumuah" : ("pre_ch_" + i);
+        const snd = isFridayDhuhr ? "pre_jumuah.ogg" : sndFiles[i];
+
+        list.push({
+          id: 700 + i,
+          title: "🕌 حان الآن موعد أذان " + displayName,
+          body: "حي على الصلاة، حي على الفلاح — تطبيق نور المسلم",
+          channelId: "adhan_main_v6",
+          sound: "adhan.ogg",
+          schedule: { at: adhanTime, allowWhileIdle: true, repeats: true, every: "day" }
+        });
+
+        const preTime = new Date(adhanTime.getTime() - 15 * 60000);
+        if (preTime <= now) preTime.setDate(preTime.getDate() + 1);
+        list.push({
+          id: 800 + i,
+          title: "⏰ اقترب موعد صلاة " + displayName,
+          body: "متبقي 15 دقيقة على أذان " + displayName + " — استعد للصلاة",
+          channelId: chId,
+          sound: snd,
+          schedule: { at: preTime, allowWhileIdle: true, repeats: true, every: "day" }
+        });
+      });
+
+      // جدولة تذكير صلاة العيد تلقائياً إذا صادف اليوم أو الغد عيد الفطر أو الأضحى
+      const shuruq = parseTime(txt, "الشروق", true);
+      if (shuruq) {
+        [0, 1].forEach(offsetDays => {
+          const eidDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays, shuruq.hh, shuruq.mm + 5, 0);
+          if (eidDate > now && isEidDate(eidDate)) {
+            list.push({
+              id: 900 + offsetDays,
+              title: "🎉 اقترب موعد صلاة العيد",
+              body: "كل عام وأنتم بخير — استعد لصلاة العيد",
+              channelId: "pre_ch_eid",
+              sound: "pre_eid.ogg",
+              schedule: { at: eidDate, allowWhileIdle: true }
+            });
+          }
+        });
+      }
+
+      if (list.length) {
+        await LN.cancel({ notifications: list.map(n => ({ id: n.id })) }).catch(()=>{});
+        await LN.schedule({ notifications: list });
+      }
+    } catch(e) {}
+  }
+  setTimeout(scheduleFullPrayerAlerts, 3000);
+  setInterval(scheduleFullPrayerAlerts, 600000);
+})();

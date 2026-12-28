@@ -1,4 +1,4 @@
-name: Build NoorAlMuslim V4
+name: Build NoorAlMuslim V6
 on: [push]
 permissions:
   contents: write
@@ -14,23 +14,31 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Signed APK V4
+      - name: Generate 7 Arabic Voice Alerts & Build APK V6
         run: |
+          pip install edge-tts
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الفجر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_fajr.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الظهر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_dhuhr.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة الجمعة، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_jumuah.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العصر، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_asr.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة المغرب، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_maghrib.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العشاء، متبقي خمس عشرة دقيقة" --write-media android/app/src/main/res/raw/pre_isha.ogg
+          edge-tts --voice ar-EG-ShakirNeural --text "اقترب موعد صلاة العيد، كل عام وأنتم بخير" --write-media android/app/src/main/res/raw/pre_eid.ogg
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
-          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/versionCode 1/versionCode 4/' android/app/build.gradle
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; c=open(p).read(); perms="<uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.USE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.WAKE_LOCK\"/>"; c=c.replace("<application", perms+"<application android:usesCleartextTraffic=\"true\""); open(p,"w").write(c)'
+          sed -i 's/versionCode 1/versionCode 6/' android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V4.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_PRO_V6.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v4.0
-          name: تطبيق نور المسلم - الإصدار المحدث V4
-          files: NoorAlMuslim_PRO_V4.apk
+          tag_name: v6.0
+          name: تطبيق نور المسلم - الإصدار المحدث V6
+          files: NoorAlMuslim_PRO_V6.apk
