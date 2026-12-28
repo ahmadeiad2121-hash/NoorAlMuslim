@@ -2,21 +2,21 @@
   function getDynamicPalette() {
     const now = new Date();
     const h = now.getHours() + now.getMinutes() / 60;
-    if (h >= 4.5 && h < 6.5)   return { bg:"#0f172a", card:"#1e293b", text:"#f8fafc", border:"#334155", sky:"linear-gradient(180deg,#1e1b4b,#312e81,#f59e0b)", arc:"rgba(253,224,71,0.75)", mosque:"#090d16" };
-    if (h >= 6.5 && h < 11.5)  return { bg:"#e0f2fe", card:"#ffffff", text:"#0c4a6e", border:"#bae6fd", sky:"linear-gradient(180deg,#0284c7,#38bdf8,#bae6fd)", arc:"rgba(255,255,255,0.85)", mosque:"#0369a1" };
-    if (h >= 11.5 && h < 15.5) return { bg:"#f0f9ff", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0369a1,#0ea5e9,#e0f2fe)", arc:"rgba(253,224,71,0.95)", mosque:"#0c4a6e" };
-    if (h >= 15.5 && h < 17.5) return { bg:"#fef3c7", card:"#fffbeb", text:"#451a03", border:"#fde68a", sky:"linear-gradient(180deg,#d97706,#f59e0b,#fef3c7)", arc:"rgba(255,255,255,0.9)", mosque:"#78350f" };
-    if (h >= 17.5 && h < 19.5) return { bg:"#1e1b4b", card:"#2e1065", text:"#fef3c7", border:"#5b21b6", sky:"linear-gradient(180deg,#311042,#9a3412,#f59e0b)", arc:"rgba(253,224,71,0.8)", mosque:"#090d16" };
-    return { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#090d16,#1e293b)", arc:"rgba(245,158,11,0.65)", mosque:"#05080f" };
+    if (h >= 4.5 && h < 6.5)   return { bg:"#0f172a", card:"#1e293b", text:"#f8fafc", border:"#334155", sky:"linear-gradient(180deg,#0f172a,#1e1b4b,#312e81)", arc:"#fde047", mosque:"#090d16" };
+    if (h >= 6.5 && h < 12.0)  return { bg:"#f0f9ff", card:"#ffffff", text:"#0c4a6e", border:"#bae6fd", sky:"linear-gradient(180deg,#0369a1,#0284c7,#38bdf8)", arc:"#fde047", mosque:"#082f49" };
+    if (h >= 12.0 && h < 15.5) return { bg:"#f8fafc", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0284c7,#0ea5e9,#7dd3fc)", arc:"#fef08a", mosque:"#0c4a6e" };
+    if (h >= 15.5 && h < 17.8) return { bg:"#f1f5f9", card:"#ffffff", text:"#1e293b", border:"#cbd5e1", sky:"linear-gradient(180deg,#1e3a8a,#2563eb,#60a5fa)", arc:"#fde047", mosque:"#0f172a" };
+    if (h >= 17.8 && h < 19.5) return { bg:"#0f172a", card:"#1e293b", text:"#f8fafc", border:"#334155", sky:"linear-gradient(180deg,#0f172a,#311042,#7c2d12)", arc:"#fbbf24", mosque:"#05080f" };
+    return { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#090d16,#0f172a,#1e293b)", arc:"#f59e0b", mosque:"#04060c" };
   }
 
   window.applyTheme = function(t) {
     if (t) localStorage.setItem("noor_theme", t);
     const curTheme = localStorage.getItem("noor_theme") || "dynamic";
     const map = (curTheme === "dynamic") ? getDynamicPalette() : ({
-      dark:  { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#0f172a,#1e293b)", arc:"rgba(245,158,11,0.7)", mosque:"#05080f" },
-      light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0284c7,#7dd3fc,#e0f2fe)", arc:"rgba(255,255,255,0.9)", mosque:"#0369a1" },
-      eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9", sky:"linear-gradient(180deg,#b45309,#f59e0b,#fef3c7)", arc:"rgba(255,255,255,0.85)", mosque:"#451a03" }
+      dark:  { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", sky:"linear-gradient(180deg,#090d16,#1e293b)", arc:"#f59e0b", mosque:"#04060c" },
+      light: { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", sky:"linear-gradient(180deg,#0369a1,#38bdf8)", arc:"#fde047", mosque:"#082f49" },
+      eye:   { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9", sky:"linear-gradient(180deg,#78350f,#b45309)", arc:"#fef08a", mosque:"#271203" }
     }[curTheme] || getDynamicPalette());
 
     document.documentElement.style.setProperty("--bg", map.bg);
@@ -27,6 +27,7 @@
     if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
     st.innerHTML = `
       html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
+      body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
       div[class*="card"]:not(.cloud-user-card), div[class*="prayer"], div[class*="box"], div[class*="tile"], div[class*="qibla"], div[class*="shuruq"], #set-scr > div > div {
         background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important;
       }
@@ -35,14 +36,14 @@
       }
       #hero-card, .hero-card, [class*="hero"] { background: ${map.sky} !important; border: none !important; }
       #hero-card *, .hero-card *, [class*="hero"] * { color: #ffffff !important; }
-      svg path[stroke-dasharray], svg circle[stroke-dasharray] { stroke: ${map.arc} !important; stroke-width: 2.5 !important; opacity: 1 !important; }
+      svg path[stroke-dasharray], svg circle[stroke-dasharray], svg line { stroke: ${map.arc} !important; stroke-width: 2.5 !important; opacity: 1 !important; }
       svg path[fill="#000"], svg path[fill="#000000"], svg .mosque-sil { fill: ${map.mosque} !important; }
       #set-scr input[type="text"], #set-scr input[type="email"] { background: rgba(128,128,128,0.16) !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important; }
       nav, .bottom-nav, #samsung-dock { background: ${map.card} !important; border-top: 1px solid ${map.border} !important; }
     `;
   };
   applyTheme();
-  setInterval(() => applyTheme(), 1500);
+  setInterval(() => { if ((localStorage.getItem("noor_theme") || "dynamic") === "dynamic") applyTheme(); }, 30000);
 
   const host = "mp3quran" + ".net";
   const reciters = [
@@ -63,6 +64,22 @@
     { name: "الشيخ محمود علي البنا", off: 0, url: "https://server8." + host + "/bna/" }
   ];
   window._curRec = reciters[0];
+
+  const origAudioSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+  if (origAudioSrc && origAudioSrc.set) {
+    Object.defineProperty(HTMLMediaElement.prototype, "src", {
+      set: function(val) {
+        if (this.id !== "adhan-player" && typeof val === "string" && window._curRec) {
+          const m = val.match(/(\d{3})\.(ogg|mp3)/);
+          if (m) val = window._curRec.off ? (window._curRec.url + m[1] + ".ogg") : (window._curRec.url + m[1] + ".mp3");
+          this.removeAttribute("crossorigin");
+        }
+        origAudioSrc.set.call(this, val);
+      },
+      get: origAudioSrc.get
+    });
+  }
+
   window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "0");
 
   
