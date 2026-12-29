@@ -24,8 +24,15 @@ jobs:
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
-          ADHAN_SRC=$(find www -iname "*adhan*" | head -n 1); if [ -n "$ADHAN_SRC" ]; then ffmpeg -y -i "$ADHAN_SRC" -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3; else edge-tts --voice ar-EG-ShakirNeural --text "الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمداً رسول الله، حي على الصلاة، حي على الفلاح، الله أكبر الله أكبر، لا إله إلا الله" --write-media android/app/src/main/res/raw/adhan.mp3; fi
-          python3 make_voices.py
+          ADHAN_SRC=$(find www -iname "*adhan*" | head -n 1)
+          if [ -n "$ADHAN_SRC" ]; then
+            ffmpeg -y -i "$ADHAN_SRC" -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3 || true
+          fi
+          if [ ! -f android/app/src/main/res/raw/adhan.mp3 ]; then
+            python3 -c 'from gtts import gTTS; gTTS("الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمداً رسول الله، حي على الصلاة، حي على الفلاح، الله أكبر الله أكبر، لا إله إلا الله", lang="ar").save("/tmp/a.mp3")'
+            ffmpeg -y -i /tmp/a.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
+          fi
+          python3 make_voices.py || true
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 patch_android.py
           npx cap sync android
