@@ -1316,3 +1316,87 @@
       }
     });
   }, 350);
+
+
+  // === 1. التقاط البطاقة التي ضُغط عليها لربط عداد الكومنتات بها بدقة (إصدار 3.4) ===
+  window._lastClickedCardId = "global_card";
+  document.addEventListener("pointerdown", function(e) {
+    const card = e.target.closest(".cloud-user-card, [class*='card'], div[style*='border-radius']");
+    if (card && !card.closest("#mod-cm") && !card.closest("#set-scr")) {
+      if (!card.dataset.cid) {
+        const sig = (card.innerText || "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 18);
+        card.dataset.cid = "c_" + (sig || Math.floor(Math.random() * 9999));
+      }
+      window._lastClickedCardId = card.dataset.cid;
+    }
+  }, true);
+
+  // ربط window.prompt بالبطاقة المضغوطة فعلياً
+  window.prompt = function(m) {
+    const str = String(m || "");
+    if (str.includes("تعليق")) {
+      openModComments(window._lastClickedCardId || "global_card");
+      return null;
+    }
+    if (str.includes("خلفية")) {
+      const cleanTxt = str.replace(/.*خلفية[:\s]*/g, "").trim() || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ";
+      setRealMobileWallpaper(cleanTxt, "", "", "");
+      return null;
+    }
+    return null;
+  };
+
+  // === 2. إيجاد حاوية البطاقات الحقيقية في الصفحة وإظهار الصور المنشورة فيها دائماً ===
+  window.findRealCardsContainer = function() {
+    let row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    if (row) return row;
+    const makeBtn = Array.from(document.querySelectorAll("button, div, span")).find(el => (el.innerText || "").includes("اصنع بطاقتك"));
+    if (makeBtn) {
+      let sec = makeBtn.parentElement;
+      for (let i = 0; i < 4 && sec; i++) {
+        const scroller = Array.from(sec.querySelectorAll("div")).find(d => d.scrollWidth > d.clientWidth + 20 || d.children.length >= 2);
+        if (scroller && !scroller.contains(makeBtn)) return scroller;
+        sec = sec.parentElement;
+      }
+    }
+    return null;
+  };
+
+  window.renderSavedPostsIntoFeed = function() {
+    const row = findRealCardsContainer();
+    if (!row) return;
+    const posts = JSON.parse(localStorage.getItem("noor_user_posts") || "[]");
+
+    posts.slice().reverse().forEach(p => {
+      const pid = "post_" + (p.ts || p.id);
+      if (document.querySelector(`[data-cid="${pid}"]`)) return;
+      const card = document.createElement("div");
+      card.className = "cloud-user-card";
+      card.dataset.cid = pid;
+      card.style.cssText = `min-width:240px;max-width:260px;border-radius:18px;padding:12px;background:${p.bg || "linear-gradient(135deg,#0f172a,#1e293b)"};border:1.5px solid ${p.border || "#f59e0b"};color:${p.color || "#fde047"};font-family:${p.font || "'Amiri',serif"};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;`;
+
+      let imgTag = "";
+      if (p.img && p.img.startsWith("data:image")) {
+        imgTag = `<img src="${p.img}" style="width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;border:1px solid rgba(255,255,255,0.3);">`;
+      }
+
+      const st = typeof getCardStats === "function" ? getCardStats(pid) : { comments: new Array() };
+      const cmCount = (st.comments || new Array()).length;
+      const safeTxt = (p.txt || "").replace(/'/g, "");
+
+      card.innerHTML = `${imgTag}<div style="font-size:16px;line-height:1.7;text-align:center;margin-bottom:8px;text-shadow:0 2px 5px rgba(0,0,0,0.75);">${p.txt || ""}</div>
+        <div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif;">
+          <span>✍️ <strong>${p.author || "مستخدم"}</strong></span>
+          <div style="display:flex;gap:5px;">
+            <button class="post-cm-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">💬 ${cmCount}</button>
+            <button class="post-wp-btn" style="background:rgba(0,0,0,0.5);color:#fde047;border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:3px 7px;">🖼️</button>
+            <button class="post-sh-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">↪️</button>
+          </div>
+        </div>`;
+      row.prepend(card);
+      card.querySelector(".post-cm-btn").onclick = e => { e.stopPropagation(); openModComments(pid); };
+      card.querySelector(".post-wp-btn").onclick = e => { e.stopPropagation(); setRealMobileWallpaper(p.txt || "نور المسلم", "", "", p.img || ""); };
+      card.querySelector(".post-sh-btn").onclick = e => { e.stopPropagation(); openModShare(safeTxt, p.img || ""); };
+    });
+  };
+  setInterval(renderSavedPostsIntoFeed, 900);
