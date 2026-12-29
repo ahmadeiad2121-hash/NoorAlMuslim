@@ -430,9 +430,11 @@
       { name: "عاجي", bg: "linear-gradient(135deg,#fefce8,#fef3c7)", border: "#b45309", color: "#451a03" }
     );
     const fonts = new Array(
-      { name: "خط المصحف", fam: "'Amiri', serif" },
-      { name: "خط الرقعة", fam: "'Aref Ruqaa', serif" },
-      { name: "الخط الكوفي", fam: "'Reem Kufi', sans-serif" }
+      { name: "📜 خط المصحف", fam: "'Amiri', 'Traditional Arabic', serif", wt: "700", st: "normal", ls: "0px" },
+      { name: "✍️ خط الرقعة", fam: "'Aref Ruqaa', cursive, serif", wt: "700", st: "italic", ls: "0px" },
+      { name: "🕌 الخط الكوفي", fam: "'Reem Kufi', 'Cairo', sans-serif", wt: "800", st: "normal", ls: "1px" },
+      { name: "👑 خط الثلث", fam: "'Scheherazade New', 'Amiri', serif", wt: "700", st: "normal", ls: "0.5px" },
+      { name: "✨ خط حديث", fam: "'Cairo', system-ui, sans-serif", wt: "800", st: "normal", ls: "0px" }
     );
     let curStyle = styles.at(0), curFont = fonts.at(0);
     window._studioImg = "";
@@ -459,7 +461,17 @@
       const r = new FileReader(); r.onload = e => { const im = new Image(); im.onload = () => { const cv = document.createElement("canvas"); const sc = Math.min(1, 480 / im.width); cv.width = Math.round(im.width*sc); cv.height = Math.round(im.height*sc); cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); window._studioImg = cv.toDataURL("image/jpeg",0.72); prevBox.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.3),rgba(0,0,0,0.45)), url(${window._studioImg})`; prevBox.style.backgroundSize = "cover"; prevBox.style.backgroundPosition = "center"; prevBox.style.color = "#fff"; if (!inp.value.trim()) prevTxt.innerText = ""; }; im.src = e.target.result; }; r.readAsDataURL(f);
     };
     m.querySelectorAll(".st-col-btn").forEach(b => b.onclick = () => { curStyle = styles.at(Number(b.dataset.si)); prevBox.style.backgroundImage = ""; prevBox.style.background = curStyle.bg; prevBox.style.borderColor = curStyle.border; prevBox.style.color = curStyle.color; });
-    m.querySelectorAll(".st-fnt-btn").forEach(b => b.onclick = () => { curFont = fonts.at(Number(b.dataset.fi)); prevBox.style.fontFamily = curFont.fam; });
+    m.querySelectorAll(".st-fnt-btn").forEach(b => b.onclick = () => {
+      curFont = fonts.at(Number(b.dataset.fi));
+      prevBox.style.setProperty("font-family", curFont.fam, "important");
+      prevTxt.style.setProperty("font-family", curFont.fam, "important");
+      prevTxt.style.setProperty("font-weight", curFont.wt, "important");
+      prevTxt.style.setProperty("font-style", curFont.st, "important");
+      prevTxt.style.setProperty("letter-spacing", curFont.ls, "important");
+      m.querySelectorAll(".st-fnt-btn").forEach(x => x.style.borderColor = "#f59e0b");
+      b.style.borderColor = "#22c55e";
+      toast("✨ تم اختيار: " + curFont.name);
+    });
     document.getElementById("pub-fancy-btn").onclick = () => {
       const txt = inp.value.trim(), sImg = window._studioImg || "";
       if (!sImg && txt.length < 3) { toast("✍️ اكتب نصاً أو اختر صورة أولاً"); return; }
@@ -1276,3 +1288,31 @@
     });
   };
   setInterval(renderSavedPostsIntoFeed, 1200);
+
+
+  setInterval(() => {
+    document.querySelectorAll("button, div, span").forEach((el, idx) => {
+      if (el.children.length > 1 || el.closest("#mod-cm")) return;
+      const t = (el.innerText || "").trim();
+      const oc = el.getAttribute("onclick") || "";
+      if (oc.includes("openModComments") || (t.includes("💬") && t.length <= 14)) {
+        const card = el.closest(".cloud-user-card, .card-item, [class*='card'], div[style*='border-radius']") || el.parentElement;
+        let cid = card ? card.dataset.cid : "";
+        if (!cid) {
+          const raw = (card ? card.innerText : "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 15);
+          cid = "card_" + (raw || idx);
+          if (card) card.dataset.cid = cid;
+        }
+        if (el.dataset.uCid !== cid) {
+          el.dataset.uCid = cid;
+          el.removeAttribute("onclick");
+          el.style.cursor = "pointer";
+          el.onclick = function(ev) { ev.preventDefault(); ev.stopPropagation(); openModComments(cid); };
+        }
+        const st = typeof getCardStats === "function" ? getCardStats(cid) : { comments: new Array() };
+        const cnt = (st.comments || new Array()).length;
+        const want = "💬 " + cnt;
+        if (t !== want) el.innerText = want;
+      }
+    });
+  }, 350);
