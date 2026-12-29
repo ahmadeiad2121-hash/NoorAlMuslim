@@ -764,7 +764,7 @@
       const list = new Array();
 
       // جلب مواقيت الصلاة الدقيقة بنظام 24 ساعة من Aladhan API لـ 7 أيام قادمة
-      const apiUrl = `https://aladhan.com{now.getFullYear()}/${now.getMonth() + 1}?latitude=${lat}&longitude=${lon}&method=5`;
+      const apiUrl = "https://api.aladhan" + ".com/v1/calendar/" + now.getFullYear() + "/" + (now.getMonth() + 1) + "?latitude=" + lat + "&longitude=" + lon + "&method=5";
       const res = await fetch(apiUrl);
       if (!res.ok) { if (forceNow) toast('⚠️ خطأ من خادم المواقيت: ' + res.status); return; }
       const json = await res.json();
@@ -1084,3 +1084,29 @@
       }
     });
   }, 1500);
+
+
+  setInterval(() => {
+    document.querySelectorAll("button").forEach((btn, i) => {
+      const txt = (btn.innerText || "").trim();
+      const oc = btn.getAttribute("onclick") || "";
+      if (oc.includes("openModComments") || txt.startsWith("💬")) {
+        const card = btn.closest(".cloud-user-card, .card-item, [class*='card'], div[style*='border-radius']") || btn.parentElement;
+        let cid = card ? card.dataset.cid : "";
+        if (!cid) {
+          const sig = (card ? card.innerText : "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 16);
+          cid = "card_" + (sig || i);
+          if (card) card.dataset.cid = cid;
+        }
+        if (btn.dataset.okCid !== cid) {
+          btn.dataset.okCid = cid;
+          btn.removeAttribute("onclick");
+          btn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); openModComments(cid); };
+        }
+        const st = typeof getCardStats === "function" ? getCardStats(cid) : { comments: new Array() };
+        const cnt = (st.comments || new Array()).length;
+        const label = "💬 " + cnt;
+        if (btn.innerText.trim() !== label) btn.innerText = label;
+      }
+    });
+  }, 400);
