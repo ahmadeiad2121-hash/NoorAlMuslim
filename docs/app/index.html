@@ -1,6 +1,22 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <script>
 (function(){
+  var origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    var s = String(this.src || "");
+    if (s.indexOf("reciters/audio/islam-sobhi/") !== -1 && s.slice(-4) === ".ogg") {
+      var m = s.match(/(\d{3})\.ogg$/);
+      if (m) {
+        this.src = "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/" + m[1] + ".mp3";
+        this.load();
+      }
+    }
+    return origPlay.apply(this, arguments);
+  };
+})();
+</script>
+<script>
+(function(){
   try { localStorage.removeItem("noor_ota_code"); } catch(e){}
   function clearSplash(){
     document.querySelectorAll("#splash, .splash, [id*='splash'], [class*='splash']").forEach(function(el){
