@@ -1,18 +1,15 @@
 (function(){
   window.applyTheme = function(t) {
-    if (t) {
-      localStorage.setItem("noor_theme", t);
-    }
+    if (t) localStorage.setItem("noor_theme", t);
     const cur = localStorage.getItem("noor_theme") || "dynamic";
     const hr = new Date().getHours();
 
-    // تحديد المرحلة الزمنية بدقة عند تفعيل الوضع الديناميكي التلقائي
     let mode = cur;
     if (cur === "dynamic") {
-      if (hr >= 4 && hr < 7) mode = "dawn";        // وقت الفجر
-      else if (hr >= 7 && hr < 17) mode = "light"; // وقت النهار
-      else if (hr >= 17 && hr < 19) mode = "sunset"; // وقت الغروب والمغرب
-      else mode = "dark";                          // وقت الليل
+      if (hr >= 4 && hr < 7) mode = "dawn";
+      else if (hr >= 7 && hr < 16) mode = "light";
+      else if (hr >= 16 && hr < 19) mode = "sunset";
+      else mode = "dark";
     }
 
     const palettes = {
@@ -32,24 +29,26 @@
     document.documentElement.style.setProperty("--card", map.card);
     document.documentElement.style.setProperty("--text", map.text);
 
-    // تلوين جميع بطاقات الشاشة الرئيسية وصفحة القرآن والأذكار لتطابق مرحلة اليوم الديناميكية
+    // تحديد بانر المسجد العلوي لاستثنائه من التلوين وإزالة أي بطاقة تسللت بداخله
+    const heroBox = Array.from(document.querySelectorAll("main > div, section > div")).find(d => (d.innerText || "").includes("الصلاة القادمة"));
+    if (heroBox) heroBox.querySelectorAll(".cloud-user-card").forEach(x => x.remove());
+
     document.querySelectorAll("main div, section div").forEach(el => {
       if (
+        (heroBox && (el === heroBox || heroBox.contains(el))) ||
         el.id === "hero-card" || el.closest("#hero-card") ||
         el.classList.contains("hero-card") || el.closest(".hero-card") ||
         el.classList.contains("cloud-user-card") || el.closest(".cloud-user-card") ||
         el.closest("#set-scr") || el.closest("#fancy-studio-modal") || el.closest("#mod-cm")
       ) return;
 
-      const st = getComputedStyle(el);
-      const bg = st.backgroundColor;
+      const bg = getComputedStyle(el).backgroundColor;
       const isCardBox = el.classList.contains("prayer-card") || el.classList.contains("qibla-banner") ||
                         el.classList.contains("shuruq-bar") || el.classList.contains("quick-card") ||
                         el.classList.contains("surah-card") ||
                         bg === "rgb(15, 23, 42)" || bg === "rgb(22, 32, 50)" || bg === "rgb(30, 41, 59)" ||
                         bg === "rgb(255, 255, 255)" || bg === "rgb(248, 250, 252)" || bg === "rgb(240, 249, 255)" ||
                         bg === "rgb(255, 251, 235)" || bg === "rgb(251, 246, 235)";
-
       if (isCardBox) {
         el.style.setProperty("background", map.card, "important");
         el.style.setProperty("background-color", map.card, "important");
@@ -64,11 +63,10 @@
     let st = document.getElementById("noor-theme-override");
     if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
     st.innerHTML = `
-      html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; transition: background 0.4s ease, color 0.4s ease; }
+      html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
       body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
-      #set-scr > div > div:not(.noor-hero-box) { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
-      #set-scr label, #set-scr span, #set-scr div:not(.noor-hero-box):not(.noor-hero-box *) { color: ${map.text} !important; }
-      .noor-hero-box, .noor-hero-box * { color: #fde047 !important; }
+      #set-scr > div > div { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
+      #set-scr label, #set-scr span, #set-scr div { color: ${map.text} !important; }
       #close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p {
         background: ${map.card} !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
       }
@@ -1512,3 +1510,88 @@
   };
 
   
+
+  window.findRealCardsContainer = function() {
+    const heroBox = Array.from(document.querySelectorAll("main > div, section > div")).find(d => (d.innerText || "").includes("الصلاة القادمة"));
+    let row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    if (row && (!heroBox || !heroBox.contains(row))) return row;
+
+    const titleEl = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(el => {
+      const t = (el.innerText || "").trim();
+      return t === "بطاقات وصور هادئة" || t === "Serene Cards & Photos";
+    });
+    if (titleEl) {
+      let wrap = titleEl.parentElement;
+      for (let i = 0; i < 3 && wrap; i++) {
+        const candidates = Array.from(wrap.querySelectorAll("div")).filter(d => {
+          if (d.contains(titleEl) || (heroBox && heroBox.contains(d))) return false;
+          const st = getComputedStyle(d);
+          return (st.display === "flex" || st.overflowX === "auto" || st.overflowX === "scroll") && d.children.length >= 1;
+        });
+        if (candidates.length) return candidates.at(-1);
+        wrap = wrap.parentElement;
+      }
+    }
+    return null;
+  };
+
+  window.renderSavedPostsIntoFeed = function() {
+    const row = findRealCardsContainer();
+    if (!row) return;
+    const posts = JSON.parse(localStorage.getItem("noor_user_posts") || "[]");
+    posts.slice().reverse().forEach(p => {
+      const pid = "post_" + (p.ts || p.id);
+      if (document.querySelector(`[data-cid="${pid}"]`)) return;
+      const card = document.createElement("div");
+      card.className = "cloud-user-card";
+      card.dataset.cid = pid;
+      card.style.cssText = `min-width:240px;max-width:260px;border-radius:18px;padding:12px;background:${p.bg || "linear-gradient(135deg,#0f172a,#1e293b)"};border:1.5px solid ${p.border || "#f59e0b"};color:${p.color || "#fde047"};font-family:${p.font || "'Amiri',serif"};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;`;
+      let imgTag = (p.img && p.img.startsWith("data:image")) ? `<img src="${p.img}" style="width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;">` : "";
+      const st = typeof getCardStats === "function" ? getCardStats(pid) : { comments: new Array() };
+      const cmCount = (st.comments || new Array()).length;
+      const safeTxt = (p.txt || "").replace(/'/g, "");
+      card.innerHTML = `${imgTag}<div style="font-size:16px;line-height:1.7;text-align:center;margin-bottom:8px;">${p.txt || ""}</div>
+        <div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif;">
+          <span>✍️ <strong>${p.author || "مستخدم"}</strong></span>
+          <div style="display:flex;gap:5px;">
+            <button class="post-cm-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">💬 ${cmCount}</button>
+            <button class="post-wp-btn" style="background:rgba(0,0,0,0.5);color:#fde047;border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:3px 7px;">🖼️</button>
+            <button class="post-sh-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">↪️</button>
+          </div>
+        </div>`;
+      row.prepend(card);
+      card.querySelector(".post-cm-btn").onclick = e => { e.stopPropagation(); openModComments(pid); };
+      card.querySelector(".post-wp-btn").onclick = e => { e.stopPropagation(); setRealMobileWallpaper(p.txt || "نور المسلم", "", "", p.img || ""); };
+      card.querySelector(".post-sh-btn").onclick = e => { e.stopPropagation(); openModShare(safeTxt, p.img || ""); };
+    });
+  };
+  setInterval(renderSavedPostsIntoFeed, 900);
+
+  // ربط عداد التعليقات في البطاقات الجاهزة
+  window._lastClickedCardId = "global_card";
+  document.addEventListener("pointerdown", function(e) {
+    const card = e.target.closest(".cloud-user-card, [class*='card'], div[style*='border-radius']");
+    if (card && !card.closest("#mod-cm") && !card.closest("#set-scr")) {
+      if (!card.dataset.cid) {
+        const sig = (card.innerText || "").replace(/[0-9٠-٩\s]/g, "").slice(0, 16);
+        card.dataset.cid = "builtin_" + (sig || Math.floor(Math.random() * 9999));
+      }
+      window._lastClickedCardId = card.dataset.cid;
+    }
+  }, true);
+
+  setInterval(() => {
+    document.querySelectorAll("button, div").forEach((el, idx) => {
+      if (el.closest("#mod-cm") || el.closest("#set-scr")) return;
+      const oc = el.getAttribute("onclick") || "";
+      if (oc.includes("comment") || oc.includes("Comment") || oc.includes("openModComments")) {
+        const card = el.closest("[style*='border-radius']") || el.parentElement;
+        const cid = card?.dataset?.cid || ("builtin_" + idx);
+        if (card) card.dataset.cid = cid;
+        const st = typeof getCardStats === "function" ? getCardStats(cid) : { comments: new Array() };
+        const cnt = (st.comments || new Array()).length;
+        const numSpan = Array.from(el.querySelectorAll("span")).find(s => /^[0-9٠-٩]+$/.test((s.innerText || "").trim()));
+        if (numSpan && numSpan.innerText.trim() !== String(cnt)) numSpan.innerText = String(cnt);
+      }
+    });
+  }, 500);
