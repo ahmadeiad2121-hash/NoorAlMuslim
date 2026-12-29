@@ -4,89 +4,191 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>نور المسلم — تحميل وتجربة تطبيق نور المسلم | Noor Al-Muslim App</title>
-  <meta name="description" content="الموقع الرسمي لتطبيق نور المسلم (Noor Al-Muslim) — تحميل آمن ومجاني للأندرويد والآيفون والكمبيوتر والشاشات الذكية، أذكار الصباح والمساء، ومواقيت الصلاة لجميع قرى ومدن العالم. تطوير إياد آدم.">
+  <meta name="description" content="الموقع الرسمي لتطبيق نور المسلم (Noor Al-Muslim) — تحميل آمن ومجاني للأندرويد والآيفون والكمبيوتر والشاشات الذكية، وتجربة التطبيق مباشرة. تطوير إياد آدم.">
   <meta name="keywords" content="نور المسلم, تطبيق نور المسلم, تحميل نور المسلم, مواقيت الصلاة, أذكار الصباح والمساء, إياد آدم, Noor Al Muslim">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Cairo', sans-serif; background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 68%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 14px 55px; text-align: center; }
-    .container { width: 100%; max-width: 500px; }
-    .hero, .preview-box, .box { background: rgba(22, 32, 50, 0.92); border: 1.5px solid #f59e0b; border-radius: 26px; padding: 22px 16px; box-shadow: 0 18px 45px rgba(0,0,0,0.55); margin-bottom: 16px; }
-    .app-icon { width: 88px; height: 88px; border-radius: 22px; border: 3px solid #fde047; margin-bottom: 10px; object-fit: cover; background: #0f172a; }
-    h1 { font-family: 'Amiri', serif; font-size: 32px; color: #fde047; margin-bottom: 2px; }
-    .en-title { font-size: 12.5px; color: #f59e0b; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
-    .safe-pill { display: inline-block; background: rgba(22,163,74,0.2); border: 1px solid #22c55e; color: #86efac; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
-    .platforms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .plat-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 8px; border-radius: 20px; text-decoration: none; color: #fff; font-weight: 700; cursor: pointer; border: none; font-family: 'Cairo', sans-serif; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .layout-grid {
+        grid-template-columns: 1.25fr 0.85fr;
+        gap: 32px;
+      }
+      .sticky-preview {
+        position: sticky;
+        top: 24px;
+      }
+    }
+    .card-panel {
+      background: rgba(22, 32, 50, 0.92);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      margin-bottom: 20px;
+    }
+    .hero-panel {
+      border-color: #f59e0b;
+      text-align: center;
+    }
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 640px) {
+      .hero-top {
+        flex-direction: row;
+        text-align: right;
+        gap: 20px;
+      }
+    }
+    .app-icon {
+      width: 96px; height: 96px; border-radius: 24px;
+      border: 3px solid #fde047;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.5);
+      object-fit: cover; background: #0f172a; flex-shrink: 0;
+    }
+    h1 { font-family: 'Amiri', serif; font-size: 36px; color: #fde047; line-height: 1.2; }
+    .en-title { font-size: 13px; color: #f59e0b; font-weight: 700; letter-spacing: 1.2px; margin: 2px 0 8px; }
+    .safe-pill {
+      display: inline-block; background: rgba(22, 163, 74, 0.2); border: 1px solid #22c55e;
+      color: #86efac; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    }
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .platforms-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .plat-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 10px; border-radius: 22px; text-decoration: none;
+      color: #fff; font-weight: 700; cursor: pointer; border: none;
+      font-family: 'Cairo', sans-serif; transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .plat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
     .plat-android { background: linear-gradient(145deg, #14532d, #166534); border: 2px solid #22c55e; }
     .plat-ios { background: linear-gradient(145deg, #1e293b, #0f172a); border: 2px solid #e2e8f0; }
     .plat-win { background: linear-gradient(145deg, #172554, #1e3a8a); border: 2px solid #38bdf8; }
     .plat-tv { background: linear-gradient(145deg, #451a03, #78350f); border: 2px solid #f59e0b; }
-    .plat-title { font-size: 15px; margin-top: 6px; }
+    .plat-title { font-size: 15.5px; margin-top: 8px; }
     .plat-sub { font-size: 11px; opacity: 0.85; font-weight: 400; }
-    .phone-frame { width: 100%; max-width: 330px; height: 540px; margin: 12px auto 0; border: 4px solid #334155; border-radius: 30px; overflow: hidden; background: #090d16; }
+
+    .preview-panel {
+      border-color: #38bdf8;
+      text-align: center;
+    }
+    .preview-panel h2 { font-size: 17px; color: #7dd3fc; margin-bottom: 6px; }
+    .preview-desc { font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px; }
+    .phone-frame {
+      width: 100%; max-width: 345px; height: 590px; margin: 0 auto;
+      border: 6px solid #334155; border-radius: 36px; overflow: hidden;
+      background: #090d16; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75);
+    }
     .phone-frame iframe { width: 100%; height: 100%; border: none; }
-    .box { text-align: right; border-color: rgba(245,158,11,0.4); }
-    .box h2 { font-size: 15.5px; color: #fde047; margin-bottom: 8px; }
-    .box p, .step { font-size: 13px; color: #e2e8f0; line-height: 1.75; margin-bottom: 8px; }
+
+    .info-panel h2 { font-size: 16.5px; color: #fde047; margin-bottom: 10px; }
+    .info-panel p, .step { font-size: 13.5px; color: #e2e8f0; line-height: 1.8; margin-bottom: 8px; }
+    .step strong { color: #f59e0b; }
+
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
-    .modal-card { width: 100%; max-width: 380px; background: #1e293b; border: 2px solid #f59e0b; border-radius: 22px; padding: 18px; text-align: right; color: #fff; }
-    .footer { font-size: 12.5px; color: #94a3b8; line-height: 1.9; }
+    .modal-card { width: 100%; max-width: 400px; background: #1e293b; border: 2px solid #f59e0b; border-radius: 24px; padding: 22px; text-align: right; color: #fff; }
+    .footer { text-align: center; font-size: 13px; color: #94a3b8; line-height: 1.9; margin-top: 24px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="hero">
-      <img src="icon.png" alt="تطبيق نور المسلم" class="app-icon" onerror="this.style.display='none'">
-      <h1>تطبيق نور المسلم</h1>
-      <div class="en-title">NOOR AL-MUSLIM</div>
-      <div class="safe-pill" id="ver-badge">🛡️ آمن 100% ومشفّر HTTPS • خالٍ من الإعلانات</div>
-      <div class="platforms-grid">
-        <a id="android-dl" href="https://github.com" class="plat-card plat-android">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="#4ade80"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/></svg>
-          <span class="plat-title">Android</span>
-          <span class="plat-sub" id="android-sub">تحميل APK مباشر</span>
-        </a>
-        <button type="button" onclick="showGuide('ios')" class="plat-card plat-ios">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="#f8fafc"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3"/></svg>
-          <span class="plat-title">iPhone / iPad</span>
-          <span class="plat-sub">نظام iOS</span>
-        </button>
-        <button type="button" onclick="showGuide('win')" class="plat-card plat-win">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="#38bdf8"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
-          <span class="plat-title">Windows</span>
-          <span class="plat-sub">كمبيوتر ولابتوب</span>
-        </button>
-        <a id="tv-dl" href="https://github.com" class="plat-card plat-tv">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-          <span class="plat-title">Smart TV</span>
-          <span class="plat-sub">شاشات التلفاز الذكية</span>
-        </a>
+  <div class="wrapper">
+    <div class="layout-grid">
+      <!-- العمود الأيمن: بطاقة التطبيق والتحميل والمحتوى -->
+      <div>
+        <div class="card-panel hero-panel">
+          <div class="hero-top">
+            <img src="icon.png" alt="تطبيق نور المسلم" class="app-icon" onerror="this.style.display='none'">
+            <div>
+              <h1>تطبيق نور المسلم</h1>
+              <div class="en-title">NOOR AL-MUSLIM • OFFICIAL PORTAL</div>
+              <div class="safe-pill" id="ver-badge">🛡️ تطبيق آمن 100% ومشفّر HTTPS • بدون إعلانات</div>
+            </div>
+          </div>
+
+          <div class="platforms-grid">
+            <a id="android-dl" href="https://github.com" class="plat-card plat-android">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="#4ade80"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/></svg>
+              <span class="plat-title">Android</span>
+              <span class="plat-sub" id="android-sub">تحميل APK مباشر</span>
+            </a>
+            <button type="button" onclick="showGuide('ios')" class="plat-card plat-ios">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="#f8fafc"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3"/></svg>
+              <span class="plat-title">iPhone / iPad</span>
+              <span class="plat-sub">نظام iOS</span>
+            </button>
+            <button type="button" onclick="showGuide('win')" class="plat-card plat-win">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#38bdf8"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+              <span class="plat-title">Windows</span>
+              <span class="plat-sub">كمبيوتر ولابتوب</span>
+            </button>
+            <a id="tv-dl" href="https://github.com" class="plat-card plat-tv">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+              <span class="plat-title">Smart TV</span>
+              <span class="plat-sub">شاشات التلفاز الذكية</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card-panel info-panel">
+          <h2>📖 عن تطبيق نور المسلم ومميزاته</h2>
+          <p>يُعد تطبيق <strong>نور المسلم</strong> رفيقاً يومياً متكاملاً للمسلم؛ حيث يجمع بين تلاوة القرآن الكريم بأصوات 15 قارئاً من كبار القراء مع إمكانية الاستماع بدون إنترنت، وبين حساب مواقيت الصلاة بدقة فلكية عالية لجميع القرى والمدن حول العالم.</p>
+          <p>يوفر التطبيق أيضاً أذكار الصباح والمساء، المسبحة الإلكترونية، اتجاه القبلة الدقيق، التقويم الهجري، وتذكيرات الأذان والصلاة على النبي ﷺ.</p>
+        </div>
+
+        <div class="card-panel info-panel">
+          <h2>🛡️ طريقة التثبيت الآمن على هواتف سامسونج (Auto Blocker)</h2>
+          <div class="step">1️⃣ عند ظهور رسالة الحظر التلقائي، اضغط <strong>«مزيد من التفاصيل»</strong> ثم اختر <strong>«التثبيت على أي حال»</strong>.</div>
+          <div class="step">2️⃣ أو من <strong>الإعدادات ⬅️ الأمان والخصوصية ⬅️ الحظر التلقائي</strong> أوقفه مؤقتاً أثناء التثبيت ثم أعد تفعيله.</div>
+        </div>
+
+        <div class="card-panel info-panel">
+          <h2>🔒 سياسة الخصوصية والأمان (Privacy Policy)</h2>
+          <p>يحترم تطبيق نور المسلم خصوصية المستخدمين بالكامل؛ جميع بياناتك وإعداداتك تُحفظ محلياً على جهازك فقط، ويُستخدم الموقع الجغرافي (GPS) حصرياً لحساب مواقيت الصلاة واتجاه القبلة بدقة دون مشاركته مع أي طرف خارجي.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="preview-box" style="border-color:#38bdf8;">
-      <h2 style="font-size:16px;color:#7dd3fc;">📱 جرّب التطبيق مباشرة قبل التحميل</h2>
-      <div class="phone-frame"><iframe src="app/index.html" title="تجربة تطبيق نور المسلم"></iframe></div>
-    </div>
-
-    <div class="box">
-      <h2>📖 عن تطبيق نور المسلم وفضل الذكر وتلاوة القرآن</h2>
-      <p>يُعد تطبيق <strong>نور المسلم</strong> رفيقاً يومياً متكاملاً للمسلم؛ حيث يجمع بين تلاوة القرآن الكريم بأصوات 15 قارئاً من كبار القراء مع إمكانية الاستماع بدون إنترنت، وبين حساب مواقيت الصلاة بدقة فلكية عالية لجميع القرى والمدن حول العالم.</p>
-      <p>قال الله تعالى: <em>«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»</em>؛ ولذلك يوفر التطبيق أذكار الصباح والمساء، والمسبحة الإلكترونية، واتجاه القبلة، والتقويم الهجري، وتذكيرات الصلاة على النبي ﷺ.</p>
-    </div>
-
-    <div class="box">
-      <h2>🛡️ التثبيت الآمن على هواتف سامسونج (Auto Blocker)</h2>
-      <div class="step">1️⃣ عند ظهور رسالة الحظر التلقائي، اضغط <strong>«مزيد من التفاصيل»</strong> ثم <strong>«التثبيت على أي حال»</strong>.</div>
-      <div class="step">2️⃣ أو من <strong>الإعدادات ⬅️ الأمان والخصوصية ⬅️ الحظر التلقائي</strong> أوقفه مؤقتاً أثناء التثبيت ثم أعد تفعيله.</div>
-    </div>
-
-    <div class="box">
-      <h2>🔒 سياسة الخصوصية والأمان (Privacy Policy)</h2>
-      <p>يحترم تطبيق نور المسلم خصوصية المستخدمين بالكامل؛ جميع بياناتك الشخصية وإعداداتك وصورك تُحفظ محلياً على جهازك فقط، ويُستخدم موقعك الجغرافي (GPS) حصرياً لحساب مواقيت الصلاة واتجاه القبلة بدقة دون مشاركته مع أي طرف خارجي.</p>
+      <!-- العمود الأيسر: شاشة تجربة التطبيق الحية -->
+      <div class="sticky-preview">
+        <div class="card-panel preview-panel">
+          <h2>📱 جرّب التطبيق مباشرة</h2>
+          <p class="preview-desc">تصفح القرآن الكريم ومواقيت الصلاة والأذكار الآن داخل شاشة الهاتف التفاعلية</p>
+          <div class="phone-frame">
+            <iframe src="app/index.html" title="تجربة تطبيق نور المسلم"></iframe>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="footer">
