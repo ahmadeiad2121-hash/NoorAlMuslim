@@ -1330,7 +1330,7 @@
       var ap = document.getElementById("adhan-player") || document.createElement("audio");
       ap.id = "adhan-player";
       ap.volume = 1.0;
-      ap.src = "./reciters/audio/islam-sobhi/adhan.ogg";
+      ap.src = "https://aladhan.com";
       document.body.appendChild(ap);
       ap.play().catch(function() {
         ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
@@ -1408,14 +1408,33 @@
       var prev = document.getElementById("adhan-player");
       if (prev) { prev.pause(); prev.remove(); }
 
-      var ap = new Audio("reciters/audio/islam-sobhi/adhan.ogg");
+      var sources = [
+        "reciters/audio/islam-sobhi/adhan.ogg",
+        "reciters/audio/islam-sobhi/adhan.mp3",
+        "audio/adhan.mp3",
+        "adhan.mp3",
+        "https://aladhan.com"
+      ];
+
+      var ap = document.createElement("audio");
       ap.id = "adhan-player";
       ap.volume = 1.0;
+      ap.setAttribute("playsinline", "true");
       document.body.appendChild(ap);
-      ap.play().catch(function() {
-        ap.src = "./reciters/audio/islam-sobhi/adhan.ogg";
-        ap.play().catch(function() {});
-      });
+
+      var idx = 0;
+      function tryNextSource() {
+        if (idx >= sources.length) {
+          toast("⚠️ تأكد من رفع صوت الوسائط في الهاتف");
+          return;
+        }
+        ap.src = sources[idx++];
+        ap.play().catch(function() {
+          tryNextSource();
+        });
+      }
+      ap.onerror = function() { tryNextSource(); };
+      tryNextSource();
 
       var oldBn = document.getElementById("adhan-live-banner");
       if (oldBn) oldBn.remove();
@@ -1425,7 +1444,7 @@
       bn.style.cssText = "position:fixed;top:36px;left:14px;right:14px;background:linear-gradient(135deg,#090d16,#1e1b4b);color:#fff;border:2px solid #f59e0b;border-radius:22px;padding:16px;z-index:2147483647;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.85);";
       bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
         '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">تجربة صوت الأذان الكامل</strong>' +
-        '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">بصوت الشيخ إسلام صبحي</div>' +
+        '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">جاري تشغيل الأذان... (ارفع صوت الوسائط)</div>' +
         '<button id="stop-adhan-now" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
       document.body.appendChild(bn);
       document.getElementById("stop-adhan-now").onclick = function() {
