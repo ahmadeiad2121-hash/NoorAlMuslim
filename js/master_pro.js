@@ -18,7 +18,7 @@
     const palettes = {
       dawn:   { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
       light:  { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
-      sunset: { bg:"#f8f6f0", card:"#ffffff", text:"#1e293b", border:"#e2ddd2", isDark: false },
+      sunset: { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", isDark: true },
       eye:    { bg:"#f5f0e6", card:"#fcfaf5", text:"#2c2419", border:"#dcd3c2", isDark: false },
       dark:   { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", isDark: true }
     };
@@ -1549,7 +1549,13 @@
       card.className = "cloud-user-card";
       card.dataset.cid = pid;
       card.style.cssText = `min-width:240px;max-width:260px;border-radius:18px;padding:12px;background:${p.bg || "linear-gradient(135deg,#0f172a,#1e293b)"};border:1.5px solid ${p.border || "#f59e0b"};color:${p.color || "#fde047"};font-family:${p.font || "'Amiri',serif"};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;`;
-      let imgTag = (p.img && p.img.startsWith("data:image")) ? `<img src="${p.img}" style="width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block;">` : "";
+      let imgTag = "";
+      if (p.img && p.img.startsWith("data:image")) {
+        card.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.5)), url(${p.img})`;
+        card.style.backgroundSize = "cover";
+        card.style.backgroundPosition = "center";
+        card.style.minHeight = "215px";
+      }
       const st = typeof getCardStats === "function" ? getCardStats(pid) : { comments: new Array() };
       const cmCount = (st.comments || new Array()).length;
       const safeTxt = (p.txt || "").replace(/'/g, "");
