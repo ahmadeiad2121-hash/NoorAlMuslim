@@ -57,7 +57,7 @@
         el.style.setProperty("background-color", map.card, "important");
         el.style.setProperty("color", map.text, "important");
         el.style.setProperty("border", "1px solid " + map.border, "important");
-        el.querySelectorAll("*").forEach(ch => {
+        if (el.closest(".cloud-user-card") || (el.getAttribute("style") || "").includes("gradient")) return; el.querySelectorAll("*").forEach(ch => {
           if (!ch.closest("svg")) ch.style.setProperty("color", map.text, "important");
         });
       }
@@ -446,9 +446,9 @@
       { name: "ليلي ذهبي", bg: "linear-gradient(135deg,#0f172a,#1e293b)", border: "#f59e0b", color: "#fde047" },
       { name: "زمردي", bg: "linear-gradient(135deg,#022c22,#065f46)", border: "#34d399", color: "#ecfdf5" },
       { name: "أزرق ملكي", bg: "linear-gradient(135deg,#172554,#1e40af)", border: "#60a5fa", color: "#ffffff" },
-      { name: "عنابي", bg: "linear-gradient(135deg,#450a0a,#7f1d1d)", border: "#fbbf24", color: "#fef3c7" },
+      { name: "عنابي", bg: "linear-gradient(135deg,#450a0a,#7f1d1d)", border: "#fbbf24", color: "#f8f6f0" },
       { name: "بنفسجي", bg: "linear-gradient(135deg,#2e1065,#581c87)", border: "#e879f9", color: "#fdf4ff" },
-      { name: "عاجي", bg: "linear-gradient(135deg,#fefce8,#fef3c7)", border: "#b45309", color: "#451a03" }
+      { name: "عاجي", bg: "linear-gradient(135deg,#fefce8,#f8f6f0)", border: "#b45309", color: "#451a03" }
     );
     const fonts = new Array(
       { name: "📜 خط المصحف", fam: "'Amiri', 'Traditional Arabic', serif", wt: "700", st: "normal", ls: "0px" },
@@ -1396,7 +1396,7 @@
           const st = getComputedStyle(d);
           return (st.display === "flex" || st.overflowX === "auto" || st.overflowX === "scroll") && d.children.length >= 1;
         });
-        if (candidates.length) return candidates.at(-1);
+        if (candidates.length) return candidates.at(0);
         wrap = wrap.parentElement;
       }
     }
@@ -1531,7 +1531,7 @@
           const st = getComputedStyle(d);
           return (st.display === "flex" || st.overflowX === "auto" || st.overflowX === "scroll") && d.children.length >= 1;
         });
-        if (candidates.length) return candidates.at(-1);
+        if (candidates.length) return candidates.at(0);
         wrap = wrap.parentElement;
       }
     }
@@ -1598,3 +1598,32 @@
       }
     });
   }, 500);
+
+
+  setInterval(function() {
+    document.querySelectorAll(".cloud-user-card, [style*='linear-gradient']").forEach(function(box) {
+      if (box.tagName === "BUTTON" || box.tagName === "A" || box.tagName === "LABEL") return;
+      if (box.closest("#set-scr") && !box.classList.contains("noor-hero-box")) return;
+      box.querySelectorAll("div, span, p, strong").forEach(function(txtEl) {
+        if (!txtEl.closest("button") && !txtEl.closest("a")) {
+          txtEl.style.setProperty("color", "#ffffff", "important");
+        }
+      });
+    });
+
+    var topRow = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    if (topRow) {
+      document.querySelectorAll(".cloud-user-card").forEach(function(uc) {
+        if (uc.parentElement !== topRow) topRow.prepend(uc);
+      });
+    }
+  }, 450);
+
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest("#ota-chk-btn");
+    if (b) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof checkLightOtaUpdate === "function") checkLightOtaUpdate(false);
+    }
+  }, true);
