@@ -751,14 +751,14 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_v46_live", name: "الأذان الكامل", sound: "adhan.ogg" },
-        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
-        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
-        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
-        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
-        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
-        { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah.mp3" },
-        { id: "salawat_v46_live", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
+        { id: "adhan_sound_v47", name: "الأذان الكامل", sound: "adhan" },
+        { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
+        { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
+        { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
+        { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib" },
+        { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha" },
+        { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah" },
+        { id: "salawat_sound_v47", name: "الصلاة على النبي", sound: "salat_nabi" }
       );
       for (const ch of chs) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, usage: 4 });
@@ -788,7 +788,7 @@
 
       const pKeys = new Array("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha");
       const pNames = new Array("الفجر", "الظهر", "العصر", "المغرب", "العشاء");
-      const pSounds = new Array("pre_fajr.mp3", "pre_dhuhr.mp3", "pre_asr.mp3", "pre_maghrib.mp3", "pre_isha.mp3");
+      const pSounds = new Array("pre_fajr", "pre_dhuhr", "pre_asr", "pre_maghrib", "pre_isha");
 
       let debugSummary = new Array();
 
@@ -813,8 +813,8 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: "adhan_v46_live",
-          sound: "adhan.ogg",
+          channelId: "adhan_sound_v47",
+          sound: "adhan",
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
 
@@ -825,7 +825,7 @@
             title: "⏰ اقترب موعد صلاة " + dispName,
             body: "متبقي 15 دقيقة على أذان " + dispName,
             channelId: isFri ? "pre_ch_jumuah" : ("pre_ch_" + idx),
-            sound: isFri ? "pre_jumuah.mp3" : pSounds.at(idx),
+            sound: isFri ? "pre_jumuah" : pSounds.at(idx),
             schedule: { at: preTime, allowWhileIdle: true, exact: true }
           });
         }
@@ -842,8 +842,8 @@
           id: 700 + idx,
           title: "ﷺ صلِّ على الحبيب محمد",
           body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
-          channelId: "salawat_v46_live",
-          sound: "salat_nabi.mp3",
+          channelId: "salawat_sound_v47",
+          sound: "salat_nabi",
           schedule: { at: sTime, allowWhileIdle: true }
         });
       });
@@ -1340,14 +1340,14 @@
       // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.createChannel({ id: "adhan_v46_live", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan.ogg", vibration: true }).then(function() {
+        LN.createChannel({ id: "adhan_sound_v47", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
           LN.schedule({
             notifications: [{
               id: 9991,
               title: titleTxt || "🕌 حان الآن موعد الأذان",
               body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: "adhan_v46_live",
-              sound: "adhan.ogg",
+              channelId: "adhan_sound_v47",
+              sound: "adhan",
               schedule: { at: new Date(Date.now() + 500) }
             }]
           }).catch(function(){});
@@ -1382,7 +1382,7 @@
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     // حذف القنوات القديمة التي كانت صامتة
-    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "salawat_noor_exact", "salawat_noor_v35"].forEach(function(oldId) {
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_v46_live", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
       LN.deleteChannel({ id: oldId }).catch(function(){});
     });
 
