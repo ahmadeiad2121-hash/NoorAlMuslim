@@ -1,3 +1,11 @@
+
+(function() {
+  setTimeout(function() {
+    var sp = document.getElementById("splash") || document.querySelector(".splash, [id*='splash'], [class*='splash']");
+    if (sp) { sp.style.opacity = "0"; sp.style.pointerEvents = "none"; setTimeout(function(){ sp.remove(); }, 400); }
+  }, 1800);
+})();
+
 (function(){
   window.applyTheme = function(t) {
     if (t) {
