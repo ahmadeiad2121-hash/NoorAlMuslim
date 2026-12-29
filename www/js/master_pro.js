@@ -746,7 +746,7 @@
     let ap = document.getElementById("adhan-player") || document.createElement("audio");
     ap.id = "adhan-player"; document.body.appendChild(ap);
     ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
-    ap.play().then(() => toast("🔊 جاري تشغيل الأذان...")).catch(() => {});
+    if (typeof playFullAdhanOverlay === "function") { playFullAdhanOverlay("🕌 تجربة صوت الأذان الكامل"); } else { ap.play().catch(function(){}); }
   };
 
   function toEnDigits(s) { return String(s || "").replace(/[\u0660-\u0669]/g, d => "0123456789".charAt("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d))); }
@@ -789,7 +789,7 @@
         { id: "salawat_noor_v35", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
       );
       for (const ch of chs) {
-        await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true });
+        await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, usage: 4 });
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
@@ -843,7 +843,7 @@
           body: "حي على الصلاة — تطبيق نور المسلم",
           channelId: "adhan_noor_v35",
           sound: "adhan.ogg",
-          schedule: { at: adhanTime, allowWhileIdle: true }
+          schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
 
         let preTime = new Date(adhanTime.getTime() - 15 * 60000);
@@ -854,7 +854,7 @@
             body: "متبقي 15 دقيقة على أذان " + dispName,
             channelId: isFri ? "pre_ch_jumuah" : ("pre_ch_" + idx),
             sound: isFri ? "pre_jumuah.mp3" : pSounds.at(idx),
-            schedule: { at: preTime, allowWhileIdle: true }
+            schedule: { at: preTime, allowWhileIdle: true, exact: true }
           });
         }
       });
@@ -1670,3 +1670,71 @@
       cards[cards.length - 2].style.setProperty("color", isDark ? "#fde047" : "#b45309", "important");
     }
   }, 350);
+
+
+  (function() {
+    var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN || window._noorAdhanListenerBound) return;
+    window._noorAdhanListenerBound = true;
+
+    window.playGentleChime = function() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch(e) {}
+    };
+
+    window.playFullAdhanOverlay = function(titleTxt) {
+      try {
+        var ap = document.getElementById("adhan-player") || document.createElement("audio");
+        ap.id = "adhan-player";
+        ap.volume = 1.0;
+        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+        document.body.appendChild(ap);
+        ap.play().catch(function(){});
+
+        var oldBn = document.getElementById("adhan-live-banner");
+        if (oldBn) oldBn.remove();
+
+        var bn = document.createElement("div");
+        bn.id = "adhan-live-banner";
+        bn.style.cssText = "position:fixed;top:36px;left:14px;right:14px;background:linear-gradient(135deg,#090d16,#1e1b4b);color:#fff;border:2px solid #f59e0b;border-radius:22px;padding:16px;z-index:2147483647;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.85);";
+        bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
+          '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">' + (titleTxt || "حان الآن موعد الأذان") + '</strong>' +
+          '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">بصوت الشيخ إسلام صبحي</div>' +
+          '<button id="stop-adhan-now" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
+        document.body.appendChild(bn);
+        document.getElementById("stop-adhan-now").onclick = function() {
+          ap.pause();
+          ap.currentTime = 0;
+          bn.remove();
+        };
+        ap.onended = function() { bn.remove(); };
+      } catch(e) {}
+    };
+
+    LN.addListener("localNotificationReceived", function(notif) {
+      var t = String((notif && notif.title) || "");
+      if (t.indexOf("أذان") !== -1) {
+        playFullAdhanOverlay(t);
+      } else if (t.indexOf("صلِّ") !== -1) {
+        playGentleChime();
+      }
+    });
+
+    LN.addListener("localNotificationActionPerformed", function(act) {
+      var t = String((act && act.notification && act.notification.title) || "");
+      if (t.indexOf("أذان") !== -1) {
+        playFullAdhanOverlay(t);
+      }
+    });
+  })();
