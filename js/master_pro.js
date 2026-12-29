@@ -749,7 +749,7 @@
         if (ex && ex.exact_alarm !== "granted") await LN.changeExactNotificationSetting();
       } catch(e) {}
 
-      // مسح أي جدولة قديمة أو خاطئة تماماً
+      // 1. مسح كل الإشعارات المعلقة والقديمة تماماً لمنع أي تداخل أو أوقات عشوائية
       try {
         const pend = await LN.getPending();
         if (pend && pend.notifications && pend.notifications.length) {
@@ -758,101 +758,112 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_noor_exact", name: "الأذان الكامل", sound: "adhan.ogg" },
+        { id: "adhan_noor_v35", name: "الأذان الكامل", sound: "adhan.ogg" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
         { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
         { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
         { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah.mp3" },
-        { id: "salawat_noor_exact", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
+        { id: "salawat_noor_v35", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
       );
       for (const ch of chs) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true });
       }
 
-      // جلب الإحداثيات الدقيقة (الافتراضي سنورس - الفيوم)
+      // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
       const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "29.4086";
       const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "30.8650";
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
 
-      // جلب مواقيت الصلاة الدقيقة بنظام 24 ساعة من Aladhan API لـ 7 أيام قادمة
-      const apiUrl = "https://api.aladhan" + ".com/v1/calendar/" + now.getFullYear() + "/" + (now.getMonth() + 1) + "?latitude=" + lat + "&longitude=" + lon + "&method=5";
+      // جلب مواقيت اليوم والغد فقط بدقة المنطقة الزمنية المحلية
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mmStr = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const apiUrl = "https://api.aladhan" + `.com/v1/timings/${dd}-${mmStr}-${yyyy}?latitude=${lat}&longitude=${lon}&method=5&timezonestring=${encodeURIComponent(tz)}`;
+
       const res = await fetch(apiUrl);
-      if (!res.ok) { if (forceNow) toast('⚠️ خطأ من خادم المواقيت: ' + res.status); return; }
-      const json = await res.json();
-      const daysData = json.data || new Array();
+      if (!res.ok) {
+        if (forceNow) toast("⚠️ تعذر الاتصال بخادم المواقيت");
+        return;
+      }
+      const data = await res.json();
+      const timings = data?.data?.timings;
+      if (!timings) return;
 
       const pKeys = new Array("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha");
       const pNames = new Array("الفجر", "الظهر", "العصر", "المغرب", "العشاء");
       const pSounds = new Array("pre_fajr.mp3", "pre_dhuhr.mp3", "pre_asr.mp3", "pre_maghrib.mp3", "pre_isha.mp3");
 
-      let notifId = 1000;
-      for (let dOffset = 0; dOffset < 7; dOffset++) {
-        const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dOffset);
-        const dayIdx = targetDate.getDate() - 1;
-        const dayObj = daysData.at(dayIdx);
-        if (!dayObj || !dayObj.timings) continue;
+      let debugSummary = new Array();
 
-        pKeys.forEach((key, idx) => {
-          const rawTime = String(dayObj.timings[key] || "").split(" ").at(0);
-          const parts = rawTime.split(":");
-          if (parts.length < 2) return;
-          const hh = parseInt(parts.at(0), 10);
-          const mm = parseInt(parts.at(1), 10);
+      pKeys.forEach((key, idx) => {
+        const cleanT = String(timings[key] || "").split(" ").at(0);
+        const parts = cleanT.split(":");
+        if (parts.length < 2) return;
+        const hh = parseInt(parts.at(0), 10);
+        const mins = parseInt(parts.at(1), 10);
 
-          const adhanTime = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), hh, mm, 0);
-          const isFri = (key === "Dhuhr" && adhanTime.getDay() === 5);
-          const dispName = isFri ? "الجمعة" : pNames.at(idx);
+        let adhanTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mins, 0);
+        // إذا مرّ وقت الصلاة اليوم، نجدولها لغدٍ في نفس الموعد الدقيق
+        if (adhanTime.getTime() <= now.getTime() + 10000) {
+          adhanTime.setDate(adhanTime.getDate() + 1);
+        }
 
-          if (adhanTime.getTime() > now.getTime() + 15000) {
-            list.push({
-              id: notifId++,
-              title: "🕌 حان الآن موعد أذان " + dispName,
-              body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: "adhan_noor_exact",
-              sound: "adhan.ogg",
-              schedule: { at: adhanTime, allowWhileIdle: true }
-            });
-          }
+        const isFri = (key === "Dhuhr" && adhanTime.getDay() === 5);
+        const dispName = isFri ? "الجمعة" : pNames.at(idx);
+        debugSummary.push(`${dispName} ${String(hh).padStart(2,"0")}:${String(mins).padStart(2,"0")}`);
 
-          const preTime = new Date(adhanTime.getTime() - 15 * 60000);
-          if (preTime.getTime() > now.getTime() + 15000) {
-            list.push({
-              id: notifId++,
-              title: "⏰ اقترب موعد صلاة " + dispName,
-              body: "متبقي 15 دقيقة على أذان " + dispName,
-              channelId: isFri ? "pre_ch_jumuah" : ("pre_ch_" + idx),
-              sound: isFri ? "pre_jumuah.mp3" : pSounds.at(idx),
-              schedule: { at: preTime, allowWhileIdle: true }
-            });
-          }
+        list.push({
+          id: 500 + idx,
+          title: "🕌 حان الآن موعد أذان " + dispName,
+          body: "حي على الصلاة — تطبيق نور المسلم",
+          channelId: "adhan_noor_v35",
+          sound: "adhan.ogg",
+          schedule: { at: adhanTime, allowWhileIdle: true }
         });
 
-        // جدولة الصلاة على النبي ﷺ كل ساعتين من 8 صباحاً حتى 10 مساءً
-        for (let hr = 8; hr <= 22; hr += 2) {
-          const sTime = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), hr, 0, 0);
-          if (sTime.getTime() > now.getTime() + 30000) {
-            list.push({
-              id: notifId++,
-              title: "ﷺ صلِّ على الحبيب محمد",
-              body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
-              channelId: "salawat_noor_exact",
-              sound: "salat_nabi.mp3",
-              schedule: { at: sTime, allowWhileIdle: true }
-            });
-          }
+        let preTime = new Date(adhanTime.getTime() - 15 * 60000);
+        if (preTime.getTime() > now.getTime() + 10000) {
+          list.push({
+            id: 600 + idx,
+            title: "⏰ اقترب موعد صلاة " + dispName,
+            body: "متبقي 15 دقيقة على أذان " + dispName,
+            channelId: isFri ? "pre_ch_jumuah" : ("pre_ch_" + idx),
+            sound: isFri ? "pre_jumuah.mp3" : pSounds.at(idx),
+            schedule: { at: preTime, allowWhileIdle: true }
+          });
         }
-      }
+      });
+
+      // 3. جدولة الصلاة على النبي ﷺ في الساعات الزوجية القادمة خلال 24 ساعة فقط (8، 10، 12، 14، 16، 18، 20، 22)
+      const salawatHours = new Array(8, 10, 12, 14, 16, 18, 20, 22);
+      salawatHours.forEach((hr, idx) => {
+        let sTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0);
+        if (sTime.getTime() <= now.getTime() + 60000) {
+          sTime.setDate(sTime.getDate() + 1);
+        }
+        list.push({
+          id: 700 + idx,
+          title: "ﷺ صلِّ على الحبيب محمد",
+          body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
+          channelId: "salawat_noor_v35",
+          sound: "salat_nabi.mp3",
+          schedule: { at: sTime, allowWhileIdle: true }
+        });
+      });
 
       if (list.length) {
         await LN.schedule({ notifications: list });
-        localStorage.setItem("noor_last_adhan_sync", Date.now().toString());
-        if (forceNow) toast(`✅ تم ضبط ${list.length} أذان وتنبيه بدقة فلكية لـ 7 أيام!`);
+        localStorage.setItem("noor_sched_day", now.toDateString());
+        if (forceNow) {
+          toast("✅ تم ضبط المواقيت بدقة: " + debugSummary.join(" | "));
+        }
       }
     } catch(e) {
-      if (forceNow) toast("⚠️ تأكد من الاتصال بالإنترنت لضبط مواقيت الأذان");
+      if (forceNow) toast("⚠️ خطأ في ضبط المواعيد: " + (e.message || ""));
     }
   }
   setTimeout(() => scheduleLockscreenVoiceAlerts(false), 3000);
