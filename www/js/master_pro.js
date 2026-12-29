@@ -1603,7 +1603,7 @@
   setInterval(function() {
     document.querySelectorAll(".cloud-user-card, [style*='linear-gradient']").forEach(function(box) {
       if (box.tagName === "BUTTON" || box.tagName === "A" || box.tagName === "LABEL") return;
-      if (box.closest("#set-scr") && !box.classList.contains("noor-hero-box")) return;
+      if (box.closest("#set-scr")) return;
       box.querySelectorAll("div, span, p, strong").forEach(function(txtEl) {
         if (!txtEl.closest("button") && !txtEl.closest("a")) {
           txtEl.style.setProperty("color", "#ffffff", "important");
@@ -1627,3 +1627,40 @@
       if (typeof checkLightOtaUpdate === "function") checkLightOtaUpdate(false);
     }
   }, true);
+
+
+  setInterval(function() {
+    var scr = document.getElementById("set-scr");
+    if (!scr) return;
+    var isDark = document.body.classList.contains("dark-mode");
+    var txtCol = isDark ? "#f8fafc" : "#0f172a";
+
+    scr.querySelectorAll("strong").forEach(function(el) {
+      if (!el.closest("button")) el.style.setProperty("color", "#d97706", "important");
+    });
+
+    var pv = document.getElementById("ayah-preview-box");
+    if (pv) {
+      pv.style.setProperty("color", txtCol, "important");
+      pv.style.setProperty("background", isDark ? "rgba(255,255,255,0.06)" : "#f8fafc", "important");
+    }
+
+    var nmInp = document.getElementById("in-nm");
+    if (nmInp && nmInp.parentElement) {
+      var heroCard = nmInp.parentElement;
+      heroCard.style.setProperty("background", "linear-gradient(180deg,#090d16 0%,#1e1b4b 55%,#162032 100%)", "important");
+      heroCard.querySelectorAll("div").forEach(function(d) {
+        d.style.setProperty("color", "#fde047", "important");
+      });
+      heroCard.querySelectorAll("input").forEach(function(inp) {
+        inp.style.setProperty("color", "#ffffff", "important");
+        inp.style.setProperty("background", "rgba(255,255,255,0.14)", "important");
+      });
+    }
+
+    var cards = scr.querySelectorAll(":scope > div > div");
+    if (cards.length >= 2) {
+      cards[cards.length - 1].style.setProperty("color", isDark ? "#38bdf8" : "#0369a1", "important");
+      cards[cards.length - 2].style.setProperty("color", isDark ? "#fde047" : "#b45309", "important");
+    }
+  }, 350);
