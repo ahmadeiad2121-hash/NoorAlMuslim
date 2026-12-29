@@ -1,6 +1,9 @@
 (function(){
   window.applyTheme = function(t) {
-    if (t) localStorage.setItem("noor_theme", t);
+    if (t) {
+      localStorage.setItem("noor_theme", t);
+      localStorage.setItem("noor_theme_locked", t === "dynamic" ? "0" : "1");
+    }
     const cur = localStorage.getItem("noor_theme") || "dynamic";
     const hr = new Date().getHours();
 
@@ -13,10 +16,10 @@
     }
 
     const palettes = {
-      dawn:   { bg:"#e0f2fe", card:"#f0f9ff", text:"#0c4a6e", border:"#7dd3fc", isDark: false },
+      dawn:   { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
       light:  { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
-      sunset: { bg:"#fef3c7", card:"#fffbeb", text:"#451a03", border:"#fcd34d", isDark: false },
-      eye:    { bg:"#f3ead8", card:"#fbf6eb", text:"#3b2f1e", border:"#d6c7a9", isDark: false },
+      sunset: { bg:"#f8f6f0", card:"#ffffff", text:"#1e293b", border:"#e2ddd2", isDark: false },
+      eye:    { bg:"#f5f0e6", card:"#fcfaf5", text:"#2c2419", border:"#dcd3c2", isDark: false },
       dark:   { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", isDark: true }
     };
     const map = palettes[mode] || palettes.dark;
