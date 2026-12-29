@@ -766,7 +766,7 @@
       // جلب مواقيت الصلاة الدقيقة بنظام 24 ساعة من Aladhan API لـ 7 أيام قادمة
       const apiUrl = `https://aladhan.com{now.getFullYear()}/${now.getMonth() + 1}?latitude=${lat}&longitude=${lon}&method=5`;
       const res = await fetch(apiUrl);
-      if (!res.ok) return;
+      if (!res.ok) { if (forceNow) toast('⚠️ خطأ من خادم المواقيت: ' + res.status); return; }
       const json = await res.json();
       const daysData = json.data || new Array();
 
