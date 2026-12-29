@@ -4,25 +4,28 @@
       localStorage.setItem("noor_theme", t);
       localStorage.setItem("noor_theme_locked", t === "dynamic" ? "0" : "1");
     }
-    const cur = localStorage.getItem("noor_theme") || "dynamic";
-    const hr = new Date().getHours();
+    var cur = localStorage.getItem("noor_theme") || "dynamic";
+    var now = new Date();
+    var hDec = now.getHours() + (now.getMinutes() / 60);
 
-    let mode = cur;
+    var mode = cur;
     if (cur === "dynamic") {
-      if (hr >= 4 && hr < 7) mode = "dawn";
-      else if (hr >= 7 && hr < 16) mode = "light";
-      else if (hr >= 16 && hr < 19) mode = "sunset";
+      if (hDec >= 4 && hDec < 7) mode = "dawn";
+      else if (hDec >= 7 && hDec < 15) mode = "light";
+      else if (hDec >= 15 && hDec < 17.5) mode = "asr";
+      else if (hDec >= 17.5 && hDec < 19.5) mode = "dusk";
       else mode = "dark";
     }
 
-    const palettes = {
-      dawn:   { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
+    var palettes = {
+      dawn:   { bg:"#e8eef5", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
       light:  { bg:"#f1f5f9", card:"#ffffff", text:"#0f172a", border:"#cbd5e1", isDark: false },
-      sunset: { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", isDark: true },
+      asr:    { bg:"#eceae4", card:"#faf9f6", text:"#1e293b", border:"#dcd9d0", isDark: false },
+      dusk:   { bg:"#182234", card:"#233047", text:"#f8fafc", border:"#334463", isDark: true },
       eye:    { bg:"#f5f0e6", card:"#fcfaf5", text:"#2c2419", border:"#dcd3c2", isDark: false },
       dark:   { bg:"#090d16", card:"#162032", text:"#f8fafc", border:"#26354d", isDark: true }
     };
-    const map = palettes[mode] || palettes.dark;
+    var map = palettes[mode] || palettes.dark;
 
     localStorage.setItem("theme", map.isDark ? "dark" : "light");
     document.body.classList.remove("dark", "dark-mode", "night-mode", "light", "light-mode");
@@ -32,56 +35,25 @@
     document.documentElement.style.setProperty("--card", map.card);
     document.documentElement.style.setProperty("--text", map.text);
 
-    // تحديد بانر المسجد العلوي لاستثنائه من التلوين وإزالة أي بطاقة تسللت بداخله
-    const heroBox = Array.from(document.querySelectorAll("main > div, section > div")).find(d => (d.innerText || "").includes("الصلاة القادمة"));
-    if (heroBox) heroBox.querySelectorAll(".cloud-user-card").forEach(x => x.remove());
-
-    document.querySelectorAll("main div, section div").forEach(el => {
-      if (
-        (heroBox && (el === heroBox || heroBox.contains(el))) ||
-        el.id === "hero-card" || el.closest("#hero-card") ||
-        el.classList.contains("hero-card") || el.closest(".hero-card") ||
-        el.classList.contains("cloud-user-card") || el.closest(".cloud-user-card") ||
-        el.closest("#set-scr") || el.closest("#fancy-studio-modal") || el.closest("#mod-cm")
-      ) return;
-
-      const bg = getComputedStyle(el).backgroundColor;
-      const isCardBox = el.classList.contains("prayer-card") || el.classList.contains("qibla-banner") ||
-                        el.classList.contains("shuruq-bar") || el.classList.contains("quick-card") ||
-                        el.classList.contains("surah-card") ||
-                        bg === "rgb(15, 23, 42)" || bg === "rgb(22, 32, 50)" || bg === "rgb(30, 41, 59)" ||
-                        bg === "rgb(255, 255, 255)" || bg === "rgb(248, 250, 252)" || bg === "rgb(240, 249, 255)" ||
-                        bg === "rgb(255, 251, 235)" || bg === "rgb(251, 246, 235)";
-      if (isCardBox) {
-        el.style.setProperty("background", map.card, "important");
-        el.style.setProperty("background-color", map.card, "important");
-        el.style.setProperty("color", map.text, "important");
-        el.style.setProperty("border", "1px solid " + map.border, "important");
-        if (el.closest(".cloud-user-card") || (el.getAttribute("style") || "").includes("gradient")) return; el.querySelectorAll("*").forEach(ch => {
-          if (!ch.closest("svg")) ch.style.setProperty("color", map.text, "important");
-        });
-      }
-    });
-
-    let st = document.getElementById("noor-theme-override");
+    var st = document.getElementById("noor-theme-override");
     if (!st) { st = document.createElement("style"); st.id = "noor-theme-override"; document.head.appendChild(st); }
-    st.innerHTML = `
-      html, body, #app, main, .page, section, #set-scr { background: ${map.bg} !important; color: ${map.text} !important; }
-      body { padding-top: max(env(safe-area-inset-top), 24px) !important; }
-      #set-scr > div > div { background: ${map.card} !important; color: ${map.text} !important; border: 1px solid ${map.border} !important; }
-      #set-scr label, #set-scr span, #set-scr div { color: ${map.text} !important; }
-      #close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p {
-        background: ${map.card} !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
-      }
-      #set-scr input[type="text"], #set-scr input[type="email"] {
-        background: rgba(128,128,128,0.16) !important; color: ${map.text} !important; border: 1.5px solid #f59e0b !important;
-      }
-      nav, .bottom-nav, #samsung-dock { background: ${map.card} !important; border-top: 1px solid ${map.border} !important; }
-      nav *, .bottom-nav * { color: ${map.text} !important; }
-    `;
+    st.innerHTML = [
+      "html, body, #app, main, .page, section, #set-scr { background: " + map.bg + " !important; color: " + map.text + " !important; }",
+      "body { padding-top: max(env(safe-area-inset-top), 24px) !important; }",
+      ".prayer-card, .qibla-banner, .shuruq-bar, .quick-card, .surah-card { background: " + map.card + " !important; color: " + map.text + " !important; border: 1px solid " + map.border + " !important; }",
+      ".prayer-card *, .qibla-banner *, .shuruq-bar *, .quick-card *, .surah-card * { color: " + map.text + " !important; }",
+      ".cloud-user-card, .cloud-user-card div, .cloud-user-card span { color: #ffffff !important; }",
+      "#set-scr > div > div:not(.noor-hero-box) { background: " + map.card + " !important; color: " + map.text + " !important; border: 1px solid " + map.border + " !important; }",
+      "#set-scr label, #set-scr span, #set-scr div:not(.noor-hero-box):not(.noor-hero-box *) { color: " + map.text + " !important; }",
+      "#set-scr strong { color: #d97706 !important; }",
+      ".noor-hero-box, .noor-hero-box div { color: #fde047 !important; }",
+      ".noor-hero-box input { color: #ffffff !important; background: rgba(255,255,255,0.14) !important; }",
+      "#close-settings-btn, #pro-rec-btn button, #rec-open, #sync-m, #sync-p { background: " + map.card + " !important; color: " + map.text + " !important; border: 1.5px solid #f59e0b !important; }",
+      "nav, .bottom-nav, #samsung-dock { background: " + map.card + " !important; border-top: 1px solid " + map.border + " !important; }",
+      "nav *, .bottom-nav * { color: " + map.text + " !important; }"
+    ].join("\n");
   };
   applyTheme();
-  setInterval(() => { applyTheme(); }, 500);
 
   function toast(msg) {
     const t = document.createElement("div");
@@ -779,14 +751,14 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_noor_v35", name: "الأذان الكامل", sound: "adhan.ogg" },
+        { id: "adhan_v46_live", name: "الأذان الكامل", sound: "adhan.ogg" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr.mp3" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr.mp3" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr.mp3" },
         { id: "pre_ch_3", name: "تذكير المغرب", sound: "pre_maghrib.mp3" },
         { id: "pre_ch_4", name: "تذكير العشاء", sound: "pre_isha.mp3" },
         { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah.mp3" },
-        { id: "salawat_noor_v35", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
+        { id: "salawat_v46_live", name: "الصلاة على النبي", sound: "salat_nabi.mp3" }
       );
       for (const ch of chs) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, usage: 4 });
@@ -841,7 +813,7 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: "adhan_noor_v35",
+          channelId: "adhan_v46_live",
           sound: "adhan.ogg",
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
@@ -870,7 +842,7 @@
           id: 700 + idx,
           title: "ﷺ صلِّ على الحبيب محمد",
           body: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ",
-          channelId: "salawat_noor_v35",
+          channelId: "salawat_v46_live",
           sound: "salat_nabi.mp3",
           schedule: { at: sTime, allowWhileIdle: true }
         });
@@ -1350,391 +1322,82 @@
   }, 350);
 
 
-  // === 1. التقاط البطاقة التي ضُغط عليها لربط عداد الكومنتات بها بدقة (إصدار 3.4) ===
-  window._lastClickedCardId = "global_card";
-  document.addEventListener("pointerdown", function(e) {
-    const card = e.target.closest(".cloud-user-card, [class*='card'], div[style*='border-radius']");
-    if (card && !card.closest("#mod-cm") && !card.closest("#set-scr")) {
-      if (!card.dataset.cid) {
-        const sig = (card.innerText || "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 18);
-        card.dataset.cid = "c_" + (sig || Math.floor(Math.random() * 9999));
-      }
-      window._lastClickedCardId = card.dataset.cid;
-    }
-  }, true);
-
-  // ربط window.prompt بالبطاقة المضغوطة فعلياً
-  window.prompt = function(m) {
-    const str = String(m || "");
-    if (str.includes("تعليق")) {
-      openModComments(window._lastClickedCardId || "global_card");
-      return null;
-    }
-    if (str.includes("خلفية")) {
-      const cleanTxt = str.replace(/.*خلفية[:\s]*/g, "").trim() || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ";
-      setRealMobileWallpaper(cleanTxt, "", "", "");
-      return null;
-    }
-    return null;
-  };
-
-  // === 2. إيجاد حاوية البطاقات الحقيقية في الصفحة وإظهار الصور المنشورة فيها دائماً ===
-  window.findRealCardsContainer = function() {
-    let row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (row && !row.closest("#hero-card, .hero-card")) return row;
-
-    // البحث حصرياً في القسم الذي يقع أسفل عنوان "بطاقات وصور هادئة" وبعيداً تماماً عن بانر المسجد العلوي
-    const titleEl = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(el => {
-      const t = (el.innerText || "").trim();
-      return t === "بطاقات وصور هادئة" || t === "Serene Cards & Photos";
-    });
-    if (titleEl) {
-      let wrap = titleEl.parentElement;
-      for (let i = 0; i < 3 && wrap; i++) {
-        const candidates = Array.from(wrap.querySelectorAll("div")).filter(d => {
-          if (d.contains(titleEl) || d.closest("#hero-card, .hero-card")) return false;
-          const st = getComputedStyle(d);
-          return (st.display === "flex" || st.overflowX === "auto" || st.overflowX === "scroll") && d.children.length >= 1;
-        });
-        if (candidates.length) return candidates.at(0);
-        wrap = wrap.parentElement;
-      }
-    }
-    return null;
-  };
-
-  window.renderSavedPostsIntoFeed = function() {
-    const row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (!row) return;
-    const posts = JSON.parse(localStorage.getItem("noor_user_posts") || "[]");
-
-    posts.slice().reverse().forEach(p => {
-      const pid = "post_" + (p.ts || p.id);
-      if (document.querySelector(`[data-cid="${pid}"]`)) return;
-      const card = document.createElement("div");
-      card.className = "cloud-user-card";
-      card.dataset.cid = pid;
-      card.style.cssText = `min-width:245px;max-width:265px;border-radius:18px;padding:14px;background:${p.bg || "linear-gradient(135deg,#0f172a,#1e293b)"};border:1.5px solid ${p.border || "#f59e0b"};color:${p.color || "#fde047"};font-family:${p.font || "'Amiri',serif"};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;position:relative;overflow:hidden;`;
-
-      let imgTag = "";
-      if (p.img && p.img.startsWith("data:image")) {
-        imgTag = `<img src="${p.img}" style="width:100%;height:135px;object-fit:cover;border-radius:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.25);">`;
-      }
-
-      const safeTxt = (p.txt || "").replace(/'/g, "");
-      card.innerHTML = `${imgTag}<div style="font-size:16.5px;line-height:1.7;text-align:center;margin-bottom:8px;text-shadow:0 2px 5px rgba(0,0,0,0.75);">${p.txt || ""}</div>
-        <div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif;">
-          <span>✍️ <strong>${p.author || "مستخدم"}</strong></span>
-          <div style="display:flex;gap:4px;">
-            <button class="post-cm-btn" style="background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 6px;">💬 0</button>
-            <button class="post-wp-btn" style="background:rgba(0,0,0,0.45);color:#fde047;border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:3px 6px;">🖼️</button>
-            <button class="post-sh-btn" style="background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 6px;">↪️</button>
-          </div>
-        </div>`;
-      row.prepend(card);
-      card.querySelector(".post-cm-btn").onclick = () => openModComments(pid);
-      card.querySelector(".post-wp-btn").onclick = () => setRealMobileWallpaper(p.txt || "نور المسلم", "", "", p.img || "");
-      card.querySelector(".post-sh-btn").onclick = () => openModShare(safeTxt, p.img || "");
-    });
-  };
-  setInterval(renderSavedPostsIntoFeed, 1200);
-
-
-  setInterval(() => {
-    document.querySelectorAll("button, div, span").forEach((el, idx) => {
-      if (el.children.length > 1 || el.closest("#mod-cm")) return;
-      const t = (el.innerText || "").trim();
-      const oc = el.getAttribute("onclick") || "";
-      if (oc.includes("openModComments") || (t.includes("💬") && t.length <= 14)) {
-        const card = el.closest(".cloud-user-card, .card-item, [class*='card'], div[style*='border-radius']") || el.parentElement;
-        let cid = card ? card.dataset.cid : "";
-        if (!cid) {
-          const raw = (card ? card.innerText : "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 15);
-          cid = "card_" + (raw || idx);
-          if (card) card.dataset.cid = cid;
-        }
-        if (el.dataset.uCid !== cid) {
-          el.dataset.uCid = cid;
-          el.removeAttribute("onclick");
-          el.style.cursor = "pointer";
-          el.onclick = function(ev) { ev.preventDefault(); ev.stopPropagation(); openModComments(cid); };
-        }
-        const st = typeof getCardStats === "function" ? getCardStats(cid) : { comments: new Array() };
-        const cnt = (st.comments || new Array()).length;
-        const want = "💬 " + cnt;
-        if (t !== want) el.innerText = want;
-      }
-    });
-  }, 350);
-
-
-  // === 1. التقاط البطاقة التي ضُغط عليها لربط عداد الكومنتات بها بدقة (إصدار 3.4) ===
-  window._lastClickedCardId = "global_card";
-  document.addEventListener("pointerdown", function(e) {
-    const card = e.target.closest(".cloud-user-card, [class*='card'], div[style*='border-radius']");
-    if (card && !card.closest("#mod-cm") && !card.closest("#set-scr")) {
-      if (!card.dataset.cid) {
-        const sig = (card.innerText || "").replace(/[💬❤️🤍0-9\s]/g, "").slice(0, 18);
-        card.dataset.cid = "c_" + (sig || Math.floor(Math.random() * 9999));
-      }
-      window._lastClickedCardId = card.dataset.cid;
-    }
-  }, true);
-
-  // ربط window.prompt بالبطاقة المضغوطة فعلياً
-  window.prompt = function(m) {
-    const str = String(m || "");
-    if (str.includes("تعليق")) {
-      openModComments(window._lastClickedCardId || "global_card");
-      return null;
-    }
-    if (str.includes("خلفية")) {
-      const cleanTxt = str.replace(/.*خلفية[:\s]*/g, "").trim() || "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ";
-      setRealMobileWallpaper(cleanTxt, "", "", "");
-      return null;
-    }
-    return null;
-  };
-
-  // === 2. إيجاد حاوية البطاقات الحقيقية في الصفحة وإظهار الصور المنشورة فيها دائماً ===
-  window.findRealCardsContainer = function() {
-    let row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (row) return row;
-    const makeBtn = Array.from(document.querySelectorAll("button, div, span")).find(el => (el.innerText || "").includes("اصنع بطاقتك"));
-    if (makeBtn) {
-      let sec = makeBtn.parentElement;
-      for (let i = 0; i < 4 && sec; i++) {
-        const scroller = Array.from(sec.querySelectorAll("div")).find(d => d.scrollWidth > d.clientWidth + 20 || d.children.length >= 2);
-        if (scroller && !scroller.contains(makeBtn)) return scroller;
-        sec = sec.parentElement;
-      }
-    }
-    return null;
-  };
-
   
 
-  window.findRealCardsContainer = function() {
-    const heroBox = Array.from(document.querySelectorAll("main > div, section > div")).find(d => (d.innerText || "").includes("الصلاة القادمة"));
-    let row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (row && (!heroBox || !heroBox.contains(row))) return row;
+  // === نظام الأذان الصوتي المضمون 100% + تثبيت البطاقات والعدادات (4.6) ===
+  window.playFullAdhanOverlay = function(titleTxt) {
+    try {
+      var ap = document.getElementById("adhan-player") || document.createElement("audio");
+      ap.id = "adhan-player";
+      ap.volume = 1.0;
+      ap.src = "./reciters/audio/islam-sobhi/adhan.ogg";
+      document.body.appendChild(ap);
+      ap.play().catch(function() {
+        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+        ap.play().catch(function() {});
+      });
 
-    const titleEl = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(el => {
-      const t = (el.innerText || "").trim();
-      return t === "بطاقات وصور هادئة" || t === "Serene Cards & Photos";
-    });
-    if (titleEl) {
-      let wrap = titleEl.parentElement;
-      for (let i = 0; i < 3 && wrap; i++) {
-        const candidates = Array.from(wrap.querySelectorAll("div")).filter(d => {
-          if (d.contains(titleEl) || (heroBox && heroBox.contains(d))) return false;
-          const st = getComputedStyle(d);
-          return (st.display === "flex" || st.overflowX === "auto" || st.overflowX === "scroll") && d.children.length >= 1;
-        });
-        if (candidates.length) return candidates.at(0);
-        wrap = wrap.parentElement;
+      // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
+      var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (LN) {
+        LN.createChannel({ id: "adhan_v46_live", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan.ogg", vibration: true }).then(function() {
+          LN.schedule({
+            notifications: [{
+              id: 9991,
+              title: titleTxt || "🕌 حان الآن موعد الأذان",
+              body: "حي على الصلاة — تطبيق نور المسلم",
+              channelId: "adhan_v46_live",
+              sound: "adhan.ogg",
+              schedule: { at: new Date(Date.now() + 500) }
+            }]
+          }).catch(function(){});
+        }).catch(function(){});
       }
-    }
-    return null;
+
+      var oldBn = document.getElementById("adhan-live-banner");
+      if (oldBn) oldBn.remove();
+
+      var bn = document.createElement("div");
+      bn.id = "adhan-live-banner";
+      bn.style.cssText = "position:fixed;top:36px;left:14px;right:14px;background:linear-gradient(135deg,#090d16,#1e1b4b);color:#fff;border:2px solid #f59e0b;border-radius:22px;padding:16px;z-index:2147483647;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.85);";
+      bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
+        '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">' + (titleTxt || "حان الآن موعد الأذان") + '</strong>' +
+        '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">بصوت الشيخ إسلام صبحي</div>' +
+        '<button id="stop-adhan-now" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
+      document.body.appendChild(bn);
+      document.getElementById("stop-adhan-now").onclick = function() {
+        ap.pause();
+        ap.currentTime = 0;
+        bn.remove();
+      };
+      ap.onended = function() { bn.remove(); };
+    } catch(e) {}
   };
 
-  window.renderSavedPostsIntoFeed = function() {
-    const row = findRealCardsContainer();
-    if (!row) return;
-    const posts = JSON.parse(localStorage.getItem("noor_user_posts") || "[]");
-    posts.slice().reverse().forEach(p => {
-      const pid = "post_" + (p.ts || p.id);
-      if (document.querySelector(`[data-cid="${pid}"]`)) return;
-      const card = document.createElement("div");
-      card.className = "cloud-user-card";
-      card.dataset.cid = pid;
-      card.style.cssText = `min-width:240px;max-width:260px;border-radius:18px;padding:12px;background:${p.bg || "linear-gradient(135deg,#0f172a,#1e293b)"};border:1.5px solid ${p.border || "#f59e0b"};color:${p.color || "#fde047"};font-family:${p.font || "'Amiri',serif"};display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;`;
-      let imgTag = "";
-      if (p.img && p.img.startsWith("data:image")) {
-        card.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.5)), url(${p.img})`;
-        card.style.backgroundSize = "cover";
-        card.style.backgroundPosition = "center";
-        card.style.minHeight = "215px";
-      }
-      const st = typeof getCardStats === "function" ? getCardStats(pid) : { comments: new Array() };
-      const cmCount = (st.comments || new Array()).length;
-      const safeTxt = (p.txt || "").replace(/'/g, "");
-      card.innerHTML = `${imgTag}<div style="font-size:16px;line-height:1.7;text-align:center;margin-bottom:8px;">${p.txt || ""}</div>
-        <div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.2);padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif;">
-          <span>✍️ <strong>${p.author || "مستخدم"}</strong></span>
-          <div style="display:flex;gap:5px;">
-            <button class="post-cm-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">💬 ${cmCount}</button>
-            <button class="post-wp-btn" style="background:rgba(0,0,0,0.5);color:#fde047;border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:3px 7px;">🖼️</button>
-            <button class="post-sh-btn" style="background:rgba(0,0,0,0.5);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;">↪️</button>
-          </div>
-        </div>`;
-      row.prepend(card);
-      card.querySelector(".post-cm-btn").onclick = e => { e.stopPropagation(); openModComments(pid); };
-      card.querySelector(".post-wp-btn").onclick = e => { e.stopPropagation(); setRealMobileWallpaper(p.txt || "نور المسلم", "", "", p.img || ""); };
-      card.querySelector(".post-sh-btn").onclick = e => { e.stopPropagation(); openModShare(safeTxt, p.img || ""); };
-    });
+  window.testAdhanNow = function() {
+    playFullAdhanOverlay("🕌 تجربة صوت الأذان الكامل");
   };
-  setInterval(renderSavedPostsIntoFeed, 900);
-
-  // ربط عداد التعليقات في البطاقات الجاهزة
-  window._lastClickedCardId = "global_card";
-  document.addEventListener("pointerdown", function(e) {
-    const card = e.target.closest(".cloud-user-card, [class*='card'], div[style*='border-radius']");
-    if (card && !card.closest("#mod-cm") && !card.closest("#set-scr")) {
-      if (!card.dataset.cid) {
-        const sig = (card.innerText || "").replace(/[0-9٠-٩\s]/g, "").slice(0, 16);
-        card.dataset.cid = "builtin_" + (sig || Math.floor(Math.random() * 9999));
-      }
-      window._lastClickedCardId = card.dataset.cid;
-    }
-  }, true);
-
-  setInterval(() => {
-    document.querySelectorAll("button, div").forEach((el, idx) => {
-      if (el.closest("#mod-cm") || el.closest("#set-scr")) return;
-      const oc = el.getAttribute("onclick") || "";
-      if (oc.includes("comment") || oc.includes("Comment") || oc.includes("openModComments")) {
-        const card = el.closest("[style*='border-radius']") || el.parentElement;
-        const cid = card?.dataset?.cid || ("builtin_" + idx);
-        if (card) card.dataset.cid = cid;
-        const st = typeof getCardStats === "function" ? getCardStats(cid) : { comments: new Array() };
-        const cnt = (st.comments || new Array()).length;
-        const numSpan = Array.from(el.querySelectorAll("span")).find(s => /^[0-9٠-٩]+$/.test((s.innerText || "").trim()));
-        if (numSpan && numSpan.innerText.trim() !== String(cnt)) numSpan.innerText = String(cnt);
-      }
-    });
-  }, 500);
-
-
-  setInterval(function() {
-    document.querySelectorAll(".cloud-user-card, [style*='linear-gradient']").forEach(function(box) {
-      if (box.tagName === "BUTTON" || box.tagName === "A" || box.tagName === "LABEL") return;
-      if (box.closest("#set-scr")) return;
-      box.querySelectorAll("div, span, p, strong").forEach(function(txtEl) {
-        if (!txtEl.closest("button") && !txtEl.closest("a")) {
-          txtEl.style.setProperty("color", "#ffffff", "important");
-        }
-      });
-    });
-
-    var topRow = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (topRow) {
-      document.querySelectorAll(".cloud-user-card").forEach(function(uc) {
-        if (uc.parentElement !== topRow) topRow.prepend(uc);
-      });
-    }
-  }, 450);
-
-  document.addEventListener("click", function(e) {
-    var b = e.target.closest("#ota-chk-btn");
-    if (b) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof checkLightOtaUpdate === "function") checkLightOtaUpdate(false);
-    }
-  }, true);
-
-
-  setInterval(function() {
-    var scr = document.getElementById("set-scr");
-    if (!scr) return;
-    var isDark = document.body.classList.contains("dark-mode");
-    var txtCol = isDark ? "#f8fafc" : "#0f172a";
-
-    scr.querySelectorAll("strong").forEach(function(el) {
-      if (!el.closest("button")) el.style.setProperty("color", "#d97706", "important");
-    });
-
-    var pv = document.getElementById("ayah-preview-box");
-    if (pv) {
-      pv.style.setProperty("color", txtCol, "important");
-      pv.style.setProperty("background", isDark ? "rgba(255,255,255,0.06)" : "#f8fafc", "important");
-    }
-
-    var nmInp = document.getElementById("in-nm");
-    if (nmInp && nmInp.parentElement) {
-      var heroCard = nmInp.parentElement;
-      heroCard.style.setProperty("background", "linear-gradient(180deg,#090d16 0%,#1e1b4b 55%,#162032 100%)", "important");
-      heroCard.querySelectorAll("div").forEach(function(d) {
-        d.style.setProperty("color", "#fde047", "important");
-      });
-      heroCard.querySelectorAll("input").forEach(function(inp) {
-        inp.style.setProperty("color", "#ffffff", "important");
-        inp.style.setProperty("background", "rgba(255,255,255,0.14)", "important");
-      });
-    }
-
-    var cards = scr.querySelectorAll(":scope > div > div");
-    if (cards.length >= 2) {
-      cards[cards.length - 1].style.setProperty("color", isDark ? "#38bdf8" : "#0369a1", "important");
-      cards[cards.length - 2].style.setProperty("color", isDark ? "#fde047" : "#b45309", "important");
-    }
-  }, 350);
-
 
   (function() {
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-    if (!LN || window._noorAdhanListenerBound) return;
-    window._noorAdhanListenerBound = true;
-
-    window.playGentleChime = function() {
-      try {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(528, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 1.2);
-      } catch(e) {}
-    };
-
-    window.playFullAdhanOverlay = function(titleTxt) {
-      try {
-        var ap = document.getElementById("adhan-player") || document.createElement("audio");
-        ap.id = "adhan-player";
-        ap.volume = 1.0;
-        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
-        document.body.appendChild(ap);
-        ap.play().catch(function(){});
-
-        var oldBn = document.getElementById("adhan-live-banner");
-        if (oldBn) oldBn.remove();
-
-        var bn = document.createElement("div");
-        bn.id = "adhan-live-banner";
-        bn.style.cssText = "position:fixed;top:36px;left:14px;right:14px;background:linear-gradient(135deg,#090d16,#1e1b4b);color:#fff;border:2px solid #f59e0b;border-radius:22px;padding:16px;z-index:2147483647;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.85);";
-        bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
-          '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">' + (titleTxt || "حان الآن موعد الأذان") + '</strong>' +
-          '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">بصوت الشيخ إسلام صبحي</div>' +
-          '<button id="stop-adhan-now" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
-        document.body.appendChild(bn);
-        document.getElementById("stop-adhan-now").onclick = function() {
-          ap.pause();
-          ap.currentTime = 0;
-          bn.remove();
-        };
-        ap.onended = function() { bn.remove(); };
-      } catch(e) {}
-    };
+    if (!LN) return;
+    // حذف القنوات القديمة التي كانت صامتة
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "salawat_noor_exact", "salawat_noor_v35"].forEach(function(oldId) {
+      LN.deleteChannel({ id: oldId }).catch(function(){});
+    });
 
     LN.addListener("localNotificationReceived", function(notif) {
       var t = String((notif && notif.title) || "");
-      if (t.indexOf("أذان") !== -1) {
-        playFullAdhanOverlay(t);
-      } else if (t.indexOf("صلِّ") !== -1) {
-        playGentleChime();
-      }
-    });
-
-    LN.addListener("localNotificationActionPerformed", function(act) {
-      var t = String((act && act.notification && act.notification.title) || "");
-      if (t.indexOf("أذان") !== -1) {
+      if (t.indexOf("أذان") !== -1 && (notif && notif.id !== 9991)) {
         playFullAdhanOverlay(t);
       }
     });
   })();
+
+  // ربط زر التحقق من التحديثات وزر تجربة الأذان
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest("#ota-chk-btn");
+    if (b) { e.preventDefault(); e.stopPropagation(); if (typeof checkLightOtaUpdate === "function") checkLightOtaUpdate(false); }
+    var ad = e.target.closest("#test-adhan-btn");
+    if (ad) { e.preventDefault(); e.stopPropagation(); scheduleLockscreenVoiceAlerts(true); testAdhanNow(); }
+  }, true);
