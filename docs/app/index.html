@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>نور المسلم</title><link rel="stylesheet" href="css/pro_ui.css"><link href="https://googleapis.com" rel="stylesheet">
+</head><body>
+<section id="page-home" class="page active"><div id="hero-banner" class="hero-card theme-day"></div>
+<div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;"><strong>الشروق</strong><span id="sunrise-time" style="color:var(--accent);font-weight:800;">٠٦:٤٩ ص</span><audio id="adhan-player" style="display:none;"></audio></div>
+<div id="prayers-grid" class="prayers-row"></div>
+<div class="card" onclick="openPage('page-qibla');startCompass();" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><strong>اتجاه القبلة • البوصلة الحية</strong><div style="font-size:12px;color:var(--accent);">١٣٣.٥° جنوب شرق</div></div><span>❮</span></div>
+<div class="quick-grid"><div class="quick-square" onclick="openPage('page-quran')"><span class="icon"></span><span>القرآن الكريم</span></div><div class="quick-square" onclick="openPage('page-adhkar')"><span class="icon"></span><span>الأذكار</span></div><div class="quick-square" onclick="openPage('page-hadith')"><span class="icon"></span><span>الأحاديث</span></div></div></section>
+<section id="page-quran" class="page"><header><button onclick="openPage('page-home')">→ الرئيسية</button><h2>القرآن الكريم</h2><span>١١٤ سورة</span></header><div class="card"><select id="reciter-select" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;background:var(--bg);color:var(--text);"></select><input type="text" oninput="renderSurahs(this.value)" placeholder="ابحث باسم السورة..." style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);"></div><div id="surah-list"></div></section>
+<section id="page-reader" class="page"><header><button onclick="openPage('page-quran')">→ السور</button><h2 id="reader-title">السورة</h2><span></span></header><div class="card"><div id="reader-reciter" style="font-weight:bold;color:var(--accent);margin-bottom:10px;"></div><audio id="audio-player" style="display:none;"></audio><div id="reader-text"></div></div></section>
+<section id="page-adhkar" class="page"><header><button onclick="openPage('page-home')">→ الرئيسية</button><h2>الأذكار</h2><span></span></header><div id="adhkar-tabs" style="margin-bottom:10px;"></div><div id="adhkar-list"></div></section>
+<section id="page-hadith" class="page"><header><button onclick="openPage('page-home')">→ الرئيسية</button><h2>الأحاديث النبوية</h2><span></span></header><div id="hadith-list"></div></section>
+<section id="page-calendar" class="page"><header><button onclick="openPage('page-home')">→ العودة</button><h2>التقويم الهجري</h2><button>اليوم</button></header><div class="card"><div id="calendar-days" class="calendar-grid"></div></div><h3 style="margin:15px 0 10px;">المناسبات الإسلامية القادمة</h3><div id="islamic-events"></div></section>
+<section id="page-qibla" class="page"><header><button onclick="openPage('page-home')">→ الرئيسية</button><h2>بوصلة القبلة</h2><span id="qibla-deg-text">١٣٣.٥°</span></header><div class="card" style="text-align:center;padding:30px 15px;"><div style="position:relative;width:220px;height:220px;margin:0 auto 20px;border:4px solid var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;"><div id="compass-dial" style="position:absolute;width:100%;height:100%;"><span style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-weight:bold;color:#ef4444;">N</span><span style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-weight:bold;">S</span><span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:bold;">E</span><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:bold;">W</span></div><div id="qibla-pointer" style="position:absolute;width:100%;height:100%;"><div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);color:var(--accent);font-size:28px;">▲</div></div></div><p id="compass-status" style="font-weight:bold;margin-bottom:15px;">اضغط لتفعيل البوصلة</p><button class="btn-accent" onclick="startCompass()">تفعيل البوصلة</button></div></section>
+<section id="page-settings" class="page"><header><button onclick="openPage('page-home')">→ الرئيسية</button><h2>الإعدادات</h2><span></span></header><div class="card"><h3 style="margin-bottom:12px;">مظهر التطبيق</h3><div class="theme-option" data-mode="auto" onclick="applyTheme('auto')"><span>الوضع المتغير (تلقائي حسب الوقت)</span><span>✓</span></div><div class="theme-option" data-mode="light" onclick="applyTheme('light')"><span>الوضع النهاري</span><span>✓</span></div><div class="theme-option" data-mode="dark" onclick="applyTheme('dark')"><span>الوضع الليلي</span><span>✓</span></div></div></section>
+<nav class="bottom-nav"></nav>
+<script src="js/home_art.js"></script><script src="js/nav.js"></script><script src="js/theme.js"></script><script src="js/prayers.js"></script><script src="js/qibla.js"></script><script src="js/quran.js"></script><script src="js/sync_fix.js"></script><script src="js/adhkar_data.js"></script><script src="js/adhkar.js"></script><script src="js/hadith.js"></script><script src="js/calendar.js"></script><script src="js/icons.js"></script>
+<script src="js/master_engine.js?v=9"></script>
+<script src="js/true_sync.js?v=4"></script>
+<script src="js/home_boxes.js?v=1"></script>
+<script src="js/cards_part1.js?v=1"></script>
+<script src="js/adhan_auto.js?v=1"></script>
+<script src="js/splash.js?v=2"></script>
+<script src="js/auto_theme.js?v=2"></script>
+<script src="js/dual_calendar.js?v=1"></script>
+<script src="js/qibla_pro.js?v=2"></script>
+<script src="js/smooth_repeat.js?v=1"></script>
+<script src="js/pre_prayer_alert.js?v=1"></script>
+
+
+<script src="js/clean_ending.js?v=1"></script>
+
+
+
+
+
+
+<script src="js/native_adhan.js?v=200"></script>
+
+
+<script src="js/master_pro.js?v=2026"></script>
+
+<script>
+(function(){
+  function hideSplashNow(){
+    var els = document.querySelectorAll("#splash, .splash, [id*='splash'], [class*='splash']");
+    els.forEach(function(el){
+      el.style.transition = "opacity 0.3s ease";
+      el.style.opacity = "0";
+      el.style.pointerEvents = "none";
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 350);
+    });
+  }
+  setTimeout(hideSplashNow, 1200);
+  setTimeout(hideSplashNow, 2500);
+})();
+</script>
+
+</body>

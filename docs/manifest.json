@@ -1,7 +1,7 @@
 {
   "name": "تطبيق نور المسلم — Noor Al-Muslim",
   "short_name": "نور المسلم",
-  "start_url": "../www/index.html",
+  "start_url": "app/index.html",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#f59e0b",
