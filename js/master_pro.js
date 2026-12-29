@@ -751,7 +751,7 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_sound_v47", name: "الأذان الكامل", sound: "adhan" },
+        { id: "adhan_alarm_final_v1", name: "الأذان الكامل", sound: "adhan" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
@@ -813,7 +813,7 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: "adhan_sound_v47",
+          channelId: "adhan_alarm_final_v1",
           sound: "adhan",
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
@@ -1340,13 +1340,13 @@
       // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.createChannel({ id: "adhan_sound_v47", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
+        LN.createChannel({ id: "adhan_alarm_final_v1", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
           LN.schedule({
             notifications: [{
               id: 9991,
               title: titleTxt || "🕌 حان الآن موعد الأذان",
               body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: "adhan_sound_v47",
+              channelId: "adhan_alarm_final_v1",
               sound: "adhan",
               schedule: { at: new Date(Date.now() + 500) }
             }]
@@ -1382,7 +1382,7 @@
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     // حذف القنوات القديمة التي كانت صامتة
-    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_v46_live", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_alarm_final_v1", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
       LN.deleteChannel({ id: oldId }).catch(function(){});
     });
 
@@ -1486,7 +1486,7 @@
             id: 9995,
             title: "🕌 صوت الأذان الكامل (بدون نت)",
             body: "حي على الصلاة — تطبيق نور المسلم",
-            channelId: "adhan_sound_v47",
+            channelId: "adhan_alarm_final_v1",
             sound: "adhan",
             schedule: { at: new Date(Date.now() + 500) }
           }]
@@ -1502,6 +1502,75 @@
       bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
         '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">صوت الأذان الكامل (بدون نت)</strong>' +
         '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">بصوت الشيخ إسلام صبحي</div>' +
+        '<button id="stop-adhan-now" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
+      document.body.appendChild(bn);
+      document.getElementById("stop-adhan-now").onclick = function() {
+        ap.pause();
+        ap.currentTime = 0;
+        bn.remove();
+      };
+      ap.onended = function() { bn.remove(); };
+
+      if (typeof scheduleLockscreenVoiceAlerts === "function") {
+        scheduleLockscreenVoiceAlerts(true);
+      }
+    } catch(e) {}
+  };
+
+
+  window.runDirectAdhanTest = function() {
+    try {
+      var prev = document.getElementById("adhan-player");
+      if (prev) { prev.pause(); prev.remove(); }
+
+      var ap = document.createElement("audio");
+      ap.id = "adhan-player";
+      ap.volume = 1.0;
+      ap.setAttribute("playsinline", "true");
+      ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+      document.body.appendChild(ap);
+
+      ap.play().catch(function() {
+        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+        ap.play().catch(function() {
+          toast("⚠️ ارفع صوت الوسائط في أزرار الهاتف الجانبية");
+        });
+      });
+
+      var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (LN) {
+        LN.deleteChannel({ id: "adhan_alarm_final_v1" }).catch(function(){}).finally(function() {
+          LN.createChannel({
+            id: "adhan_alarm_final_v1",
+            name: "صوت الأذان الكامل",
+            importance: 5,
+            visibility: 1,
+            sound: "adhan",
+            vibration: true
+          }).then(function() {
+            LN.schedule({
+              notifications: [{
+                id: 9998,
+                title: "🕌 حان الآن موعد الأذان",
+                body: "حي على الصلاة — تطبيق نور المسلم",
+                channelId: "adhan_alarm_final_v1",
+                sound: "adhan",
+                schedule: { at: new Date(Date.now() + 800) }
+              }]
+            }).catch(function(){});
+          }).catch(function(){});
+        });
+      }
+
+      var oldBn = document.getElementById("adhan-live-banner");
+      if (oldBn) oldBn.remove();
+
+      var bn = document.createElement("div");
+      bn.id = "adhan-live-banner";
+      bn.style.cssText = "position:fixed;top:36px;left:14px;right:14px;background:linear-gradient(135deg,#090d16,#1e1b4b);color:#fff;border:2px solid #f59e0b;border-radius:22px;padding:16px;z-index:2147483647;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.85);";
+      bn.innerHTML = '<div style="font-size:28px;margin-bottom:4px;">🕌</div>' +
+        '<strong style="color:#fde047;font-size:17px;display:block;margin-bottom:6px;">صوت الأذان الكامل (بدون نت)</strong>' +
+        '<div style="font-size:12.5px;opacity:0.9;margin-bottom:12px;">ارفع صوت الوسائط والإشعارات في الهاتف</div>' +
         '<button id="stop-adhan-now" type="button" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:10px 24px;font-weight:bold;font-size:14px;">🔇 إيقاف الأذان</button>';
       document.body.appendChild(bn);
       document.getElementById("stop-adhan-now").onclick = function() {
