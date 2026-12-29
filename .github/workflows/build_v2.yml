@@ -24,7 +24,7 @@ jobs:
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
-          cp www/reciters/audio/islam-sobhi/adhan.ogg android/app/src/main/res/raw/adhan.ogg
+          ffmpeg -y -i www/reciters/audio/islam-sobhi/adhan.ogg -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
           python3 make_voices.py
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 patch_android.py

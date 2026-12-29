@@ -751,7 +751,7 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_alarm_final_v1", name: "الأذان الكامل", sound: "adhan" },
+        { id: "adhan_mp3_native_v1", name: "الأذان الكامل", sound: "adhan" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
@@ -813,7 +813,7 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: "adhan_alarm_final_v1",
+          channelId: "adhan_mp3_native_v1",
           sound: "adhan",
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
@@ -1340,13 +1340,13 @@
       // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.createChannel({ id: "adhan_alarm_final_v1", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
+        LN.createChannel({ id: "adhan_mp3_native_v1", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
           LN.schedule({
             notifications: [{
               id: 9991,
               title: titleTxt || "🕌 حان الآن موعد الأذان",
               body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: "adhan_alarm_final_v1",
+              channelId: "adhan_mp3_native_v1",
               sound: "adhan",
               schedule: { at: new Date(Date.now() + 500) }
             }]
@@ -1382,7 +1382,7 @@
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     // حذف القنوات القديمة التي كانت صامتة
-    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_alarm_final_v1", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_mp3_native_v1", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
       LN.deleteChannel({ id: oldId }).catch(function(){});
     });
 
@@ -1486,7 +1486,7 @@
             id: 9995,
             title: "🕌 صوت الأذان الكامل (بدون نت)",
             body: "حي على الصلاة — تطبيق نور المسلم",
-            channelId: "adhan_alarm_final_v1",
+            channelId: "adhan_mp3_native_v1",
             sound: "adhan",
             schedule: { at: new Date(Date.now() + 500) }
           }]
@@ -1539,9 +1539,9 @@
 
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.deleteChannel({ id: "adhan_alarm_final_v1" }).catch(function(){}).finally(function() {
+        LN.deleteChannel({ id: "adhan_mp3_native_v1" }).catch(function(){}).finally(function() {
           LN.createChannel({
-            id: "adhan_alarm_final_v1",
+            id: "adhan_mp3_native_v1",
             name: "صوت الأذان الكامل",
             importance: 5,
             visibility: 1,
@@ -1553,7 +1553,7 @@
                 id: 9998,
                 title: "🕌 حان الآن موعد الأذان",
                 body: "حي على الصلاة — تطبيق نور المسلم",
-                channelId: "adhan_alarm_final_v1",
+                channelId: "adhan_mp3_native_v1",
                 sound: "adhan",
                 schedule: { at: new Date(Date.now() + 800) }
               }]
