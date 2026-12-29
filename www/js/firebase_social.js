@@ -211,8 +211,7 @@
     const oc = (btn.getAttribute("onclick") || "") + " " + (btn.className || "");
     const card = btn.closest(".card, .quran-card, [class*='card']");
     if (!card || card.classList.contains("cloud-user-card")) return;
-    const cardTxt = (card.innerText || "").split("
-").slice(0, 2).join(" - ").trim();
+      const cardTxt = (card.innerText || "").split("\n")[0].trim();
     if (/share/i.test(oc)) {
       e.preventDefault(); e.stopImmediatePropagation();
       openTikTokShare(cardTxt || "تطبيق نور المسلم");
