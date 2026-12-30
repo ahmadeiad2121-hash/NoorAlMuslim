@@ -1,6 +1,71 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <script>
 (function(){
+  if (window._noorSmartAudioInit) return;
+  window._noorSmartAudioInit = true;
+  var islamAdhan = "https://archive" + ".org/download/adhan-islam-sobhi/Adhan%20Islam%20Sobhi.mp3";
+  var origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    var el = this;
+    var s = String(el.src || el.getAttribute("src") || "");
+    var isWeb = (location.protocol === "http:" || location.protocol === "https:") && !window.Capacitor;
+    if (s.indexOf("reciters/audio/islam-sobhi/") !== -1 && (isWeb || s.indexOf("adhan") !== -1)) {
+      if (s.indexOf("adhan") !== -1) { el.src = islamAdhan; }
+      else {
+        var m = s.match(/(\d{3})\.(ogg|mp3)$/);
+        if (m) el.src = "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/" + m[1] + ".mp3";
+      }
+      el.load();
+    }
+    return origPlay.apply(el, arguments);
+  };
+
+  function enableFreeDrag(el) {
+    if (!el || el.dataset.freeDrag) return;
+    el.dataset.freeDrag = "1";
+    el.style.touchAction = "none";
+    el.style.cursor = "grab";
+    var sx = 0, sy = 0, ox = 0, oy = 0, moving = false;
+
+    function start(cx, cy) {
+      var r = el.getBoundingClientRect();
+      el.style.bottom = "auto"; el.style.right = "auto"; el.style.transform = "none";
+      el.style.left = r.left + "px"; el.style.top = r.top + "px";
+      sx = cx; sy = cy; ox = r.left; oy = r.top; moving = true;
+    }
+    function move(cx, cy) {
+      if (!moving) return;
+      var nx = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, ox + (cx - sx)));
+      var ny = Math.max(4, Math.min(window.innerHeight - el.offsetHeight - 4, oy + (cy - sy)));
+      el.style.left = nx + "px"; el.style.top = ny + "px";
+    }
+    function end() { moving = false; }
+
+    el.addEventListener("touchstart", function(e) {
+      if (e.target.closest("button, input, select")) return;
+      var t = e.touches[0]; start(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener("touchmove", function(e) {
+      if (moving) { var t = e.touches[0]; move(t.clientX, t.clientY); }
+    }, { passive: true });
+    window.addEventListener("touchend", end);
+
+    el.addEventListener("mousedown", function(e) {
+      if (e.target.closest("button, input, select")) return;
+      start(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", function(e) { if (moving) move(e.clientX, e.clientY); });
+    window.addEventListener("mouseup", end);
+  }
+
+  setInterval(function() {
+    var fp = document.getElementById("floating-player") || document.querySelector("[id*='player'][style*='fixed'], [class*='floating-player']");
+    if (fp) enableFreeDrag(fp);
+  }, 800);
+})();
+</script>
+<script>
+(function(){
   try { localStorage.removeItem("noor_ota_code"); } catch(e){}
   function clearSplash(){
     document.querySelectorAll("#splash, .splash, [id*='splash'], [class*='splash']").forEach(function(el){

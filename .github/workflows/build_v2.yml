@@ -38,9 +38,9 @@ jobs:
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_1.0.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_1.1.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: Noor-1.0
+          tag_name: Noor-1.1
           name: تطبيق نور المسلم — إصدار النور 2.0
-          files: NoorAlMuslim_1.0.apk
+          files: NoorAlMuslim_1.1.apk
