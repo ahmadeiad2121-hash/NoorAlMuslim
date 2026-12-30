@@ -88,7 +88,7 @@
     { name: "الشيخ هاني الرفاعي", off: 0, url: cdn + "ar.hanirifai/" }
   );
   window._curRec = reciters.at(0);
-  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.1");
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.2");
 
   function resolveReciterUrl(val) {
     if (typeof val !== "string" || !window._curRec) return val;
@@ -238,7 +238,7 @@
     const nm = localStorage.getItem("noor_user_name") || "";
     const em = localStorage.getItem("noor_user_email") || "";
     const av = localStorage.getItem("noor_user_avatar") || "";
-    const fs = localStorage.getItem("noor_font_scale") || "1.1";
+    const fs = localStorage.getItem("noor_font_scale") || "1.2";
     const curLang = localStorage.getItem("noor_app_lang") || "ar";
     const curCity = localStorage.getItem("noor_city_name") || "GPS العالمي";
 
@@ -290,7 +290,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.1"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.2"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -773,8 +773,8 @@
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
-      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.1";
-      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.1";
+      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.2";
+      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.2";
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
@@ -897,7 +897,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "1.1";
+  window.CURRENT_NOOR_VER = "1.2";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -1593,3 +1593,61 @@
       }
     } catch(e) {}
   };
+
+
+  window.enforceRealDayNight = function() {
+    var cur = localStorage.getItem("noor_theme") || "dynamic";
+    if (cur === "dynamic") {
+      var h = new Date().getHours() + (new Date().getMinutes() / 60);
+      if (h >= 6 && h < 17.5 && document.body.classList.contains("dark-mode")) {
+        applyTheme("dynamic");
+      }
+    }
+  };
+  setTimeout(enforceRealDayNight, 300);
+  setTimeout(enforceRealDayNight, 1500);
+
+  // بوصلة تفاعلية للكمبيوتر واللابتوب (تعمل بالسحب بالماوس أو أزرار التدوير عند عدم وجود مستشعر)
+  window._manualCompassHeading = 0;
+  function attachInteractiveDesktopCompass() {
+    var qiblaPage = document.getElementById("qibla") || document.querySelector("[id*='qibla'], [class*='qibla']");
+    if (!qiblaPage) return;
+    var dial = qiblaPage.querySelector("svg, [id*='compass'], [class*='compass'], [id*='dial']");
+    if (!dial || dial.dataset.deskReady) return;
+    dial.dataset.deskReady = "1";
+    dial.style.cursor = "grab";
+    dial.style.transition = "transform 0.15s ease-out";
+
+    var dragging = false, startX = 0, baseDeg = 0;
+    function setDeg(d) {
+      window._manualCompassHeading = ((d % 360) + 360) % 360;
+      dial.style.transform = "rotate(" + (-window._manualCompassHeading) + "deg)";
+      var lbl = document.getElementById("noor-desk-qibla-deg");
+      if (lbl) lbl.innerText = "اتجاه الجهاز: " + Math.round(window._manualCompassHeading) + "° (اسحب البوصلة أو استخدم الأزرار)";
+    }
+
+    dial.addEventListener("mousedown", function(e) { dragging = true; startX = e.clientX; baseDeg = window._manualCompassHeading; });
+    window.addEventListener("mousemove", function(e) { if (dragging) setDeg(baseDeg + (e.clientX - startX) * 0.8); });
+    window.addEventListener("mouseup", function() { dragging = false; });
+
+    dial.addEventListener("touchstart", function(e) { dragging = true; startX = e.touches[0].clientX; baseDeg = window._manualCompassHeading; }, { passive: true });
+    window.addEventListener("touchmove", function(e) { if (dragging) setDeg(baseDeg + (e.touches[0].clientX - startX) * 0.8); }, { passive: true });
+    window.addEventListener("touchend", function() { dragging = false; });
+
+    if (!document.getElementById("noor-desk-qibla-bar")) {
+      var bar = document.createElement("div");
+      bar.id = "noor-desk-qibla-bar";
+      bar.style.cssText = "margin-top:12px;padding:10px;border-radius:16px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);text-align:center;";
+      bar.innerHTML = '<div id="noor-desk-qibla-deg" style="font-size:12px;font-weight:bold;color:#f59e0b;margin-bottom:8px;">🧭 معايرة البوصلة للكمبيوتر: اسحب البوصلة لتوجيه الشمال (N)</div>' +
+        '<div style="display:flex;justify-content:center;gap:8px;">' +
+        '<button type="button" id="q-rot-l" style="padding:6px 14px;border-radius:10px;border:1px solid #f59e0b;background:#1e293b;color:#fff;font-weight:bold;cursor:pointer;">↺ يسار 15°</button>' +
+        '<button type="button" id="q-rot-0" style="padding:6px 12px;border-radius:10px;border:1px solid #38bdf8;background:#1e293b;color:#38bdf8;font-weight:bold;cursor:pointer;">الشمال 0°</button>' +
+        '<button type="button" id="q-rot-r" style="padding:6px 14px;border-radius:10px;border:1px solid #f59e0b;background:#1e293b;color:#fff;font-weight:bold;cursor:pointer;">يمين 15° ↻</button>' +
+        '</div>';
+      dial.parentElement.appendChild(bar);
+      document.getElementById("q-rot-l").onclick = function() { setDeg(window._manualCompassHeading - 15); };
+      document.getElementById("q-rot-0").onclick = function() { setDeg(0); };
+      document.getElementById("q-rot-r").onclick = function() { setDeg(window._manualCompassHeading + 15); };
+    }
+  }
+  setInterval(attachInteractiveDesktopCompass, 900);
