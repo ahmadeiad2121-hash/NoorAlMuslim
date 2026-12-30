@@ -88,7 +88,7 @@
     { name: "الشيخ هاني الرفاعي", off: 0, url: cdn + "ar.hanirifai/" }
   );
   window._curRec = reciters.at(0);
-  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.2");
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.3");
 
   function resolveReciterUrl(val) {
     if (typeof val !== "string" || !window._curRec) return val;
@@ -238,7 +238,7 @@
     const nm = localStorage.getItem("noor_user_name") || "";
     const em = localStorage.getItem("noor_user_email") || "";
     const av = localStorage.getItem("noor_user_avatar") || "";
-    const fs = localStorage.getItem("noor_font_scale") || "1.2";
+    const fs = localStorage.getItem("noor_font_scale") || "1.3";
     const curLang = localStorage.getItem("noor_app_lang") || "ar";
     const curCity = localStorage.getItem("noor_city_name") || "GPS العالمي";
 
@@ -290,7 +290,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.2"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.3"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -773,8 +773,8 @@
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
-      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.2";
-      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.2";
+      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.3";
+      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.3";
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
@@ -897,7 +897,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "1.2";
+  window.CURRENT_NOOR_VER = "1.3";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");

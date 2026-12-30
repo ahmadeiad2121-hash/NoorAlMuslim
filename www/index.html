@@ -3,7 +3,7 @@
 (function(){
   if (window._noorSmartAudioInit) return;
   window._noorSmartAudioInit = true;
-  var islamAdhan = "https://archive" + ".org/download/adhan-islam-sobhi/Adhan%20Islam%20Sobhi.mp3";
+  var islamAdhan = "https://download.tvquran" + ".com/download/selections/303/6192b1e23c959.mp3";
   var origPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function() {
     var el = this;
@@ -77,6 +77,40 @@
   setTimeout(clearSplash, 2000);
 })();
 </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>نور المسلم</title><link rel="stylesheet" href="css/pro_ui.css"><link href="https://googleapis.com" rel="stylesheet">
+
+<style id="noor-multi-device-fit">
+  html, body {
+    width: 100% !important;
+    margin: 0 auto !important;
+    overflow-x: hidden !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  @media (min-width: 768px) {
+    html { background: radial-gradient(circle at top, #1e1b4b 0%, #050811 85%) !important; }
+    body {
+      max-width: 560px !important;
+      margin: 18px auto !important;
+      min-height: calc(100vh - 36px) !important;
+      border-radius: 30px !important;
+      border: 2px solid rgba(245, 158, 11, 0.45) !important;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85) !important;
+      position: relative !important;
+    }
+    nav, .bottom-nav, #samsung-dock {
+      max-width: 556px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      border-radius: 22px 22px 0 0 !important;
+    }
+  }
+  @media (min-width: 1400px) {
+    body { max-width: 680px !important; }
+    nav, .bottom-nav, #samsung-dock { max-width: 676px !important; }
+  }
+</style>
+
 </head><body>
 <section id="page-home" class="page active"><div id="hero-banner" class="hero-card theme-day"></div>
 <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;"><strong>الشروق</strong><span id="sunrise-time" style="color:var(--accent);font-weight:800;">٠٦:٤٩ ص</span><audio id="adhan-player" style="display:none;"></audio></div>
