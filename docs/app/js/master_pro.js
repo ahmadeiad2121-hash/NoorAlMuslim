@@ -1786,3 +1786,89 @@
   document.addEventListener("DOMContentLoaded", injectDailyBox);
   setInterval(injectDailyBox, 1200);
 })();
+
+
+(function(){
+  if (window._noorVisualCardsUpgrade) return;
+  window._noorVisualCardsUpgrade = true;
+
+  // توليد صورة بطاقة إسلامية حقيقية (Canvas -> PNG) لأي نص أو آية أو حديث بدون نت
+  window.renderIslamicCardImage = function(title, bodyText, subText, themeIdx) {
+    var themes = [
+      ["#0f172a", "#1e3a8a", "#fbbf24"],
+      ["#064e3b", "#047857", "#fde047"],
+      ["#311042", "#581c87", "#f59e0b"],
+      ["#1c1917", "#44403c", "#facc15"]
+    ];
+    var t = themes[(themeIdx || 0) % themes.length];
+    var cv = document.createElement("canvas");
+    cv.width = 800; cv.height = 520;
+    var ctx = cv.getContext("2d");
+
+    var grd = ctx.createLinearGradient(0, 0, 800, 520);
+    grd.addColorStop(0, t[0]);
+    grd.addColorStop(1, t[1]);
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, 800, 520);
+
+    // إطار ذهبي مزخرف
+    ctx.strokeStyle = t[2];
+    ctx.lineWidth = 6;
+    ctx.strokeRect(24, 24, 752, 472);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, 728, 448);
+
+    // العنوان
+    ctx.fillStyle = t[2];
+    ctx.font = "bold 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(title, 400, 85);
+
+    // تقسيم النص لأسطر متناسقة داخل البطاقة
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 30px sans-serif";
+    var words = String(bodyText || "").split(" ");
+    var lines = [], cur = "";
+    words.forEach(function(w){
+      if ((cur + " " + w).length > 42) { lines.push(cur); cur = w; }
+      else { cur = cur ? cur + " " + w : w; }
+    });
+    if (cur) lines.push(cur);
+
+    var startY = 250 - ((lines.length - 1) * 22);
+    lines.slice(0, 6).forEach(function(ln, i){
+      ctx.fillText(ln, 400, startY + (i * 46));
+    });
+
+    // التوقيع السفلي
+    ctx.fillStyle = t[2];
+    ctx.font = "22px sans-serif";
+    ctx.fillText(subText || "تطبيق نور المسلم — بدون إنترنت", 400, 455);
+
+    return cv.toDataURL("image/png");
+  };
+
+  function upgradeDailyToImageCards() {
+    var box = document.getElementById("noor-daily-ayah-hadith");
+    if (!box || box.dataset.imgUpgraded) return;
+    box.dataset.imgUpgraded = "1";
+
+    var subCards = box.querySelectorAll(".daily-sub-card");
+    subCards.forEach(function(sc, idx){
+      var txtDiv = sc.querySelector("div");
+      if (!txtDiv) return;
+      var rawTxt = txtDiv.innerText.trim();
+      var label = idx === 0 ? "✨ آية اليوم" : "🕌 حديث اليوم";
+      var imgData = window.renderIslamicCardImage(label, rawTxt, "تطبيق نور المسلم", idx);
+
+      var img = document.createElement("img");
+      img.src = imgData;
+      img.alt = label;
+      img.style.cssText = "width:100%;border-radius:14px;display:block;margin-bottom:10px;border:1.5px solid rgba(245,158,11,0.5);box-shadow:0 6px 16px rgba(0,0,0,0.25);";
+      txtDiv.style.display = "none";
+      sc.insertBefore(img, txtDiv);
+    });
+  }
+
+  setInterval(upgradeDailyToImageCards, 800);
+})();
