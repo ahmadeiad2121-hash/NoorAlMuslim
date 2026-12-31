@@ -1,0 +1,31 @@
+name: Build Windows Offline App
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Prepare Windows Offline Bundle
+        shell: pwsh
+        run: |
+          Copy-Item -Path www -Destination desktop_win/www -Recurse -Force
+          pip install pillow
+          python -c "from PIL import Image; img = Image.open('www/icon.png'); img.save('desktop_win/www/icon.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32)])"
+          cd desktop_win
+          npm install
+          npx electron-packager . NoorAlMuslim --platform=win32 --arch=x64 --icon=www/icon.ico --asar=false --out=dist --overwrite
+          Compress-Archive -Path dist/NoorAlMuslim-win32-x64/* -DestinationPath ../NoorAlMuslim_Windows_1.4.zip -Force
+      - name: Upload Windows Release Asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: Noor-1.4
+          files: NoorAlMuslim_Windows_1.4.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

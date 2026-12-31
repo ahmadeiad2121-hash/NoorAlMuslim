@@ -1,0 +1,10 @@
+{
+  "name": "noor-almuslim-desktop",
+  "version": "1.4.0",
+  "description": "تطبيق نور المسلم للكمبيوتر — يعمل بدون إنترنت",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-packager": "^17.1.2"
+  }
+}
