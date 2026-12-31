@@ -1664,3 +1664,125 @@
     }
   }
   setInterval(attachInteractiveDesktopCompass, 900);
+
+
+(function(){
+  if (window._noorDailyWisdomInit) return;
+  window._noorDailyWisdomInit = true;
+
+  var dailyItems = [
+    {
+      ayah: "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ [الشرح: 5-6]",
+      ayahTafsir: "تفسير السعدي: بشارة عظيمة من الله بأن كل شدة وضيق يعقبهما فرج قريب وتيسير من حيث لا يحتسب العبد، ولن يغلب عسرٌ يسرين.",
+      hadith: "قال رسول الله ﷺ: «عَجَبًا لأَمْرِ المُؤْمِنِ، إنَّ أمْرَهُ كُلَّهُ خَيْرٌ، وليسَ ذاكَ لأَحَدٍ إلَّا لِلْمُؤْمِنِ، إنْ أصابَتْهُ سَرَّاءُ شَكَرَ، فَكانَ خَيْرًا له، وإنْ أصابَتْهُ ضَرَّاءُ، صَبَرَ فَكانَ خَيْرًا له» [رواه مسلم]",
+      hadithSharh: "شرح الحديث: المؤمن رابح في كل أحواله؛ إن رزقه الله النعمة شكر فنال أجر الشاكرين، وإن ابتلاه بشدة صبر واحتسب فنال أجر الصابرين."
+    },
+    {
+      ayah: "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]",
+      ayahTafsir: "تفسير ابن كثير: أي جديرٌ بالقلب وحقيقٌ به أن يزول قلقه واضطرابه، ويسكن ويستأنس بذكر الله تعالى وتلاوة كتابه.",
+      hadith: "قال رسول الله ﷺ: «كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ» [متفق عليه]",
+      hadithSharh: "شرح الحديث: هاتان الكلمتان يسيرتان في النطق لا تكلفان جهداً، لكن أجرهما عظيم وثقيل في ميزان الحسنات يوم القيامة لمحبة الله لهما."
+    },
+    {
+      ayah: "﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا • وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾ [الطلاق: 2-3]",
+      ayahTafsir: "تفسير الميسر: من يخف الله ويعمل بطاعته ويجتنب معاصيه، يجعل له مخرجاً من كل ضيق وكرب، ويسق إليه رزقه من جهة لا تخطر بباله.",
+      hadith: "قال رسول الله ﷺ: «مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللَّهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ هَمٍّ فَرَجًا، وَرَزَقَهُ مِنْ حَيْثُ لَا يَحْتَسِبُ» [رواه أبو داود]",
+      hadithSharh: "شرح الحديث: المداومة على الاستغفار بصدق وحضور قلب تفتح أبواب الفرج وتُذهب الهموم وتجلب البركة في الرزق."
+    },
+    {
+      ayah: "﴿وَقُل رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ﴾ [المؤمنون: 118]",
+      ayahTafsir: "تفسير السعدي: دعاء جامع يطلب فيه العبد من ربه مغفرة الذنوب وستر العيوب، والرحمة التي تنال بها كل خير في الدنيا والآخرة.",
+      hadith: "قال رسول الله ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ» [متفق عليه]",
+      hadithSharh: "شرح الحديث: القليل الدائم من الطاعات والذكر والقرآن خير وأبرك عند الله من الكثير المنقطع، لأنه يديم صلة العبد بربه."
+    },
+    {
+      ayah: "﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾ [البقرة: 201]",
+      ayahTafsir: "تفسير ابن كثير: جمعت هذه الآية كل خير في الدنيا (من عافية ورزق وعلم وصلاح) وكل خير في الآخرة (من دخول الجنة والنجاة من النار).",
+      hadith: "قال رسول الله ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا» [رواه مسلم]",
+      hadithSharh: "شرح الحديث: صلاة الله على عبده هي رحمته وثناؤه عليه في الملأ الأعلى، فبصلاة واحدة منك ينالك عشر رحمات من الله."
+    },
+    {
+      ayah: "﴿وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾ [هود: 115]",
+      ayahTafsir: "تفسير الميسر: الزم الصبر على الطاعة وعن المعصية وعلى أقدار الله، فإن الله يحفظ ثواب المحسنين ويجزيهم به أوفى الجزاء.",
+      hadith: "قال رسول الله ﷺ: «الدُّعَاءُ هُوَ العِبَادَةُ» [رواه الترمذي]",
+      hadithSharh: "شرح الحديث: الدعاء يظهر افتقار العبد لربه ويقينه بقدرته، ولذلك جعله النبي ﷺ جوهر العبادة وأعظم أسباب الإجابة."
+    },
+    {
+      ayah: "﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾ [البقرة: 152]",
+      ayahTafsir: "تفسير السعدي: وعدٌ كريم من الله بأن من ذكره بالثناء والطاعة ذكره الله في الملأ الأعلى بالرحمة والمغفرة والتوفيق.",
+      hadith: "قال رسول الله ﷺ: «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» [رواه البخاري]",
+      hadithSharh: "شرح الحديث: أرفع الناس منزلة عند الله أهل القرآن الذين يتعلمون تلاوته ومعانيه ويعملون به ويعلمونه لغيرهم."
+    }
+  ];
+
+  function injectDailyBox() {
+    var existing = document.getElementById("noor-daily-ayah-hadith");
+    var isDark = document.body && (document.body.classList.contains("dark") || document.body.classList.contains("dark-mode"));
+    if (existing) {
+      var subCards = existing.querySelectorAll(".daily-sub-card");
+      subCards.forEach(function(sc){
+        sc.style.background = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)";
+        sc.style.color = isDark ? "#f8fafc" : "#0f172a";
+      });
+      return;
+    }
+
+    var anchor = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    if (!anchor) {
+      var h = Array.from(document.querySelectorAll("h1,h2,h3,div,span")).find(function(e){
+        return (e.innerText || "").trim() === "بطاقات وصور هادئة";
+      });
+      if (h && h.parentElement) anchor = h.parentElement;
+    }
+    if (!anchor || !anchor.parentNode) return;
+
+    var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
+    var dayIndex = Math.floor(localNow / 86400000) % dailyItems.length;
+    var item = dailyItems[dayIndex];
+
+    var cardBg = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)";
+    var txtColor = isDark ? "#f8fafc" : "#0f172a";
+
+    var box = document.createElement("div");
+    box.id = "noor-daily-ayah-hadith";
+    box.style.cssText = "margin:14px 0;padding:16px;border-radius:20px;background:rgba(245,158,11,0.1);border:1.5px solid rgba(245,158,11,0.45);box-shadow:0 6px 18px rgba(0,0,0,0.08);";
+
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<strong style="color:#d97706;font-size:15px;">✨ آية وحديث اليوم (يتجدد يومياً)</strong>' +
+        '<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,0.2);color:#d97706;font-weight:bold;">بدون نت</span>' +
+      '</div>' +
+
+      '<div class="daily-sub-card" style="padding:12px;border-radius:14px;background:' + cardBg + ';color:' + txtColor + ';border:1px solid rgba(245,158,11,0.35);margin-bottom:10px;">' +
+        '<div style="font-size:15.5px;font-weight:bold;line-height:1.8;margin-bottom:8px;">' + item.ayah + '</div>' +
+        '<button type="button" id="btn-ayah-tafsir" style="background:#d97706;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:bold;cursor:pointer;">📖 عرض تفسير الآية</button>' +
+        '<div id="box-ayah-tafsir" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(217,119,6,0.14);font-size:13px;line-height:1.7;">' + item.ayahTafsir + '</div>' +
+      '</div>' +
+
+      '<div class="daily-sub-card" style="padding:12px;border-radius:14px;background:' + cardBg + ';color:' + txtColor + ';border:1px solid rgba(22,163,74,0.35);">' +
+        '<div style="font-size:14.5px;font-weight:600;line-height:1.8;margin-bottom:8px;">' + item.hadith + '</div>' +
+        '<button type="button" id="btn-hadith-sharh" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:bold;cursor:pointer;">📚 عرض شرح الحديث</button>' +
+        '<div id="box-hadith-sharh" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(22,163,74,0.14);font-size:13px;line-height:1.7;">' + item.hadithSharh + '</div>' +
+      '</div>';
+
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+
+    document.getElementById("btn-ayah-tafsir").onclick = function() {
+      var el = document.getElementById("box-ayah-tafsir");
+      var show = el.style.display === "none";
+      el.style.display = show ? "block" : "none";
+      this.innerText = show ? "🔼 إخفاء التفسير" : "📖 عرض تفسير الآية";
+    };
+
+    document.getElementById("btn-hadith-sharh").onclick = function() {
+      var el = document.getElementById("box-hadith-sharh");
+      var show = el.style.display === "none";
+      el.style.display = show ? "block" : "none";
+      this.innerText = show ? "🔼 إخفاء الشرح" : "📚 عرض شرح الحديث";
+    };
+  }
+
+  injectDailyBox();
+  document.addEventListener("DOMContentLoaded", injectDailyBox);
+  setInterval(injectDailyBox, 1200);
+})();
