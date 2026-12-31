@@ -1,37 +1,21 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<script id="noor-day-observer">
+<script id="noor-safe-day">
 (function(){
-  if (window._noorObserverDone) return;
-  window._noorObserverDone = true;
   if (!localStorage.getItem("noor_theme")) localStorage.setItem("noor_theme", "dynamic");
-
-  function isDayNow() {
+  function setDaySafe() {
     var mode = localStorage.getItem("noor_theme") || "dynamic";
-    if (mode === "dark") return false;
-    if (mode === "light") return true;
     var h = new Date().getHours() + new Date().getMinutes() / 60;
-    return (h >= 6 && h < 17.5);
+    var isDay = (mode === "light") || (mode === "dynamic" && h >= 6 && h < 17.5);
+    if (isDay) {
+      document.documentElement.classList.remove("dark", "dark-mode");
+      if (document.body) document.body.classList.remove("dark", "dark-mode");
+    }
   }
-
-  function cleanDarkClasses() {
-    if (!isDayNow()) return;
-    [document.documentElement, document.body].forEach(function(el){
-      if (!el) return;
-      el.classList.remove("dark", "dark-mode");
-      if (el.getAttribute("data-theme") === "dark") el.setAttribute("data-theme", "light");
-    });
-  }
-
-  cleanDarkClasses();
-  var obs = new MutationObserver(cleanDarkClasses);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
-  document.addEventListener("DOMContentLoaded", function(){
-    cleanDarkClasses();
-    if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
-  });
-  setInterval(cleanDarkClasses, 600);
+  setDaySafe();
+  document.addEventListener("DOMContentLoaded", setDaySafe);
 })();
 </script>
+
 
 
 <script>
@@ -174,235 +158,10 @@
 
 
 
-<style id="noor-multi-device-fit">
-  html, body {
-    width: 100% !important;
-    margin: 0 !important;
-    overflow-x: hidden !important;
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-  }
 
-  /* تخطيط سطح المكتب الحقيقي للكمبيوتر واللابتوب والشاشات الكبيرة فقط */
-  @media (min-width: 960px) {
-    html[dir="rtl"] body, body {
-      max-width: 100% !important;
-      padding-right: 220px !important;
-      padding-left: 0 !important;
-      padding-bottom: 30px !important;
-    }
-    main, #app > div, .page {
-      max-width: 1120px !important;
-      margin: 0 auto !important;
-      padding: 20px 28px !important;
-    }
-    nav, .bottom-nav, #samsung-dock {
-      position: fixed !important;
-      top: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-      left: auto !important;
-      width: 210px !important;
-      height: 100vh !important;
-      flex-direction: column !important;
-      justify-content: flex-start !important;
-      align-items: stretch !important;
-      padding: 28px 14px !important;
-      gap: 10px !important;
-      border-top: none !important;
-      border-left: 1.5px solid rgba(245, 158, 11, 0.35) !important;
-      border-radius: 0 !important;
-      transform: none !important;
-      z-index: 9000 !important;
-    }
-    nav button, nav a, .bottom-nav button, .bottom-nav a, #samsung-dock button {
-      flex-direction: row !important;
-      justify-content: flex-start !important;
-      gap: 12px !important;
-      padding: 13px 16px !important;
-      border-radius: 14px !important;
-      font-size: 14.5px !important;
-      width: 100% !important;
-    }
-    #surah-list, .surah-grid, .adhkar-grid {
-      display: grid !important;
-      grid-template-columns: repeat(3, 1fr) !important;
-      gap: 14px !important;
-    }
-    #prayer-times, .prayer-list {
-      display: grid !important;
-      grid-template-columns: repeat(5, 1fr) !important;
-      gap: 12px !important;
-    }
-  }
 
-  @media (min-width: 960px) {
-    #settings, #settings > div, .settings-container, .modal-content, .card {
-      max-width: 920px !important;
-      width: 100% !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-    }
-    #settings input, #settings select, #settings button {
-      font-size: 15px !important;
-    }
-  }
 
-</style>
 
-<style id="noor-clean-layout-fix">
-  * { box-sizing: border-box !important; }
-  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
-  img, video, svg, canvas { max-width: 100% !important; }
-  .cards-row, #cards-container, .cards-scroll {
-    display: flex !important; flex-direction: row !important;
-    overflow-x: auto !important; gap: 12px !important; padding-bottom: 8px !important;
-  }
-  .cards-row > div, #cards-container > div, .cards-scroll > div {
-    min-width: 220px !important; max-width: 255px !important; flex-shrink: 0 !important;
-  }
-</style>
-<script id="noor-cloud-sync">
-(function(){
-  if (window._noorCloudSyncInit) return;
-  window._noorCloudSyncInit = true;
-  var DB_URL = "https://noor-almuslim-live-default-rtdb.firebaseio" + ".com";
-  window._cloudCache = { likes: {}, comments: {}, posts: {} };
-
-  function syncFromCloud() {
-    fetch(DB_URL + "/social.json").then(function(r){ return r.json(); }).then(function(data){
-      if (!data) return;
-      window._cloudCache.likes = data.likes || {};
-      window._cloudCache.comments = data.comments || {};
-      window._cloudCache.posts = data.posts || {};
-      applyCloudCounts();
-      renderCloudPosts();
-    }).catch(function(){});
-  }
-
-  function applyCloudCounts() {
-    document.querySelectorAll("[data-cid]").forEach(function(card){
-      var cid = card.dataset.cid;
-      var lk = Number(window._cloudCache.likes[cid] || 0);
-      var cmCnt = Object.keys(window._cloudCache.comments[cid] || {}).length;
-      card.querySelectorAll("button, span").forEach(function(el){
-        if (el.children.length > 0) return;
-        var t = (el.innerText || "").trim();
-        if (t.indexOf("❤️") !== -1 || t.indexOf("🤍") !== -1) el.innerText = (t.indexOf("❤️") !== -1 ? "❤️ " : "🤍 ") + lk;
-        if (t.indexOf("💬") !== -1) el.innerText = "💬 " + cmCnt;
-      });
-    });
-  }
-
-  function renderCloudPosts() {
-    var row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (!row) {
-      var titleEl = Array.from(document.querySelectorAll("h1,h2,h3,div,span")).find(function(e){ return (e.innerText || "").trim() === "بطاقات وصور هادئة"; });
-      if (titleEl && titleEl.parentElement) {
-        row = Array.from(titleEl.parentElement.querySelectorAll("div")).find(function(d){ return !d.contains(titleEl) && d.children.length >= 1; });
-      }
-    }
-    if (!row) return;
-
-    Object.entries(window._cloudCache.posts || {}).forEach(function(entry){
-      var pid = entry[0], p = entry[1];
-      if (!p || document.querySelector('[data-cid="' + pid + '"]')) return;
-      var card = document.createElement("div");
-      card.className = "cloud-user-card";
-      card.dataset.cid = pid;
-      card.style.cssText = "min-width:225px;max-width:250px;border-radius:18px;padding:12px;background:" + (p.bg || "linear-gradient(135deg,#0f172a,#1e293b)") + ";border:1.5px solid #f59e0b;color:#fff;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;";
-      if (p.img && p.img.indexOf("data:image") === 0) {
-        card.style.backgroundImage = "linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.55)),url(" + p.img + ")";
-        card.style.backgroundSize = "cover";
-        card.style.backgroundPosition = "center";
-        card.style.minHeight = "200px";
-      }
-      var lk = Number(window._cloudCache.likes[pid] || 0);
-      var cmCnt = Object.keys(window._cloudCache.comments[pid] || {}).length;
-      card.innerHTML = '<div style="font-size:15px;line-height:1.6;text-align:center;margin-bottom:8px;color:#fff;">' + (p.txt || "") + '</div>' +
-        '<div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.25);padding-top:6px;display:flex;justify-content:space-between;align-items:center;">' +
-        '<span style="color:#fde047;">✍️ ' + (p.author || "مسلم") + '</span>' +
-        '<div style="display:flex;gap:5px;">' +
-        '<button type="button" class="c-lk-btn" style="background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;cursor:pointer;">🤍 ' + lk + '</button>' +
-        '<button type="button" class="c-cm-btn" style="background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;cursor:pointer;">💬 ' + cmCnt + '</button>' +
-        '</div></div>';
-      row.prepend(card);
-
-      card.querySelector(".c-lk-btn").onclick = function(e) {
-        e.stopPropagation();
-        var nextLk = Number(window._cloudCache.likes[pid] || 0) + 1;
-        window._cloudCache.likes[pid] = nextLk;
-        this.innerText = "❤️ " + nextLk;
-        fetch(DB_URL + "/social/likes/" + pid + ".json", { method: "PUT", body: JSON.stringify(nextLk) }).catch(function(){});
-      };
-      card.querySelector(".c-cm-btn").onclick = function(e) {
-        e.stopPropagation();
-        openGlobalCloudComments(pid);
-      };
-    });
-  }
-
-  window.openGlobalCloudComments = function(cid) {
-    var old = document.getElementById("global-cm-modal");
-    if (old) old.remove();
-    var m = document.createElement("div");
-    m.id = "global-cm-modal";
-    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;";
-    var cmObj = window._cloudCache.comments[cid] || {};
-    var listHtml = Object.values(cmObj).map(function(c){
-      return '<div style="background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13px;"><strong style="color:#fde047;">' + (c.name || "زائر") + ':</strong> ' + (c.text || "") + '</div>';
-    }).join("") || '<div style="opacity:0.7;font-size:12.5px;text-align:center;padding:12px;">لا توجد تعليقات بعد، كن أول من يعلّق!</div>';
-
-    m.innerHTML = '<div style="width:100%;max-width:380px;background:#162032;border:2px solid #f59e0b;border-radius:20px;padding:16px;color:#fff;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#fde047;">💬 التعليقات المباشرة للجميع</strong><button id="gcm-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>' +
-      '<div id="gcm-list" style="max-height:220px;overflow-y:auto;margin-bottom:10px;">' + listHtml + '</div>' +
-      '<div style="display:flex;gap:6px;"><input id="gcm-inp" type="text" placeholder="اكتب تعليقك ليظهر للجميع..." style="flex:1;padding:9px;border-radius:10px;border:1px solid #f59e0b;background:#0f172a;color:#fff;"><button id="gcm-send" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">إرسال</button></div></div>';
-    document.body.appendChild(m);
-
-    document.getElementById("gcm-close").onclick = function(){ m.remove(); };
-    document.getElementById("gcm-send").onclick = function(){
-      var txt = (document.getElementById("gcm-inp").value || "").trim();
-      if (!txt) return;
-      var author = (document.getElementById("in-nm") && document.getElementById("in-nm").value) || localStorage.getItem("noor_user_name") || "مستخدم نور المسلم";
-      var item = { name: author, text: txt, ts: Date.now() };
-      fetch(DB_URL + "/social/comments/" + cid + ".json", { method: "POST", body: JSON.stringify(item) }).then(function(){
-        document.getElementById("gcm-inp").value = "";
-        syncFromCloud();
-        document.getElementById("gcm-list").innerHTML += '<div style="background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13px;"><strong style="color:#fde047;">' + author + ':</strong> ' + txt + '</div>';
-      }).catch(function(){});
-    };
-  };
-
-  window.publishPostToCloud = function(postObj) {
-    var pid = "p_" + Date.now();
-    fetch(DB_URL + "/social/posts/" + pid + ".json", { method: "PUT", body: JSON.stringify(postObj) }).then(function(){ syncFromCloud(); }).catch(function(){});
-  };
-
-  document.addEventListener("click", function(e){
-    var btn = e.target.closest("button, div");
-    if (!btn || btn.closest("#global-cm-modal") || btn.closest(".cloud-user-card")) return;
-    var txt = (btn.innerText || "").trim();
-    var card = btn.closest("[style*='border-radius']");
-    if (!card || card.offsetHeight < 80) return;
-    if (!card.dataset.cid) {
-      var sig = (card.innerText || "").replace(/[0-9٠-٩\s❤️🤍💬]/g, "").slice(0, 14);
-      card.dataset.cid = "card_" + encodeURIComponent(sig || "default").replace(/%/g, "");
-    }
-    var cid = card.dataset.cid;
-    if (txt.indexOf("❤️") !== -1 || txt.indexOf("🤍") !== -1) {
-      var nextLk = Number(window._cloudCache.likes[cid] || 0) + 1;
-      window._cloudCache.likes[cid] = nextLk;
-      if (btn.children.length === 0) btn.innerText = "❤️ " + nextLk;
-      fetch(DB_URL + "/social/likes/" + cid + ".json", { method: "PUT", body: JSON.stringify(nextLk) }).catch(function(){});
-    } else if (txt.indexOf("💬") !== -1 || (btn.getAttribute("onclick") || "").toLowerCase().indexOf("comment") !== -1) {
-      e.preventDefault(); e.stopPropagation(); openGlobalCloudComments(cid);
-    }
-  }, true);
-
-  setTimeout(syncFromCloud, 1200);
-  setInterval(syncFromCloud, 8000);
-})();
-</script>
 </head><body>
 <section id="page-home" class="page active"><div id="hero-banner" class="hero-card theme-day"></div>
 <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;"><strong>الشروق</strong><span id="sunrise-time" style="color:var(--accent);font-weight:800;">٠٦:٤٩ ص</span><audio id="adhan-player" style="display:none;"></audio></div>
