@@ -104,7 +104,7 @@
     { name: "الشيخ هاني الرفاعي", off: 0, url: cdn + "ar.hanirifai/" }
   );
   window._curRec = reciters.at(0);
-  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.6");
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.7");
 
   function resolveReciterUrl(val) {
     if (typeof val !== "string" || !window._curRec) return val;
@@ -254,7 +254,7 @@
     const nm = localStorage.getItem("noor_user_name") || "";
     const em = localStorage.getItem("noor_user_email") || "";
     const av = localStorage.getItem("noor_user_avatar") || "";
-    const fs = localStorage.getItem("noor_font_scale") || "1.6";
+    const fs = localStorage.getItem("noor_font_scale") || "1.7";
     const curLang = localStorage.getItem("noor_app_lang") || "ar";
     const curCity = localStorage.getItem("noor_city_name") || "GPS العالمي";
 
@@ -306,7 +306,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.6"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.7"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -790,8 +790,8 @@
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
-      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.6";
-      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.6";
+      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.7";
+      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.7";
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
@@ -913,7 +913,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "1.6";
+  window.CURRENT_NOOR_VER = "1.7";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -1666,9 +1666,12 @@
   setInterval(attachInteractiveDesktopCompass, 900);
 
 
+
+
+// === DAILY_WISDOM_START ===
 (function(){
-  if (window._noorDailyWisdomInit) return;
-  window._noorDailyWisdomInit = true;
+  if (window._noorUnifiedDailyDone) return;
+  window._noorUnifiedDailyDone = true;
 
   var dailyItems = [
     {
@@ -1694,181 +1697,96 @@
       ayahTafsir: "تفسير السعدي: دعاء جامع يطلب فيه العبد من ربه مغفرة الذنوب وستر العيوب، والرحمة التي تنال بها كل خير في الدنيا والآخرة.",
       hadith: "قال رسول الله ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ» [متفق عليه]",
       hadithSharh: "شرح الحديث: القليل الدائم من الطاعات والذكر والقرآن خير وأبرك عند الله من الكثير المنقطع، لأنه يديم صلة العبد بربه."
-    },
-    {
-      ayah: "﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾ [البقرة: 201]",
-      ayahTafsir: "تفسير ابن كثير: جمعت هذه الآية كل خير في الدنيا (من عافية ورزق وعلم وصلاح) وكل خير في الآخرة (من دخول الجنة والنجاة من النار).",
-      hadith: "قال رسول الله ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا» [رواه مسلم]",
-      hadithSharh: "شرح الحديث: صلاة الله على عبده هي رحمته وثناؤه عليه في الملأ الأعلى، فبصلاة واحدة منك ينالك عشر رحمات من الله."
-    },
-    {
-      ayah: "﴿وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾ [هود: 115]",
-      ayahTafsir: "تفسير الميسر: الزم الصبر على الطاعة وعن المعصية وعلى أقدار الله، فإن الله يحفظ ثواب المحسنين ويجزيهم به أوفى الجزاء.",
-      hadith: "قال رسول الله ﷺ: «الدُّعَاءُ هُوَ العِبَادَةُ» [رواه الترمذي]",
-      hadithSharh: "شرح الحديث: الدعاء يظهر افتقار العبد لربه ويقينه بقدرته، ولذلك جعله النبي ﷺ جوهر العبادة وأعظم أسباب الإجابة."
-    },
-    {
-      ayah: "﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾ [البقرة: 152]",
-      ayahTafsir: "تفسير السعدي: وعدٌ كريم من الله بأن من ذكره بالثناء والطاعة ذكره الله في الملأ الأعلى بالرحمة والمغفرة والتوفيق.",
-      hadith: "قال رسول الله ﷺ: «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» [رواه البخاري]",
-      hadithSharh: "شرح الحديث: أرفع الناس منزلة عند الله أهل القرآن الذين يتعلمون تلاوته ومعانيه ويعملون به ويعلمونه لغيرهم."
     }
   ];
 
-  function injectDailyBox() {
-    var existing = document.getElementById("noor-daily-ayah-hadith");
-    var isDark = document.body && (document.body.classList.contains("dark") || document.body.classList.contains("dark-mode"));
-    if (existing) {
-      var subCards = existing.querySelectorAll(".daily-sub-card");
-      subCards.forEach(function(sc){
-        sc.style.background = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)";
-        sc.style.color = isDark ? "#f8fafc" : "#0f172a";
-      });
-      return;
-    }
-
-    var anchor = document.querySelector(".cards-row, #cards-container, .cards-scroll");
-    if (!anchor) {
-      var h = Array.from(document.querySelectorAll("h1,h2,h3,div,span")).find(function(e){
-        return (e.innerText || "").trim() === "بطاقات وصور هادئة";
-      });
-      if (h && h.parentElement) anchor = h.parentElement;
-    }
-    if (!anchor || !anchor.parentNode) return;
-
-    var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
-    var dayIndex = Math.floor(localNow / 86400000) % dailyItems.length;
-    var item = dailyItems[dayIndex];
-
-    var cardBg = isDark ? "rgba(15,23,42,0.85)" : "rgba(255,255,255,0.85)";
-    var txtColor = isDark ? "#f8fafc" : "#0f172a";
-
-    var box = document.createElement("div");
-    box.id = "noor-daily-ayah-hadith";
-    box.style.cssText = "margin:14px 0;padding:16px;border-radius:20px;background:rgba(245,158,11,0.1);border:1.5px solid rgba(245,158,11,0.45);box-shadow:0 6px 18px rgba(0,0,0,0.08);";
-
-    box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-        '<strong style="color:#d97706;font-size:15px;">✨ آية وحديث اليوم (يتجدد يومياً)</strong>' +
-        '<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,0.2);color:#d97706;font-weight:bold;">بدون نت</span>' +
-      '</div>' +
-
-      '<div class="daily-sub-card" style="padding:12px;border-radius:14px;background:' + cardBg + ';color:' + txtColor + ';border:1px solid rgba(245,158,11,0.35);margin-bottom:10px;">' +
-        '<div style="font-size:15.5px;font-weight:bold;line-height:1.8;margin-bottom:8px;">' + item.ayah + '</div>' +
-        '<button type="button" id="btn-ayah-tafsir" style="background:#d97706;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:bold;cursor:pointer;">📖 عرض تفسير الآية</button>' +
-        '<div id="box-ayah-tafsir" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(217,119,6,0.14);font-size:13px;line-height:1.7;">' + item.ayahTafsir + '</div>' +
-      '</div>' +
-
-      '<div class="daily-sub-card" style="padding:12px;border-radius:14px;background:' + cardBg + ';color:' + txtColor + ';border:1px solid rgba(22,163,74,0.35);">' +
-        '<div style="font-size:14.5px;font-weight:600;line-height:1.8;margin-bottom:8px;">' + item.hadith + '</div>' +
-        '<button type="button" id="btn-hadith-sharh" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:bold;cursor:pointer;">📚 عرض شرح الحديث</button>' +
-        '<div id="box-hadith-sharh" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(22,163,74,0.14);font-size:13px;line-height:1.7;">' + item.hadithSharh + '</div>' +
-      '</div>';
-
-    anchor.parentNode.insertBefore(box, anchor.nextSibling);
-
-    document.getElementById("btn-ayah-tafsir").onclick = function() {
-      var el = document.getElementById("box-ayah-tafsir");
-      var show = el.style.display === "none";
-      el.style.display = show ? "block" : "none";
-      this.innerText = show ? "🔼 إخفاء التفسير" : "📖 عرض تفسير الآية";
-    };
-
-    document.getElementById("btn-hadith-sharh").onclick = function() {
-      var el = document.getElementById("box-hadith-sharh");
-      var show = el.style.display === "none";
-      el.style.display = show ? "block" : "none";
-      this.innerText = show ? "🔼 إخفاء الشرح" : "📚 عرض شرح الحديث";
-    };
-  }
-
-  injectDailyBox();
-  document.addEventListener("DOMContentLoaded", injectDailyBox);
-  setInterval(injectDailyBox, 1200);
-})();
-
-
-(function(){
-  if (window._noorVisualCardsUpgrade) return;
-  window._noorVisualCardsUpgrade = true;
-
-  // توليد صورة بطاقة إسلامية حقيقية (Canvas -> PNG) لأي نص أو آية أو حديث بدون نت
-  window.renderIslamicCardImage = function(title, bodyText, subText, themeIdx) {
-    var themes = [
-      ["#0f172a", "#1e3a8a", "#fbbf24"],
-      ["#064e3b", "#047857", "#fde047"],
-      ["#311042", "#581c87", "#f59e0b"],
-      ["#1c1917", "#44403c", "#facc15"]
-    ];
-    var t = themes[(themeIdx || 0) % themes.length];
+  function makeCardDataUrl(title, text, bg1, bg2, gold) {
     var cv = document.createElement("canvas");
-    cv.width = 800; cv.height = 520;
+    cv.width = 800; cv.height = 420;
     var ctx = cv.getContext("2d");
-
-    var grd = ctx.createLinearGradient(0, 0, 800, 520);
-    grd.addColorStop(0, t[0]);
-    grd.addColorStop(1, t[1]);
-    ctx.fillStyle = grd;
-    ctx.fillRect(0, 0, 800, 520);
-
-    // إطار ذهبي مزخرف
-    ctx.strokeStyle = t[2];
-    ctx.lineWidth = 6;
-    ctx.strokeRect(24, 24, 752, 472);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, 728, 448);
-
-    // العنوان
-    ctx.fillStyle = t[2];
-    ctx.font = "bold 28px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(title, 400, 85);
-
-    // تقسيم النص لأسطر متناسقة داخل البطاقة
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 30px sans-serif";
-    var words = String(bodyText || "").split(" ");
-    var lines = [], cur = "";
+    ctx.direction = "rtl";
+    var grd = ctx.createLinearGradient(0, 0, 800, 420);
+    grd.addColorStop(0, bg1); grd.addColorStop(1, bg2);
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 800, 420);
+    ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.strokeRect(18, 18, 764, 384);
+    ctx.fillStyle = gold; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(title, 400, 68);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 27px sans-serif";
+    var words = String(text || "").split(" "), lines = [], cur = "";
     words.forEach(function(w){
       if ((cur + " " + w).length > 42) { lines.push(cur); cur = w; }
       else { cur = cur ? cur + " " + w : w; }
     });
     if (cur) lines.push(cur);
-
-    var startY = 250 - ((lines.length - 1) * 22);
-    lines.slice(0, 6).forEach(function(ln, i){
-      ctx.fillText(ln, 400, startY + (i * 46));
-    });
-
-    // التوقيع السفلي
-    ctx.fillStyle = t[2];
-    ctx.font = "22px sans-serif";
-    ctx.fillText(subText || "تطبيق نور المسلم — بدون إنترنت", 400, 455);
-
+    var startY = 205 - ((lines.length - 1) * 20);
+    lines.slice(0, 5).forEach(function(ln, i){ ctx.fillText(ln, 400, startY + (i * 44)); });
+    ctx.fillStyle = gold; ctx.font = "19px sans-serif";
+    ctx.fillText("تطبيق نور المسلم — يتجدد يومياً بدون إنترنت", 400, 378);
     return cv.toDataURL("image/png");
-  };
-
-  function upgradeDailyToImageCards() {
-    var box = document.getElementById("noor-daily-ayah-hadith");
-    if (!box || box.dataset.imgUpgraded) return;
-    box.dataset.imgUpgraded = "1";
-
-    var subCards = box.querySelectorAll(".daily-sub-card");
-    subCards.forEach(function(sc, idx){
-      var txtDiv = sc.querySelector("div");
-      if (!txtDiv) return;
-      var rawTxt = txtDiv.innerText.trim();
-      var label = idx === 0 ? "✨ آية اليوم" : "🕌 حديث اليوم";
-      var imgData = window.renderIslamicCardImage(label, rawTxt, "تطبيق نور المسلم", idx);
-
-      var img = document.createElement("img");
-      img.src = imgData;
-      img.alt = label;
-      img.style.cssText = "width:100%;border-radius:14px;display:block;margin-bottom:10px;border:1.5px solid rgba(245,158,11,0.5);box-shadow:0 6px 16px rgba(0,0,0,0.25);";
-      txtDiv.style.display = "none";
-      sc.insertBefore(img, txtDiv);
-    });
   }
 
-  setInterval(upgradeDailyToImageCards, 800);
+  function renderSingleDailyPair() {
+    ["noor-daily-ayah-hadith", "noor-visual-daily-section"].forEach(function(oldId){
+      var oldEl = document.getElementById(oldId);
+      if (oldEl) oldEl.remove();
+    });
+    if (document.getElementById("noor-clean-daily-pair")) return;
+
+    var cardsRow = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    var insertTarget = cardsRow ? cardsRow.parentNode : null;
+    var afterNode = cardsRow ? cardsRow.nextSibling : null;
+
+    if (!insertTarget) {
+      var titleEl = Array.from(document.querySelectorAll("h1,h2,h3,strong,b,div")).find(function(e){
+        var t = (e.innerText || "").trim();
+        return t === "بطاقات وصور هادئة" || t === "مواقيت الصلاة";
+      });
+      if (titleEl && titleEl.parentElement && titleEl.parentElement.parentElement) {
+        insertTarget = titleEl.parentElement.parentElement;
+        afterNode = titleEl.parentElement.nextSibling;
+      }
+    }
+    if (!insertTarget) return;
+
+    var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
+    var item = dailyItems[Math.floor(localNow / 86400000) % dailyItems.length];
+
+    var wrap = document.createElement("div");
+    wrap.id = "noor-clean-daily-pair";
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:14px;margin:14px 0;";
+
+    var ayahCard = document.createElement("div");
+    ayahCard.style.cssText = "border-radius:20px;padding:12px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(245,158,11,0.45);box-shadow:0 4px 14px rgba(0,0,0,0.06);";
+    ayahCard.innerHTML =
+      '<img src="' + makeCardDataUrl("✨ آية اليوم", item.ayah, "#0f172a", "#1e3a8a", "#fbbf24") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;">' +
+      '<button type="button" id="noor-toggle-ayah" style="width:100%;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;border:none;border-radius:12px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📖 عرض تفسير الآية</button>' +
+      '<div id="noor-tafsir-panel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f8fafc;font-size:13px;line-height:1.75;border:1px solid rgba(251,191,36,0.4);">' + item.ayahTafsir + '</div>';
+
+    var hadithCard = document.createElement("div");
+    hadithCard.style.cssText = "border-radius:20px;padding:12px;background:rgba(22,163,74,0.08);border:1.5px solid rgba(22,163,74,0.45);box-shadow:0 4px 14px rgba(0,0,0,0.06);";
+    hadithCard.innerHTML =
+      '<img src="' + makeCardDataUrl("🕌 حديث اليوم", item.hadith, "#064e3b", "#047857", "#fde047") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;">' +
+      '<button type="button" id="noor-toggle-hadith" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📚 عرض شرح الحديث</button>' +
+      '<div id="noor-sharh-panel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f8fafc;font-size:13px;line-height:1.75;border:1px solid rgba(74,222,128,0.4);">' + item.hadithSharh + '</div>';
+
+    wrap.appendChild(ayahCard);
+    wrap.appendChild(hadithCard);
+    insertTarget.insertBefore(wrap, afterNode);
+
+    document.getElementById("noor-toggle-ayah").onclick = function() {
+      var p = document.getElementById("noor-tafsir-panel");
+      var open = p.style.display === "none";
+      p.style.display = open ? "block" : "none";
+      this.innerText = open ? "🔼 إخفاء تفسير الآية" : "📖 عرض تفسير الآية";
+    };
+    document.getElementById("noor-toggle-hadith").onclick = function() {
+      var p = document.getElementById("noor-sharh-panel");
+      var open = p.style.display === "none";
+      p.style.display = open ? "block" : "none";
+      this.innerText = open ? "🔼 إخفاء شرح الحديث" : "📚 عرض شرح الحديث";
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(renderSingleDailyPair, 500); });
+  setInterval(renderSingleDailyPair, 1500);
 })();
