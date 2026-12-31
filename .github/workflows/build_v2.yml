@@ -24,24 +24,18 @@ jobs:
           npx cap add android
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
-          curl -L -A "Mozilla/5.0" -s "https://download.tvquran.com/download/selections/303/6192b1e23c959.mp3" -o /tmp/islam_adhan.mp3 && [ $(stat -c%s /tmp/islam_adhan.mp3 2>/dev/null || echo 0) -gt 50000 ] && ffmpeg -y -i /tmp/islam_adhan.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3 || true
-          ADHAN_SRC=$(find www -iname "*adhan*" | head -n 1)
-          if [ -n "$ADHAN_SRC" ]; then
-            ffmpeg -y -i "$ADHAN_SRC" -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3 || true
-          fi
-          if [ ! -f android/app/src/main/res/raw/adhan.mp3 ]; then
-            python3 -c 'from gtts import gTTS; gTTS("الله أكبر الله أكبر، أشهد أن لا إله إلا الله، أشهد أن محمداً رسول الله، حي على الصلاة، حي على الفلاح، الله أكبر الله أكبر، لا إله إلا الله", lang="ar").save("/tmp/a.mp3")'
-            ffmpeg -y -i /tmp/a.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
-          fi
+          mkdir -p android/app/src/main/res/raw
+          ffmpeg -y -i www/audio/adhan_fajr.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan_fajr.mp3
+          ffmpeg -y -i www/audio/adhan_regular.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
           python3 make_voices.py || true
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 patch_android.py
           npx cap sync android
           cd android && chmod +x gradlew
           ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_1.3.apk
+          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_1.5.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: Noor-1.3
+          tag_name: Noor-1.5
           name: تطبيق نور المسلم — إصدار النور 2.0
-          files: NoorAlMuslim_1.3.apk
+          files: NoorAlMuslim_1.5.apk

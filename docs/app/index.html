@@ -1,69 +1,111 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <script>
 (function(){
-  if (window._noorSmartAudioInit) return;
-  window._noorSmartAudioInit = true;
-  var islamAdhan = "https://download.tvquran" + ".com/download/selections/303/6192b1e23c959.mp3";
+  if (window._noorUniversalEngine) return;
+  window._noorUniversalEngine = true;
+
+  var reciterServers = {
+    "islam-sobhi": "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/",
+    "alafasy": "https://server8.mp3quran" + ".net/afs/",
+    "abdulbasit": "https://server7.mp3quran" + ".net/basit/",
+    "minshawi": "https://server10.mp3quran" + ".net/minsh/",
+    "husary": "https://server13.mp3quran" + ".net/husr/",
+    "sudais": "https://server11.mp3quran" + ".net/sds/",
+    "shuraim": "https://server7.mp3quran" + ".net/shur/",
+    "maher": "https://server12.mp3quran" + ".net/maher/",
+    "ajmy": "https://server10.mp3quran" + ".net/ajm/",
+    "dosari": "https://server11.mp3quran" + ".net/yasser/",
+    "qatami": "https://server6.mp3quran" + ".net/qtm/",
+    "juhany": "https://server13.mp3quran" + ".net/jhn/",
+    "banna": "https://server8.mp3quran" + ".net/bna/",
+    "tablawi": "https://server12.mp3quran" + ".net/tbl/",
+    "muaiqly": "https://server12.mp3quran" + ".net/maher/"
+  };
+
   var origPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function() {
     var el = this;
     var s = String(el.src || el.getAttribute("src") || "");
     var isWeb = (location.protocol === "http:" || location.protocol === "https:") && !window.Capacitor;
-    if (s.indexOf("reciters/audio/islam-sobhi/") !== -1 && (isWeb || s.indexOf("adhan") !== -1)) {
-      if (s.indexOf("adhan") !== -1) { el.src = islamAdhan; }
-      else {
-        var m = s.match(/(\d{3})\.(ogg|mp3)$/);
-        if (m) el.src = "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/" + m[1] + ".mp3";
-      }
+
+    if (s.indexOf("adhan") !== -1 && isWeb) {
+      el.src = "audio/adhan_regular.mp3";
       el.load();
+    } else if (isWeb && (s.indexOf("reciters/") !== -1 || s.endsWith(".ogg"))) {
+      var m = s.match(/(\d{3})\.(ogg|mp3)$/);
+      if (m) {
+        var srv = reciterServers["islam-sobhi"];
+        Object.keys(reciterServers).forEach(function(k) {
+          if (s.indexOf(k) !== -1) srv = reciterServers[k];
+        });
+        el.src = srv + m[1] + ".mp3";
+        el.load();
+      }
     }
     return origPlay.apply(el, arguments);
   };
 
-  function enableFreeDrag(el) {
-    if (!el || el.dataset.freeDrag) return;
-    el.dataset.freeDrag = "1";
-    el.style.touchAction = "none";
-    el.style.cursor = "grab";
-    var sx = 0, sy = 0, ox = 0, oy = 0, moving = false;
+  // تحرير نافذة المشغل العائم وأزرار التقديم والتأخير لتتحرك بحرية كاملة في كل الاتجاهات
+  function makeBoxFreeMove(box) {
+    if (!box || box.dataset.freeMove4D) return;
+    box.dataset.freeMove4D = "1";
+    box.style.setProperty("touch-action", "none", "important");
+    box.style.setProperty("user-select", "none", "important");
+    box.style.setProperty("cursor", "grab", "important");
 
-    function start(cx, cy) {
-      var r = el.getBoundingClientRect();
-      el.style.bottom = "auto"; el.style.right = "auto"; el.style.transform = "none";
-      el.style.left = r.left + "px"; el.style.top = r.top + "px";
-      sx = cx; sy = cy; ox = r.left; oy = r.top; moving = true;
-    }
-    function move(cx, cy) {
-      if (!moving) return;
-      var nx = Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, ox + (cx - sx)));
-      var ny = Math.max(4, Math.min(window.innerHeight - el.offsetHeight - 4, oy + (cy - sy)));
-      el.style.left = nx + "px"; el.style.top = ny + "px";
-    }
-    function end() { moving = false; }
+    var dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
-    el.addEventListener("touchstart", function(e) {
-      if (e.target.closest("button, input, select")) return;
-      var t = e.touches[0]; start(t.clientX, t.clientY);
-    }, { passive: true });
-    window.addEventListener("touchmove", function(e) {
-      if (moving) { var t = e.touches[0]; move(t.clientX, t.clientY); }
-    }, { passive: true });
-    window.addEventListener("touchend", end);
-
-    el.addEventListener("mousedown", function(e) {
-      if (e.target.closest("button, input, select")) return;
-      start(e.clientX, e.clientY);
+    box.addEventListener("pointerdown", function(e) {
+      if (e.target.closest("button, input, select, a")) return;
+      var rect = box.getBoundingClientRect();
+      box.style.setProperty("bottom", "auto", "important");
+      box.style.setProperty("right", "auto", "important");
+      box.style.setProperty("transform", "none", "important");
+      box.style.setProperty("margin", "0", "important");
+      box.style.setProperty("left", rect.left + "px", "important");
+      box.style.setProperty("top", rect.top + "px", "important");
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      dragging = true;
+      box.style.setProperty("cursor", "grabbing", "important");
+      if (box.setPointerCapture) {
+        try { box.setPointerCapture(e.pointerId); } catch(err) {}
+      }
     });
-    window.addEventListener("mousemove", function(e) { if (moving) move(e.clientX, e.clientY); });
-    window.addEventListener("mouseup", end);
+
+    box.addEventListener("pointermove", function(e) {
+      if (!dragging) return;
+      var nx = Math.max(4, Math.min(window.innerWidth - box.offsetWidth - 4, origLeft + (e.clientX - startX)));
+      var ny = Math.max(4, Math.min(window.innerHeight - box.offsetHeight - 4, origTop + (e.clientY - startY)));
+      box.style.setProperty("left", nx + "px", "important");
+      box.style.setProperty("top", ny + "px", "important");
+    });
+
+    function stopDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      box.style.setProperty("cursor", "grab", "important");
+      if (box.releasePointerCapture && e && e.pointerId !== undefined) {
+        try { box.releasePointerCapture(e.pointerId); } catch(err) {}
+      }
+    }
+    box.addEventListener("pointerup", stopDrag);
+    box.addEventListener("pointercancel", stopDrag);
   }
 
   setInterval(function() {
-    var fp = document.getElementById("floating-player") || document.querySelector("[id*='player'][style*='fixed'], [class*='floating-player']");
-    if (fp) enableFreeDrag(fp);
-  }, 800);
+    document.querySelectorAll("#floating-player, #audio-bar, [id*='player'], [class*='player']").forEach(function(el) {
+      var st = getComputedStyle(el);
+      if (st.position === "fixed" && el.offsetHeight > 30 && el.offsetHeight < 220) {
+        makeBoxFreeMove(el);
+      }
+    });
+  }, 600);
 })();
 </script>
+
 <script>
 (function(){
   var origPlay = HTMLMediaElement.prototype.play;
@@ -94,39 +136,225 @@
 })();
 </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>نور المسلم</title><link rel="stylesheet" href="css/pro_ui.css"><link href="https://googleapis.com" rel="stylesheet">
 
+
+
+
 <style id="noor-multi-device-fit">
   html, body {
     width: 100% !important;
-    margin: 0 auto !important;
+    margin: 0 !important;
     overflow-x: hidden !important;
     padding-top: env(safe-area-inset-top, 0px) !important;
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
-  @media (min-width: 768px) {
-    html { background: radial-gradient(circle at top, #1e1b4b 0%, #050811 85%) !important; }
-    body {
-      max-width: 560px !important;
-      margin: 18px auto !important;
-      min-height: calc(100vh - 36px) !important;
-      border-radius: 30px !important;
-      border: 2px solid rgba(245, 158, 11, 0.45) !important;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85) !important;
-      position: relative !important;
+
+  /* تخطيط سطح المكتب الحقيقي للكمبيوتر واللابتوب والشاشات الكبيرة فقط */
+  @media (min-width: 960px) {
+    html[dir="rtl"] body, body {
+      max-width: 100% !important;
+      padding-right: 220px !important;
+      padding-left: 0 !important;
+      padding-bottom: 30px !important;
+    }
+    main, #app > div, .page {
+      max-width: 1120px !important;
+      margin: 0 auto !important;
+      padding: 20px 28px !important;
     }
     nav, .bottom-nav, #samsung-dock {
-      max-width: 556px !important;
-      left: 50% !important;
-      right: auto !important;
-      transform: translateX(-50%) !important;
-      border-radius: 22px 22px 0 0 !important;
+      position: fixed !important;
+      top: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      left: auto !important;
+      width: 210px !important;
+      height: 100vh !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      padding: 28px 14px !important;
+      gap: 10px !important;
+      border-top: none !important;
+      border-left: 1.5px solid rgba(245, 158, 11, 0.35) !important;
+      border-radius: 0 !important;
+      transform: none !important;
+      z-index: 9000 !important;
     }
-  }
-  @media (min-width: 1400px) {
-    body { max-width: 680px !important; }
-    nav, .bottom-nav, #samsung-dock { max-width: 676px !important; }
+    nav button, nav a, .bottom-nav button, .bottom-nav a, #samsung-dock button {
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      gap: 12px !important;
+      padding: 13px 16px !important;
+      border-radius: 14px !important;
+      font-size: 14.5px !important;
+      width: 100% !important;
+    }
+    #surah-list, .surah-grid, .adhkar-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 14px !important;
+    }
+    #prayer-times, .prayer-list {
+      display: grid !important;
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 12px !important;
+    }
   }
 </style>
 
+<style id="noor-clean-layout-fix">
+  * { box-sizing: border-box !important; }
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+  img, video, svg, canvas { max-width: 100% !important; }
+  .cards-row, #cards-container, .cards-scroll {
+    display: flex !important; flex-direction: row !important;
+    overflow-x: auto !important; gap: 12px !important; padding-bottom: 8px !important;
+  }
+  .cards-row > div, #cards-container > div, .cards-scroll > div {
+    min-width: 220px !important; max-width: 255px !important; flex-shrink: 0 !important;
+  }
+</style>
+<script id="noor-cloud-sync">
+(function(){
+  if (window._noorCloudSyncInit) return;
+  window._noorCloudSyncInit = true;
+  var DB_URL = "https://noor-almuslim-live-default-rtdb.firebaseio" + ".com";
+  window._cloudCache = { likes: {}, comments: {}, posts: {} };
+
+  function syncFromCloud() {
+    fetch(DB_URL + "/social.json").then(function(r){ return r.json(); }).then(function(data){
+      if (!data) return;
+      window._cloudCache.likes = data.likes || {};
+      window._cloudCache.comments = data.comments || {};
+      window._cloudCache.posts = data.posts || {};
+      applyCloudCounts();
+      renderCloudPosts();
+    }).catch(function(){});
+  }
+
+  function applyCloudCounts() {
+    document.querySelectorAll("[data-cid]").forEach(function(card){
+      var cid = card.dataset.cid;
+      var lk = Number(window._cloudCache.likes[cid] || 0);
+      var cmCnt = Object.keys(window._cloudCache.comments[cid] || {}).length;
+      card.querySelectorAll("button, span").forEach(function(el){
+        if (el.children.length > 0) return;
+        var t = (el.innerText || "").trim();
+        if (t.indexOf("❤️") !== -1 || t.indexOf("🤍") !== -1) el.innerText = (t.indexOf("❤️") !== -1 ? "❤️ " : "🤍 ") + lk;
+        if (t.indexOf("💬") !== -1) el.innerText = "💬 " + cmCnt;
+      });
+    });
+  }
+
+  function renderCloudPosts() {
+    var row = document.querySelector(".cards-row, #cards-container, .cards-scroll");
+    if (!row) {
+      var titleEl = Array.from(document.querySelectorAll("h1,h2,h3,div,span")).find(function(e){ return (e.innerText || "").trim() === "بطاقات وصور هادئة"; });
+      if (titleEl && titleEl.parentElement) {
+        row = Array.from(titleEl.parentElement.querySelectorAll("div")).find(function(d){ return !d.contains(titleEl) && d.children.length >= 1; });
+      }
+    }
+    if (!row) return;
+
+    Object.entries(window._cloudCache.posts || {}).forEach(function(entry){
+      var pid = entry[0], p = entry[1];
+      if (!p || document.querySelector('[data-cid="' + pid + '"]')) return;
+      var card = document.createElement("div");
+      card.className = "cloud-user-card";
+      card.dataset.cid = pid;
+      card.style.cssText = "min-width:225px;max-width:250px;border-radius:18px;padding:12px;background:" + (p.bg || "linear-gradient(135deg,#0f172a,#1e293b)") + ";border:1.5px solid #f59e0b;color:#fff;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;margin-left:10px;";
+      if (p.img && p.img.indexOf("data:image") === 0) {
+        card.style.backgroundImage = "linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.55)),url(" + p.img + ")";
+        card.style.backgroundSize = "cover";
+        card.style.backgroundPosition = "center";
+        card.style.minHeight = "200px";
+      }
+      var lk = Number(window._cloudCache.likes[pid] || 0);
+      var cmCnt = Object.keys(window._cloudCache.comments[pid] || {}).length;
+      card.innerHTML = '<div style="font-size:15px;line-height:1.6;text-align:center;margin-bottom:8px;color:#fff;">' + (p.txt || "") + '</div>' +
+        '<div style="font-size:11px;border-top:1px solid rgba(255,255,255,0.25);padding-top:6px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="color:#fde047;">✍️ ' + (p.author || "مسلم") + '</span>' +
+        '<div style="display:flex;gap:5px;">' +
+        '<button type="button" class="c-lk-btn" style="background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;cursor:pointer;">🤍 ' + lk + '</button>' +
+        '<button type="button" class="c-cm-btn" style="background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:3px 7px;cursor:pointer;">💬 ' + cmCnt + '</button>' +
+        '</div></div>';
+      row.prepend(card);
+
+      card.querySelector(".c-lk-btn").onclick = function(e) {
+        e.stopPropagation();
+        var nextLk = Number(window._cloudCache.likes[pid] || 0) + 1;
+        window._cloudCache.likes[pid] = nextLk;
+        this.innerText = "❤️ " + nextLk;
+        fetch(DB_URL + "/social/likes/" + pid + ".json", { method: "PUT", body: JSON.stringify(nextLk) }).catch(function(){});
+      };
+      card.querySelector(".c-cm-btn").onclick = function(e) {
+        e.stopPropagation();
+        openGlobalCloudComments(pid);
+      };
+    });
+  }
+
+  window.openGlobalCloudComments = function(cid) {
+    var old = document.getElementById("global-cm-modal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "global-cm-modal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;";
+    var cmObj = window._cloudCache.comments[cid] || {};
+    var listHtml = Object.values(cmObj).map(function(c){
+      return '<div style="background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13px;"><strong style="color:#fde047;">' + (c.name || "زائر") + ':</strong> ' + (c.text || "") + '</div>';
+    }).join("") || '<div style="opacity:0.7;font-size:12.5px;text-align:center;padding:12px;">لا توجد تعليقات بعد، كن أول من يعلّق!</div>';
+
+    m.innerHTML = '<div style="width:100%;max-width:380px;background:#162032;border:2px solid #f59e0b;border-radius:20px;padding:16px;color:#fff;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#fde047;">💬 التعليقات المباشرة للجميع</strong><button id="gcm-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>' +
+      '<div id="gcm-list" style="max-height:220px;overflow-y:auto;margin-bottom:10px;">' + listHtml + '</div>' +
+      '<div style="display:flex;gap:6px;"><input id="gcm-inp" type="text" placeholder="اكتب تعليقك ليظهر للجميع..." style="flex:1;padding:9px;border-radius:10px;border:1px solid #f59e0b;background:#0f172a;color:#fff;"><button id="gcm-send" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;">إرسال</button></div></div>';
+    document.body.appendChild(m);
+
+    document.getElementById("gcm-close").onclick = function(){ m.remove(); };
+    document.getElementById("gcm-send").onclick = function(){
+      var txt = (document.getElementById("gcm-inp").value || "").trim();
+      if (!txt) return;
+      var author = (document.getElementById("in-nm") && document.getElementById("in-nm").value) || localStorage.getItem("noor_user_name") || "مستخدم نور المسلم";
+      var item = { name: author, text: txt, ts: Date.now() };
+      fetch(DB_URL + "/social/comments/" + cid + ".json", { method: "POST", body: JSON.stringify(item) }).then(function(){
+        document.getElementById("gcm-inp").value = "";
+        syncFromCloud();
+        document.getElementById("gcm-list").innerHTML += '<div style="background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13px;"><strong style="color:#fde047;">' + author + ':</strong> ' + txt + '</div>';
+      }).catch(function(){});
+    };
+  };
+
+  window.publishPostToCloud = function(postObj) {
+    var pid = "p_" + Date.now();
+    fetch(DB_URL + "/social/posts/" + pid + ".json", { method: "PUT", body: JSON.stringify(postObj) }).then(function(){ syncFromCloud(); }).catch(function(){});
+  };
+
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("button, div");
+    if (!btn || btn.closest("#global-cm-modal") || btn.closest(".cloud-user-card")) return;
+    var txt = (btn.innerText || "").trim();
+    var card = btn.closest("[style*='border-radius']");
+    if (!card || card.offsetHeight < 80) return;
+    if (!card.dataset.cid) {
+      var sig = (card.innerText || "").replace(/[0-9٠-٩\s❤️🤍💬]/g, "").slice(0, 14);
+      card.dataset.cid = "card_" + encodeURIComponent(sig || "default").replace(/%/g, "");
+    }
+    var cid = card.dataset.cid;
+    if (txt.indexOf("❤️") !== -1 || txt.indexOf("🤍") !== -1) {
+      var nextLk = Number(window._cloudCache.likes[cid] || 0) + 1;
+      window._cloudCache.likes[cid] = nextLk;
+      if (btn.children.length === 0) btn.innerText = "❤️ " + nextLk;
+      fetch(DB_URL + "/social/likes/" + cid + ".json", { method: "PUT", body: JSON.stringify(nextLk) }).catch(function(){});
+    } else if (txt.indexOf("💬") !== -1 || (btn.getAttribute("onclick") || "").toLowerCase().indexOf("comment") !== -1) {
+      e.preventDefault(); e.stopPropagation(); openGlobalCloudComments(cid);
+    }
+  }, true);
+
+  setTimeout(syncFromCloud, 1200);
+  setInterval(syncFromCloud, 8000);
+})();
+</script>
 </head><body>
 <section id="page-home" class="page active"><div id="hero-banner" class="hero-card theme-day"></div>
 <div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;"><strong>الشروق</strong><span id="sunrise-time" style="color:var(--accent);font-weight:800;">٠٦:٤٩ ص</span><audio id="adhan-player" style="display:none;"></audio></div>

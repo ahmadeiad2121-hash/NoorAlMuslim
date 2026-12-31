@@ -88,7 +88,7 @@
     { name: "الشيخ هاني الرفاعي", off: 0, url: cdn + "ar.hanirifai/" }
   );
   window._curRec = reciters.at(0);
-  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.3");
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.5");
 
   function resolveReciterUrl(val) {
     if (typeof val !== "string" || !window._curRec) return val;
@@ -238,7 +238,7 @@
     const nm = localStorage.getItem("noor_user_name") || "";
     const em = localStorage.getItem("noor_user_email") || "";
     const av = localStorage.getItem("noor_user_avatar") || "";
-    const fs = localStorage.getItem("noor_font_scale") || "1.3";
+    const fs = localStorage.getItem("noor_font_scale") || "1.5";
     const curLang = localStorage.getItem("noor_app_lang") || "ar";
     const curCity = localStorage.getItem("noor_city_name") || "GPS العالمي";
 
@@ -290,7 +290,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.3"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.5"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -725,7 +725,7 @@
   window.testAdhanNow = function() {
     let ap = document.getElementById("adhan-player") || document.createElement("audio");
     ap.id = "adhan-player"; document.body.appendChild(ap);
-    ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+    ap.src = "audio/adhan_regular.mp3";
     if (typeof playFullAdhanOverlay === "function") { playFullAdhanOverlay("🕌 تجربة صوت الأذان الكامل"); } else { ap.play().catch(function(){}); }
   };
 
@@ -759,7 +759,7 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_mp3_native_v1", name: "الأذان الكامل", sound: "adhan" },
+        { id: "adhan_islam_sobhi_v14", name: "الأذان الكامل", sound: "adhan" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
@@ -768,13 +768,14 @@
         { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah" },
         { id: "salawat_sound_v47", name: "الصلاة على النبي", sound: "salat_nabi" }
       );
+      chs.push({ id: "adhan_fajr_v14", name: "أذان الفجر", sound: "adhan_fajr" }, { id: "adhan_islam_sobhi_v14", name: "الأذان الكامل", sound: "adhan" });
       for (const ch of chs) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, usage: 4 });
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
-      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.3";
-      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.3";
+      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.5";
+      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.5";
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
@@ -821,8 +822,7 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: "adhan_mp3_native_v1",
-          sound: "adhan",
+          channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
 
@@ -897,7 +897,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "1.3";
+  window.CURRENT_NOOR_VER = "1.5";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -1341,21 +1341,20 @@
       ap.src = "https://aladhan.com";
       document.body.appendChild(ap);
       ap.play().catch(function() {
-        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+        ap.src = "audio/adhan_regular.mp3";
         ap.play().catch(function() {});
       });
 
       // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.createChannel({ id: "adhan_mp3_native_v1", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
+        LN.createChannel({ id: "adhan_islam_sobhi_v14", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
           LN.schedule({
             notifications: [{
               id: 9991,
               title: titleTxt || "🕌 حان الآن موعد الأذان",
               body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: "adhan_mp3_native_v1",
-              sound: "adhan",
+              channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
               schedule: { at: new Date(Date.now() + 500) }
             }]
           }).catch(function(){});
@@ -1390,7 +1389,7 @@
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     // حذف القنوات القديمة التي كانت صامتة
-    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_mp3_native_v1", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_islam_sobhi_v14", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
       LN.deleteChannel({ id: oldId }).catch(function(){});
     });
 
@@ -1478,7 +1477,7 @@
       ap.id = "adhan-player";
       ap.volume = 1.0;
       ap.setAttribute("playsinline", "true");
-      ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+      ap.src = "audio/adhan_regular.mp3";
       document.body.appendChild(ap);
       ap.play().catch(function() {
         ap.src = "./reciters/audio/islam-sobhi/adhan.ogg";
@@ -1494,8 +1493,7 @@
             id: 9995,
             title: "🕌 صوت الأذان الكامل (بدون نت)",
             body: "حي على الصلاة — تطبيق نور المسلم",
-            channelId: "adhan_mp3_native_v1",
-            sound: "adhan",
+            channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
             schedule: { at: new Date(Date.now() + 500) }
           }]
         }).catch(function(){});
@@ -1535,11 +1533,11 @@
       ap.id = "adhan-player";
       ap.volume = 1.0;
       ap.setAttribute("playsinline", "true");
-      ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+      ap.src = "audio/adhan_regular.mp3";
       document.body.appendChild(ap);
 
       ap.play().catch(function() {
-        ap.src = "reciters/audio/islam-sobhi/adhan.ogg";
+        ap.src = "audio/adhan_regular.mp3";
         ap.play().catch(function() {
           toast("⚠️ ارفع صوت الوسائط في أزرار الهاتف الجانبية");
         });
@@ -1547,9 +1545,9 @@
 
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.deleteChannel({ id: "adhan_mp3_native_v1" }).catch(function(){}).finally(function() {
+        LN.deleteChannel({ id: "adhan_islam_sobhi_v14" }).catch(function(){}).finally(function() {
           LN.createChannel({
-            id: "adhan_mp3_native_v1",
+            id: "adhan_islam_sobhi_v14",
             name: "صوت الأذان الكامل",
             importance: 5,
             visibility: 1,
@@ -1561,8 +1559,7 @@
                 id: 9998,
                 title: "🕌 حان الآن موعد الأذان",
                 body: "حي على الصلاة — تطبيق نور المسلم",
-                channelId: "adhan_mp3_native_v1",
-                sound: "adhan",
+                channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
                 schedule: { at: new Date(Date.now() + 800) }
               }]
             }).catch(function(){});
