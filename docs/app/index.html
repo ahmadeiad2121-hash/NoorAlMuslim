@@ -1,4 +1,40 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script id="noor-web-quran-audio">
+(function(){
+  if (window._noorWebAudioReady) return;
+  window._noorWebAudioReady = true;
+  var servers = {
+    "islam-sobhi": "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/",
+    "alafasy": "https://server8.mp3quran" + ".net/afs/",
+    "abdulbasit": "https://server7.mp3quran" + ".net/basit/",
+    "minshawi": "https://server10.mp3quran" + ".net/minsh/",
+    "husary": "https://server13.mp3quran" + ".net/husr/",
+    "sudais": "https://server11.mp3quran" + ".net/sds/",
+    "shuraim": "https://server7.mp3quran" + ".net/shur/",
+    "maher": "https://server12.mp3quran" + ".net/maher/",
+    "ajmy": "https://server10.mp3quran" + ".net/ajm/",
+    "dosari": "https://server11.mp3quran" + ".net/yasser/",
+    "qatami": "https://server6.mp3quran" + ".net/qtm/",
+    "juhany": "https://server13.mp3quran" + ".net/jhn/",
+    "banna": "https://server8.mp3quran" + ".net/bna/",
+    "tablawi": "https://server12.mp3quran" + ".net/tbl/"
+  };
+  var origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    var s = String(this.src || this.getAttribute("src") || "");
+    if (s.indexOf("reciters/") !== -1 || s.endsWith(".ogg")) {
+      var m = s.match(/(\d{3})\.(ogg|mp3)$/);
+      if (m) {
+        var srv = servers["islam-sobhi"];
+        Object.keys(servers).forEach(function(k){ if (s.indexOf(k) !== -1) srv = servers[k]; });
+        this.src = srv + m[1] + ".mp3";
+        this.load();
+      }
+    }
+    return origPlay.apply(this, arguments);
+  };
+})();
+</script>
 <script id="noor-unfreeze">
 (function(){
   if ("serviceWorker" in navigator) {

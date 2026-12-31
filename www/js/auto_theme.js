@@ -13,7 +13,7 @@ window.applyTheme = function(mode) {
   if (hero) hero.classList.remove("theme-fajr", "theme-day", "theme-sunset", "theme-night");
 
   if (mode === "dark" || (mode === "auto" && isNight)) {
-    if(localStorage.getItem("noor_theme")==="dark" || new Date().getHours()>=18 || new Date().getHours()<6) document.body.classList.add("dark-mode");
+    if(localStorage.getItem("noor_theme")==="dark" || new Date().getHours()>=18 || new Date().getHours()<6) if(localStorage.getItem("noor_theme")==="dark") document.body.classList.add("dark-mode");
     document.body.style.background = "linear-gradient(180deg, #060911 0%, #0f172a 100%)";
     if (hero) hero.classList.add("theme-night");
   } else if (mode === "auto" && isSunset) {
