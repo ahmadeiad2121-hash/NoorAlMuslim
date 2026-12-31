@@ -1,26 +1,38 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<script id="noor-clean-theme">
+<script id="noor-day-observer">
 (function(){
-  if (window._noorCleanThemeInit) return;
-  window._noorCleanThemeInit = true;
-  function syncThemeProperly() {
+  if (window._noorObserverDone) return;
+  window._noorObserverDone = true;
+  if (!localStorage.getItem("noor_theme")) localStorage.setItem("noor_theme", "dynamic");
+
+  function isDayNow() {
     var mode = localStorage.getItem("noor_theme") || "dynamic";
-    var h = new Date().getHours() + (new Date().getMinutes() / 60);
-    var shouldDark = (mode === "dark") ? true : (mode === "light" ? false : (h < 6 || h >= 17.5));
-    var hasDark = document.body.classList.contains("dark-mode") || document.body.classList.contains("dark");
-    if (shouldDark !== hasDark) {
-      if (typeof window.applyTheme === "function") {
-        window.applyTheme(mode);
-      } else {
-        document.body.classList.toggle("dark-mode", shouldDark);
-        document.body.classList.toggle("dark", shouldDark);
-      }
-    }
+    if (mode === "dark") return false;
+    if (mode === "light") return true;
+    var h = new Date().getHours() + new Date().getMinutes() / 60;
+    return (h >= 6 && h < 17.5);
   }
-  document.addEventListener("DOMContentLoaded", function(){ setTimeout(syncThemeProperly, 200); });
-  setInterval(syncThemeProperly, 3000);
+
+  function cleanDarkClasses() {
+    if (!isDayNow()) return;
+    [document.documentElement, document.body].forEach(function(el){
+      if (!el) return;
+      el.classList.remove("dark", "dark-mode");
+      if (el.getAttribute("data-theme") === "dark") el.setAttribute("data-theme", "light");
+    });
+  }
+
+  cleanDarkClasses();
+  var obs = new MutationObserver(cleanDarkClasses);
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
+  document.addEventListener("DOMContentLoaded", function(){
+    cleanDarkClasses();
+    if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
+  });
+  setInterval(cleanDarkClasses, 600);
 })();
 </script>
+
 
 <script>
 (function(){

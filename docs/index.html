@@ -138,39 +138,51 @@
     function openHelp(t){
       document.getElementById("hlp-t").innerText = t === "ios" ? "🍎 التثبيت على آيفون وآيباد (iOS)" : "💻 التثبيت على الكمبيوتر (Windows)";
       document.getElementById("hlp-b").innerHTML = t === "ios"
-        ? "1. اضغط على <strong>«فتح التطبيق الآن»</strong> عبر متصفح <strong>Safari</strong>.<br>2. اضغط أيقونة <strong>المشاركة (⬆️)</strong> بالأسفل.<br>3. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> ليعمل كتطبيق مستقل."
-        : "1. اضغط على <strong>«فتح التطبيق الآن»</strong>.<br>2. من شريط العنوان في Chrome أو Edge اضغط <strong>تثبيت التطبيق (Install ⊕)</strong> ليعمل بأيقونته المستقلة.";
+        ? "1. افتح التطبيق عبر متصفح <strong>Safari</strong>.<br>2. اضغط أيقونة <strong>المشاركة (⬆️)</strong> بالأسفل.<br>3. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>."
+        : "1. اضغط <strong>«فتح التطبيق الآن»</strong>.<br>2. من شريط العنوان في Chrome أو Edge اضغط <strong>تثبيت التطبيق (Install ⊕)</strong> ليعمل بأيقونته المستقلة بدون نت.";
       document.getElementById("hlp").style.display = "flex";
     }
-    fetch("https://api.github" + ".com/repos/ahmadeiad2121-hash/NoorAlMuslim/releases")
+    function forceDownload(url, e) {
+      if (!url || url.indexOf("/releases/download/") === -1) return;
+      e.preventDefault();
+      window.location.assign(url);
+    }
+    fetch("https://api.github" + ".com/repos/ahmadeiad2121-hash/NoorAlMuslim/releases?per_page=10")
       .then(r => r.json())
       .then(releases => {
         if (!Array.isArray(releases)) return;
         let apkAsset = null, winAsset = null;
         for (const rel of releases) {
-          if (!apkAsset) apkAsset = (rel.assets || []).find(a => a.name.endsWith(".apk"));
-          if (!winAsset) winAsset = (rel.assets || []).find(a => a.name.endsWith(".zip") && a.name.includes("Windows"));
+          if (!apkAsset) apkAsset = (rel.assets || []).find(a => a.name.endsWith(".apk") && a.size > 1000000);
+          if (!winAsset) winAsset = (rel.assets || []).find(a => a.name.endsWith(".zip") && a.name.includes("Windows") && a.size > 1000000);
           if (apkAsset && winAsset) break;
         }
         if (apkAsset) {
           ["dl-apk", "dl-tv"].forEach(id => {
             const el = document.getElementById(id);
-            if (el) { el.href = apkAsset.browser_download_url; el.setAttribute("download", apkAsset.name); }
+            if (el) {
+              el.href = apkAsset.browser_download_url;
+              el.onclick = function(e){ forceDownload(apkAsset.browser_download_url, e); };
+            }
           });
           const mb = Math.round(apkAsset.size / (1024 * 1024));
           const sz = document.getElementById("apk-sz");
           if (sz) sz.innerText = "تحميل مباشر (" + mb + " MB)";
         }
         const winBtn = document.getElementById("dl-win");
-        if (winBtn && winAsset) {
-          winBtn.href = winAsset.browser_download_url;
-          winBtn.setAttribute("download", winAsset.name);
-        } else if (winBtn && !winAsset) {
-          winBtn.href = "javascript:void(0)";
-          winBtn.onclick = function(){ openHelp("win"); };
+        if (winBtn) {
+          if (winAsset) {
+            winBtn.href = winAsset.browser_download_url;
+            winBtn.onclick = function(e){ forceDownload(winAsset.browser_download_url, e); };
+            const wmb = Math.round(winAsset.size / (1024 * 1024));
+            winBtn.querySelector("span:last-child").innerText = "تحميل مباشر (" + wmb + " MB)";
+          } else {
+            winBtn.href = "#";
+            winBtn.onclick = function(e){ e.preventDefault(); openHelp("win"); };
+            winBtn.querySelector("span:last-child").innerText = "تثبيت مباشر للكمبيوتر";
+          }
         }
       }).catch(function(){});
   </script>
-
 </body>
 </html>
