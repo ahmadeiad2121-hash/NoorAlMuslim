@@ -13,6 +13,6 @@ open(m_path, "w", encoding="utf-8").write(m)
 
 g_path = "android/app/build.gradle"
 g = open(g_path, encoding="utf-8").read()
-g = g.replace("versionCode 70", "versionCode 70").replace('versionName "1.5 - إصدار النور"', 'versionName "1.5 - إصدار النور"')
+g = g.replace("versionCode 76", "versionCode 76").replace('versionName "1.5 - إصدار النور"', 'versionName "1.5 - إصدار النور"')
 open(g_path, "w", encoding="utf-8").write(g)
 print("ANDROID_PATCHED_SAFELY")

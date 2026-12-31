@@ -25,9 +25,10 @@ jobs:
           mkdir -p assets android/app/src/main/res/raw
           cp www/icon.png assets/icon.png
           mkdir -p android/app/src/main/res/raw
+          rm -f android/app/src/main/res/raw/*.mp3 android/app/src/main/res/raw/*.ogg
           ffmpeg -y -i www/audio/adhan_fajr.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan_fajr.mp3
           ffmpeg -y -i www/audio/adhan_regular.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
-          python3 make_voices.py || true
+          ls -lh android/app/src/main/res/raw/
           npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
           python3 patch_android.py
           npx cap sync android

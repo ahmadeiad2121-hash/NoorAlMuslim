@@ -1,4 +1,20 @@
 
+(function(){
+  if (window._noorBlockAiAdhan) return;
+  window._noorBlockAiAdhan = true;
+  if (window.speechSynthesis && window.speechSynthesis.speak) {
+    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function(utterance) {
+      var txt = (utterance && utterance.text) ? String(utterance.text) : "";
+      if (txt.indexOf("أذان") !== -1 || txt.indexOf("الفجر") !== -1 || txt.indexOf("الظهر") !== -1 || txt.indexOf("العصر") !== -1 || txt.indexOf("المغرب") !== -1 || txt.indexOf("العشاء") !== -1 || txt.indexOf("الصلاة") !== -1) {
+        return;
+      }
+      return origSpeak(utterance);
+    };
+  }
+})();
+
+
 (function() {
   setTimeout(function() {
     var sp = document.getElementById("splash") || document.querySelector(".splash, [id*='splash'], [class*='splash']");
@@ -759,7 +775,7 @@
       } catch(e) {}
 
       const chs = new Array(
-        { id: "adhan_islam_sobhi_v14", name: "الأذان الكامل", sound: "adhan" },
+        { id: "adhan_real_islam_v15", name: "الأذان الكامل", sound: "adhan" },
         { id: "pre_ch_0", name: "تذكير الفجر", sound: "pre_fajr" },
         { id: "pre_ch_1", name: "تذكير الظهر", sound: "pre_dhuhr" },
         { id: "pre_ch_2", name: "تذكير العصر", sound: "pre_asr" },
@@ -768,7 +784,7 @@
         { id: "pre_ch_jumuah", name: "تذكير الجمعة", sound: "pre_jumuah" },
         { id: "salawat_sound_v47", name: "الصلاة على النبي", sound: "salat_nabi" }
       );
-      chs.push({ id: "adhan_fajr_v14", name: "أذان الفجر", sound: "adhan_fajr" }, { id: "adhan_islam_sobhi_v14", name: "الأذان الكامل", sound: "adhan" });
+      chs.push({ id: "adhan_fajr_islam_v15", name: "أذان الفجر", sound: "adhan_fajr" }, { id: "adhan_real_islam_v15", name: "الأذان الكامل", sound: "adhan" });
       for (const ch of chs) {
         await LN.createChannel({ id: ch.id, name: ch.name, importance: 5, visibility: 1, sound: ch.sound, vibration: true, usage: 4 });
       }
@@ -822,7 +838,7 @@
           id: 500 + idx,
           title: "🕌 حان الآن موعد أذان " + dispName,
           body: "حي على الصلاة — تطبيق نور المسلم",
-          channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
+          channelId: (key === "Fajr" ? "adhan_fajr_islam_v15" : "adhan_real_islam_v15"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
           schedule: { at: adhanTime, allowWhileIdle: true, exact: true }
         });
 
@@ -1348,13 +1364,13 @@
       // تشغيل صوت النظام الأصلي للأندرويد كضمان إضافي
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.createChannel({ id: "adhan_islam_sobhi_v14", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
+        LN.createChannel({ id: "adhan_real_islam_v15", name: "صوت الأذان المباشر", importance: 5, visibility: 1, sound: "adhan", vibration: true }).then(function() {
           LN.schedule({
             notifications: [{
               id: 9991,
               title: titleTxt || "🕌 حان الآن موعد الأذان",
               body: "حي على الصلاة — تطبيق نور المسلم",
-              channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
+              channelId: (key === "Fajr" ? "adhan_fajr_islam_v15" : "adhan_real_islam_v15"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
               schedule: { at: new Date(Date.now() + 500) }
             }]
           }).catch(function(){});
@@ -1389,7 +1405,7 @@
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     // حذف القنوات القديمة التي كانت صامتة
-    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_islam_sobhi_v14", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
+    ["adhan_noor_exact", "adhan_noor_v35", "adhan_noor_v2", "adhan_real_islam_v15", "salawat_noor_exact", "salawat_noor_v35", "salawat_v46_live"].forEach(function(oldId) {
       LN.deleteChannel({ id: oldId }).catch(function(){});
     });
 
@@ -1493,7 +1509,7 @@
             id: 9995,
             title: "🕌 صوت الأذان الكامل (بدون نت)",
             body: "حي على الصلاة — تطبيق نور المسلم",
-            channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
+            channelId: (key === "Fajr" ? "adhan_fajr_islam_v15" : "adhan_real_islam_v15"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
             schedule: { at: new Date(Date.now() + 500) }
           }]
         }).catch(function(){});
@@ -1545,9 +1561,9 @@
 
       var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
       if (LN) {
-        LN.deleteChannel({ id: "adhan_islam_sobhi_v14" }).catch(function(){}).finally(function() {
+        LN.deleteChannel({ id: "adhan_real_islam_v15" }).catch(function(){}).finally(function() {
           LN.createChannel({
-            id: "adhan_islam_sobhi_v14",
+            id: "adhan_real_islam_v15",
             name: "صوت الأذان الكامل",
             importance: 5,
             visibility: 1,
@@ -1559,7 +1575,7 @@
                 id: 9998,
                 title: "🕌 حان الآن موعد الأذان",
                 body: "حي على الصلاة — تطبيق نور المسلم",
-                channelId: (key === "Fajr" ? "adhan_fajr_v14" : "adhan_islam_sobhi_v14"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
+                channelId: (key === "Fajr" ? "adhan_fajr_islam_v15" : "adhan_real_islam_v15"), sound: (key === "Fajr" ? "adhan_fajr" : "adhan"),
                 schedule: { at: new Date(Date.now() + 800) }
               }]
             }).catch(function(){});
