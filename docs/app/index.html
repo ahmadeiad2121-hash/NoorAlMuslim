@@ -1,40 +1,72 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <script id="noor-web-quran-audio">
 (function(){
-  if (window._noorWebAudioReady) return;
-  window._noorWebAudioReady = true;
+  if (window._noorSrcHookReady) return;
+  window._noorSrcHookReady = true;
+
   var servers = {
-    "islam-sobhi": "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/",
-    "alafasy": "https://server8.mp3quran" + ".net/afs/",
-    "abdulbasit": "https://server7.mp3quran" + ".net/basit/",
-    "minshawi": "https://server10.mp3quran" + ".net/minsh/",
-    "husary": "https://server13.mp3quran" + ".net/husr/",
-    "sudais": "https://server11.mp3quran" + ".net/sds/",
-    "shuraim": "https://server7.mp3quran" + ".net/shur/",
-    "maher": "https://server12.mp3quran" + ".net/maher/",
-    "ajmy": "https://server10.mp3quran" + ".net/ajm/",
-    "dosari": "https://server11.mp3quran" + ".net/yasser/",
-    "qatami": "https://server6.mp3quran" + ".net/qtm/",
-    "juhany": "https://server13.mp3quran" + ".net/jhn/",
-    "banna": "https://server8.mp3quran" + ".net/bna/",
-    "tablawi": "https://server12.mp3quran" + ".net/tbl/"
+    "islam-sobhi": "https://mp3quran.net",
+    "alafasy": "https://mp3quran.net",
+    "abdulbasit": "https://mp3quran.net",
+    "minshawi": "https://mp3quran.net",
+    "husary": "https://mp3quran.net",
+    "sudais": "https://mp3quran.net",
+    "shuraim": "https://mp3quran.net",
+    "maher": "https://mp3quran.net",
+    "ajmy": "https://mp3quran.net",
+    "dosari": "https://mp3quran.net",
+    "qatami": "https://mp3quran.net",
+    "juhany": "https://mp3quran.net",
+    "banna": "https://mp3quran.net",
+    "tablawi": "https://mp3quran.net"
   };
-  var origPlay = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function() {
-    var s = String(this.src || this.getAttribute("src") || "");
-    if (s.indexOf("reciters/") !== -1 || s.endsWith(".ogg")) {
+
+  function mapUrl(url) {
+    var s = String(url || "");
+    if (!s || s.indexOf("http://") === 0 || s.indexOf("https://") === 0 || s.indexOf("data:") === 0 || s.indexOf("blob:") === 0) {
+      return s;
+    }
+    if (s.indexOf("adhan") !== -1) {
+      return "audio/adhan_regular.mp3";
+    }
+    if (s.indexOf("reciters/") !== -1 || s.endsWith(".ogg") || s.endsWith(".mp3")) {
       var m = s.match(/(\d{3})\.(ogg|mp3)$/);
       if (m) {
         var srv = servers["islam-sobhi"];
         Object.keys(servers).forEach(function(k){ if (s.indexOf(k) !== -1) srv = servers[k]; });
-        this.src = srv + m[1] + ".mp3";
-        this.load();
+        return srv + m[1] + ".mp3";
       }
     }
-    return origPlay.apply(this, arguments);
+    return s;
+  }
+
+  var desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLMediaElement.prototype, "src", {
+      get: desc.get,
+      set: function(val) { desc.set.call(this, mapUrl(val)); },
+      configurable: true
+    });
+  }
+
+  var origSetAttr = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, val) {
+    if (this instanceof HTMLMediaElement && String(name).toLowerCase() === "src") {
+      val = mapUrl(val);
+    }
+    return origSetAttr.call(this, name, val);
   };
+
+  var OrigAudio = window.Audio;
+  if (OrigAudio) {
+    window.Audio = function(src) {
+      return new (Function.prototype.bind.apply(OrigAudio, [null, src ? mapUrl(src) : undefined]))();
+    };
+    window.Audio.prototype = OrigAudio.prototype;
+  }
 })();
 </script>
+
 <script id="noor-unfreeze">
 (function(){
   if ("serviceWorker" in navigator) {
