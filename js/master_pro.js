@@ -629,7 +629,7 @@
 
   window.openModShare = txt => {
     document.getElementById("mod-sh")?.remove();
-    const link = "https://ahmadeiad2121-hash." + "github.io/NoorAlMuslim/docs/download.html";
+    const link = "https://noor-almuslim-app." + "github.io/NoorAlMuslim/docs/download.html";
     const full = txt + "\n\n📲 حمّل تطبيق نور المسلم:\n" + link;
     const s = document.createElement("div"); s.id = "mod-sh";
     s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2147483647;display:flex;align-items:flex-end;";
@@ -914,7 +914,7 @@
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
   window.CURRENT_NOOR_VER = "1.8";
-  const RAW_BASE = "https://raw.githubusercontent" + ".com/ahmadeiad2121-hash/NoorAlMuslim/main/";
+  const RAW_BASE = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
   const cachedVer = localStorage.getItem("noor_ota_ver");
@@ -1215,7 +1215,7 @@
 
   window.openModShare = async function(txt, cardImg) {
     toast("🎨 جاري تجهيز البطاقة كصورة للمشاركة...");
-    const link = "https://ahmadeiad2121-hash" + ".github.io/NoorAlMuslim/";
+    const link = "https://noor-almuslim-app" + ".github.io/NoorAlMuslim/";
     const caption = (txt || "بطاقة من تطبيق نور المسلم") + "\n\n📲 حمّل تطبيق نور المسلم:\n" + link;
     try {
       const dataUrl = await renderCardToImageDataUrl(txt, cardImg || "");

@@ -66,7 +66,7 @@ full_social_media_js = r"""
   // مشاركة البطاقة كصورة حقيقية (JPEG) وليس نصاً فقط
   window.openModShare = async function(txt, cardImg) {
     toast("🎨 جاري تجهيز البطاقة كصورة للمشاركة...");
-    const link = "https://ahmadeiad2121-hash" + ".github.io/NoorAlMuslim/";
+    const link = "https://noor-almuslim-app" + ".github.io/NoorAlMuslim/";
     const caption = (txt || "بطاقة من تطبيق نور المسلم") + "\n\n📲 حمّل تطبيق نور المسلم:\n" + link;
     try {
       const dataUrl = await renderCardToImageDataUrl(txt, cardImg || "");

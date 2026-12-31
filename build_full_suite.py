@@ -287,7 +287,7 @@ soc_js = r"""(function(){
 
   window.openTikTokShare = function(cardText) {
     document.getElementById("tt-share-sheet")?.remove();
-    const appLink = "https://ahmadeiad2121-hash." + "github.io/NoorAlMuslim/docs/download.html";
+    const appLink = "https://noor-almuslim-app." + "github.io/NoorAlMuslim/docs/download.html";
     const fullShare = cardText + "\n\n📲 حمّل تطبيق نور المسلم:\n" + appLink;
     const s = document.createElement("div");
     s.id = "tt-share-sheet";
