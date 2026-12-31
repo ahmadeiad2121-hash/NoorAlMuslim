@@ -1,20 +1,14 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<script id="noor-safe-day">
+<script id="noor-unfreeze">
 (function(){
-  if (!localStorage.getItem("noor_theme")) localStorage.setItem("noor_theme", "dynamic");
-  function setDaySafe() {
-    var mode = localStorage.getItem("noor_theme") || "dynamic";
-    var h = new Date().getHours() + new Date().getMinutes() / 60;
-    var isDay = (mode === "light") || (mode === "dynamic" && h >= 6 && h < 17.5);
-    if (isDay) {
-      document.documentElement.classList.remove("dark", "dark-mode");
-      if (document.body) document.body.classList.remove("dark", "dark-mode");
-    }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      for (var i = 0; i < regs.length; i++) regs[i].unregister();
+    });
   }
-  setDaySafe();
-  document.addEventListener("DOMContentLoaded", setDaySafe);
 })();
 </script>
+
 
 
 
