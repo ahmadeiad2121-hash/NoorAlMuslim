@@ -280,4 +280,100 @@
 })();
 </script>
 
+<script id="noor-direct-visual-cards">
+(function(){
+  if (window._noorDirectCardsLoaded) return;
+  window._noorDirectCardsLoaded = true;
+
+  var dailyItems = [
+    {
+      ayah: "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ [الشرح: 5-6]",
+      ayahTafsir: "تفسير السعدي: بشارة عظيمة من الله بأن كل شدة وضيق يعقبهما فرج قريب وتيسير من حيث لا يحتسب العبد، ولن يغلب عسرٌ يسرين.",
+      hadith: "قال رسول الله ﷺ: «عَجَبًا لأَمْرِ المُؤْمِنِ، إنَّ أمْرَهُ كُلَّهُ خَيْرٌ، وليسَ ذاكَ لأَحَدٍ إلَّا لِلْمُؤْمِنِ، إنْ أصابَتْهُ سَرَّاءُ شَكَرَ، فَكانَ خَيْرًا له، وإنْ أصابَتْهُ ضَرَّاءُ، صَبَرَ فَكانَ خَيْرًا له» [رواه مسلم]",
+      hadithSharh: "شرح الحديث: المؤمن رابح في كل أحواله؛ إن رزقه الله النعمة شكر فنال أجر الشاكرين، وإن ابتلاه بشدة صبر واحتسب فنال أجر الصابرين."
+    },
+    {
+      ayah: "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]",
+      ayahTafsir: "تفسير ابن كثير: أي جديرٌ بالقلب وحقيقٌ به أن يزول قلقه واضطرابه، ويسكن ويستأنس بذكر الله تعالى وتلاوة كتابه.",
+      hadith: "قال رسول الله ﷺ: «كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ» [متفق عليه]",
+      hadithSharh: "شرح الحديث: هاتان الكلمتان يسيرتان في النطق لا تكلفان جهداً، لكن أجرهما عظيم وثقيل في ميزان الحسنات يوم القيامة لمحبة الله لهما."
+    },
+    {
+      ayah: "﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا • وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾ [الطلاق: 2-3]",
+      ayahTafsir: "تفسير الميسر: من يخف الله ويعمل بطاعته ويجتنب معاصيه، يجعل له مخرجاً من كل ضيق وكرب، ويسق إليه رزقه من جهة لا تخطر بباله.",
+      hadith: "قال رسول الله ﷺ: «مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللَّهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ هَمٍّ فَرَجًا، وَرَزَقَهُ مِنْ حَيْثُ لَا يَحْتَسِبُ» [رواه أبو داود]",
+      hadithSharh: "شرح الحديث: المداومة على الاستغفار بصدق وحضور قلب تفتح أبواب الفرج وتُذهب الهموم وتجلب البركة في الرزق."
+    }
+  ];
+
+  function drawCardImg(title, bodyText, themeIdx) {
+    var themes = [["#0f172a", "#1e3a8a", "#fbbf24"], ["#064e3b", "#047857", "#fde047"]];
+    var t = themes[themeIdx % themes.length];
+    var cv = document.createElement("canvas");
+    cv.width = 800; cv.height = 460;
+    var ctx = cv.getContext("2d");
+    var grd = ctx.createLinearGradient(0, 0, 800, 460);
+    grd.addColorStop(0, t[0]); grd.addColorStop(1, t[1]);
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 800, 460);
+    ctx.strokeStyle = t[2]; ctx.lineWidth = 6; ctx.strokeRect(20, 20, 760, 420);
+    ctx.fillStyle = t[2]; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(title, 400, 75);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif";
+    var words = String(bodyText || "").split(" "), lines = [], cur = "";
+    words.forEach(function(w){
+      if ((cur + " " + w).length > 42) { lines.push(cur); cur = w; }
+      else { cur = cur ? cur + " " + w : w; }
+    });
+    if (cur) lines.push(cur);
+    var startY = 230 - ((lines.length - 1) * 20);
+    lines.slice(0, 6).forEach(function(ln, i){ ctx.fillText(ln, 400, startY + (i * 44)); });
+    ctx.fillStyle = t[2]; ctx.font = "20px sans-serif";
+    ctx.fillText("تطبيق نور المسلم — يتجدد يومياً بدون نت", 400, 415);
+    return cv.toDataURL("image/png");
+  }
+
+  function showDailyVisualCards() {
+    if (document.getElementById("noor-visual-daily-section")) return;
+    var container = document.querySelector("#home, #main, main, .page, #app > div") || document.body;
+    if (!container) return;
+
+    var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
+    var item = dailyItems[Math.floor(localNow / 86400000) % dailyItems.length];
+
+    var sec = document.createElement("div");
+    sec.id = "noor-visual-daily-section";
+    sec.style.cssText = "margin:16px 12px 90px 12px;padding:14px;border-radius:20px;background:rgba(245,158,11,0.1);border:1.5px solid #f59e0b;";
+    sec.innerHTML =
+      '<div style="font-weight:bold;color:#d97706;font-size:15px;margin-bottom:10px;text-align:center;">✨ بطاقات آية وحديث اليوم المصورة</div>' +
+      '<div style="margin-bottom:14px;">' +
+        '<img src="' + drawCardImg("✨ آية اليوم", item.ayah, 0) + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;border:1.5px solid #f59e0b;">' +
+        '<button type="button" id="v-btn-ayah" style="width:100%;background:#d97706;color:#fff;border:none;border-radius:10px;padding:8px;font-weight:bold;cursor:pointer;">📖 عرض تفسير الآية</button>' +
+        '<div id="v-box-ayah" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(15,23,42,0.9);color:#f8fafc;font-size:13px;line-height:1.7;">' + item.ayahTafsir + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<img src="' + drawCardImg("🕌 حديث اليوم", item.hadith, 1) + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;border:1.5px solid #16a34a;">' +
+        '<button type="button" id="v-btn-hadith" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:8px;font-weight:bold;cursor:pointer;">📚 عرض شرح الحديث</button>' +
+        '<div id="v-box-hadith" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(15,23,42,0.9);color:#f8fafc;font-size:13px;line-height:1.7;">' + item.hadithSharh + '</div>' +
+      '</div>';
+
+    container.appendChild(sec);
+
+    document.getElementById("v-btn-ayah").onclick = function() {
+      var b = document.getElementById("v-box-ayah");
+      var show = b.style.display === "none";
+      b.style.display = show ? "block" : "none";
+      this.innerText = show ? "🔼 إخفاء التفسير" : "📖 عرض تفسير الآية";
+    };
+    document.getElementById("v-btn-hadith").onclick = function() {
+      var b = document.getElementById("v-box-hadith");
+      var show = b.style.display === "none";
+      b.style.display = show ? "block" : "none";
+      this.innerText = show ? "🔼 إخفاء الشرح" : "📚 عرض شرح الحديث";
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(showDailyVisualCards, 500); });
+  setInterval(showDailyVisualCards, 1500);
+})();
+</script>
 </body>
