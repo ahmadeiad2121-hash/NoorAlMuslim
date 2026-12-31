@@ -133,16 +133,44 @@
       <a href="app/index.html" style="display:block;text-align:center;background:#16a34a;color:#fff;text-decoration:none;padding:11px;border-radius:12px;font-weight:bold;">🚀 فتح التطبيق الآن وتثبيته</a>
     </div>
   </div>
+  
   <script>
     function openHelp(t){
-      document.getElementById("hlp-t").innerText=t==="ios"?"🍎 التثبيت على آيفون وآيباد":"💻 التثبيت على الكمبيوتر (Windows)";
-      document.getElementById("hlp-b").innerHTML=t==="ios"?"1. افتح التطبيق عبر Safari.<br>2. اضغط المشاركة (⬆️) بالأسفل.<br>3. اختر إضافة إلى الشاشة الرئيسية.":"1. اضغط فتح التطبيق الآن.<br>2. من شريط العنوان اضغط تثبيت التطبيق (Install).";
-      document.getElementById("hlp").style.display="flex";
+      document.getElementById("hlp-t").innerText = t === "ios" ? "🍎 التثبيت على آيفون وآيباد (iOS)" : "💻 التثبيت على الكمبيوتر (Windows)";
+      document.getElementById("hlp-b").innerHTML = t === "ios"
+        ? "1. اضغط على <strong>«فتح التطبيق الآن»</strong> عبر متصفح <strong>Safari</strong>.<br>2. اضغط أيقونة <strong>المشاركة (⬆️)</strong> بالأسفل.<br>3. اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> ليعمل كتطبيق مستقل."
+        : "1. اضغط على <strong>«فتح التطبيق الآن»</strong>.<br>2. من شريط العنوان في Chrome أو Edge اضغط <strong>تثبيت التطبيق (Install ⊕)</strong> ليعمل بأيقونته المستقلة.";
+      document.getElementById("hlp").style.display = "flex";
     }
-    fetch("https://api.github"+".com/repos/ahmadeiad2121-hash/NoorAlMuslim/releases/latest").then(r=>r.json()).then(rel=>{
-      var apk=(rel.assets||[]).find(a=>a.name.endsWith(".apk"));
-      if(apk){document.getElementById("dl-apk").href=apk.browser_download_url;document.getElementById("dl-tv").href=apk.browser_download_url;var mb=Math.round(apk.size/(1024*1024));document.getElementById("apk-sz").innerText="تحميل مباشر ("+mb+" MB)";}
-    }).catch(function(){});
+    fetch("https://api.github" + ".com/repos/ahmadeiad2121-hash/NoorAlMuslim/releases")
+      .then(r => r.json())
+      .then(releases => {
+        if (!Array.isArray(releases)) return;
+        let apkAsset = null, winAsset = null;
+        for (const rel of releases) {
+          if (!apkAsset) apkAsset = (rel.assets || []).find(a => a.name.endsWith(".apk"));
+          if (!winAsset) winAsset = (rel.assets || []).find(a => a.name.endsWith(".zip") && a.name.includes("Windows"));
+          if (apkAsset && winAsset) break;
+        }
+        if (apkAsset) {
+          ["dl-apk", "dl-tv"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.href = apkAsset.browser_download_url; el.setAttribute("download", apkAsset.name); }
+          });
+          const mb = Math.round(apkAsset.size / (1024 * 1024));
+          const sz = document.getElementById("apk-sz");
+          if (sz) sz.innerText = "تحميل مباشر (" + mb + " MB)";
+        }
+        const winBtn = document.getElementById("dl-win");
+        if (winBtn && winAsset) {
+          winBtn.href = winAsset.browser_download_url;
+          winBtn.setAttribute("download", winAsset.name);
+        } else if (winBtn && !winAsset) {
+          winBtn.href = "javascript:void(0)";
+          winBtn.onclick = function(){ openHelp("win"); };
+        }
+      }).catch(function(){});
   </script>
+
 </body>
 </html>
