@@ -1665,9 +1665,6 @@
   }
   setInterval(attachInteractiveDesktopCompass, 900);
 
-
-
-
 // === DAILY_WISDOM_START ===
 (function(){
   if (window._noorUnifiedDailyDone) return;
@@ -1700,28 +1697,28 @@
     }
   ];
 
-  function makeCardDataUrl(title, text, bg1, bg2, gold) {
+  function makeCardDataUrl(title, text, bg1, bg2, accent) {
     var cv = document.createElement("canvas");
-    cv.width = 800; cv.height = 420;
+    cv.width = 800; cv.height = 410;
     var ctx = cv.getContext("2d");
     ctx.direction = "rtl";
-    var grd = ctx.createLinearGradient(0, 0, 800, 420);
+    var grd = ctx.createLinearGradient(0, 0, 800, 410);
     grd.addColorStop(0, bg1); grd.addColorStop(1, bg2);
-    ctx.fillStyle = grd; ctx.fillRect(0, 0, 800, 420);
-    ctx.strokeStyle = gold; ctx.lineWidth = 5; ctx.strokeRect(18, 18, 764, 384);
-    ctx.fillStyle = gold; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(title, 400, 68);
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 27px sans-serif";
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 800, 410);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 3; ctx.strokeRect(18, 18, 764, 374);
+    ctx.fillStyle = accent; ctx.font = "bold 25px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(title, 400, 66);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
     var words = String(text || "").split(" "), lines = [], cur = "";
     words.forEach(function(w){
       if ((cur + " " + w).length > 42) { lines.push(cur); cur = w; }
       else { cur = cur ? cur + " " + w : w; }
     });
     if (cur) lines.push(cur);
-    var startY = 205 - ((lines.length - 1) * 20);
+    var startY = 200 - ((lines.length - 1) * 20);
     lines.slice(0, 5).forEach(function(ln, i){ ctx.fillText(ln, 400, startY + (i * 44)); });
-    ctx.fillStyle = gold; ctx.font = "19px sans-serif";
-    ctx.fillText("تطبيق نور المسلم — يتجدد يومياً بدون إنترنت", 400, 378);
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "18px sans-serif";
+    ctx.fillText("تطبيق نور المسلم — يتجدد يومياً بدون إنترنت", 400, 372);
     return cv.toDataURL("image/png");
   }
 
@@ -1730,7 +1727,15 @@
       var oldEl = document.getElementById(oldId);
       if (oldEl) oldEl.remove();
     });
-    if (document.getElementById("noor-clean-daily-pair")) return;
+    var isDark = document.body && (document.body.classList.contains("dark") || document.body.classList.contains("dark-mode"));
+    var existing = document.getElementById("noor-clean-daily-pair");
+    if (existing) {
+      existing.querySelectorAll(".noor-harmonious-box").forEach(function(b){
+        b.style.background = isDark ? "rgba(30, 41, 59, 0.72)" : "rgba(255, 255, 255, 0.88)";
+        b.style.border = isDark ? "1px solid rgba(148, 163, 184, 0.25)" : "1px solid rgba(203, 213, 225, 0.85)";
+      });
+      return;
+    }
 
     var cardsRow = document.querySelector(".cards-row, #cards-container, .cards-scroll");
     var insertTarget = cardsRow ? cardsRow.parentNode : null;
@@ -1751,23 +1756,28 @@
     var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
     var item = dailyItems[Math.floor(localNow / 86400000) % dailyItems.length];
 
+    var boxBg = isDark ? "rgba(30, 41, 59, 0.72)" : "rgba(255, 255, 255, 0.88)";
+    var boxBorder = isDark ? "1px solid rgba(148, 163, 184, 0.25)" : "1px solid rgba(203, 213, 225, 0.85)";
+
     var wrap = document.createElement("div");
     wrap.id = "noor-clean-daily-pair";
-    wrap.style.cssText = "display:flex;flex-direction:column;gap:14px;margin:14px 0;";
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:16px;margin:16px 0;";
 
     var ayahCard = document.createElement("div");
-    ayahCard.style.cssText = "border-radius:20px;padding:12px;background:rgba(245,158,11,0.08);border:1.5px solid rgba(245,158,11,0.45);box-shadow:0 4px 14px rgba(0,0,0,0.06);";
+    ayahCard.className = "noor-harmonious-box";
+    ayahCard.style.cssText = "border-radius:20px;padding:12px;background:" + boxBg + ";border:" + boxBorder + ";box-shadow:0 4px 16px rgba(0,0,0,0.06);";
     ayahCard.innerHTML =
-      '<img src="' + makeCardDataUrl("✨ آية اليوم", item.ayah, "#0f172a", "#1e3a8a", "#fbbf24") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;">' +
-      '<button type="button" id="noor-toggle-ayah" style="width:100%;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;border:none;border-radius:12px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📖 عرض تفسير الآية</button>' +
-      '<div id="noor-tafsir-panel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f8fafc;font-size:13px;line-height:1.75;border:1px solid rgba(251,191,36,0.4);">' + item.ayahTafsir + '</div>';
+      '<img src="' + makeCardDataUrl("✨ آية اليوم", item.ayah, "#0f172a", "#1e3a8a", "#93c5fd") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:10px;">' +
+      '<button type="button" id="noor-toggle-ayah" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;border-radius:12px;padding:10px;font-weight:bold;font-size:13.5px;cursor:pointer;">📖 عرض تفسير الآية</button>' +
+      '<div id="noor-tafsir-panel" style="display:none;margin-top:8px;padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f1f5f9;font-size:13px;line-height:1.75;border:1px solid rgba(147,197,253,0.35);">' + item.ayahTafsir + '</div>';
 
     var hadithCard = document.createElement("div");
-    hadithCard.style.cssText = "border-radius:20px;padding:12px;background:rgba(22,163,74,0.08);border:1.5px solid rgba(22,163,74,0.45);box-shadow:0 4px 14px rgba(0,0,0,0.06);";
+    hadithCard.className = "noor-harmonious-box";
+    hadithCard.style.cssText = "border-radius:20px;padding:12px;background:" + boxBg + ";border:" + boxBorder + ";box-shadow:0 4px 16px rgba(0,0,0,0.06);";
     hadithCard.innerHTML =
-      '<img src="' + makeCardDataUrl("🕌 حديث اليوم", item.hadith, "#064e3b", "#047857", "#fde047") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:8px;">' +
-      '<button type="button" id="noor-toggle-hadith" style="width:100%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:12px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📚 عرض شرح الحديث</button>' +
-      '<div id="noor-sharh-panel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f8fafc;font-size:13px;line-height:1.75;border:1px solid rgba(74,222,128,0.4);">' + item.hadithSharh + '</div>';
+      '<img src="' + makeCardDataUrl("🕌 حديث اليوم", item.hadith, "#064e3b", "#065f46", "#6ee7b7") + '" style="width:100%;border-radius:14px;display:block;margin-bottom:10px;">' +
+      '<button type="button" id="noor-toggle-hadith" style="width:100%;background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:12px;padding:10px;font-weight:bold;font-size:13.5px;cursor:pointer;">📚 عرض شرح الحديث</button>' +
+      '<div id="noor-sharh-panel" style="display:none;margin-top:8px;padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.92);color:#f1f5f9;font-size:13px;line-height:1.75;border:1px solid rgba(110,231,183,0.35);">' + item.hadithSharh + '</div>';
 
     wrap.appendChild(ayahCard);
     wrap.appendChild(hadithCard);
