@@ -12,20 +12,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Prepare Windows Offline Bundle
+      - name: Build Standalone Windows Offline App
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path desktop_win/www
-          Copy-Item -Path www/* -Destination desktop_win/www -Recurse -Force
-          python -m pip install --upgrade pip pillow
-          python -c "from PIL import Image; img = Image.open('www/icon.png').convert('RGBA'); img.save('desktop_win/www/icon.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32)])"
           cd desktop_win
-          npm install
-          npx electron-packager . NoorAlMuslim --platform=win32 --arch=x64 --icon=www/icon.ico --asar=false --out=dist --overwrite
-          Compress-Archive -Path dist/NoorAlMuslim-win32-x64/* -DestinationPath ../NoorAlMuslim_Windows_1.4.zip -Force
+          npm install electron@29.4.6 rcedit@4.0.1 --no-save
+          New-Item -ItemType Directory -Force -Path dist/NoorAlMuslim
+          Copy-Item -Path node_modules/electron/dist/* -Destination dist/NoorAlMuslim -Recurse -Force
+          Rename-Item -Path dist/NoorAlMuslim/electron.exe -NewName NoorAlMuslim.exe
+          New-Item -ItemType Directory -Force -Path dist/NoorAlMuslim/resources/app
+          Copy-Item -Path main.js -Destination dist/NoorAlMuslim/resources/app/main.js
+          Copy-Item -Path package.json -Destination dist/NoorAlMuslim/resources/app/package.json
+          Copy-Item -Path ../www -Destination dist/NoorAlMuslim/resources/app/www -Recurse -Force
+          Compress-Archive -Path dist/NoorAlMuslim/* -DestinationPath ../NoorAlMuslim_Windows_1.4.zip -Force
       - name: Upload Windows Release Asset
         uses: softprops/action-gh-release@v2
         with:
