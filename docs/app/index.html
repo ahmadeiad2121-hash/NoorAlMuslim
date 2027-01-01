@@ -1,4 +1,57 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<script id="noor-web-reciters-head">
+(function(){
+  if (window._noorHeadAudioLock) return;
+  window._noorHeadAudioLock = true;
+
+  var servers = {
+    "islam-sobhi": "https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/",
+    "alafasy": "https://server8.mp3quran.net/afs/",
+    "abdulbasit": "https://server7.mp3quran.net/basit/",
+    "minshawi": "https://server10.mp3quran.net/minsh/",
+    "husary": "https://server13.mp3quran.net/husr/",
+    "sudais": "https://server11.mp3quran.net/sds/",
+    "shuraim": "https://server7.mp3quran.net/shur/",
+    "maher": "https://server12.mp3quran.net/maher/",
+    "ajmy": "https://server10.mp3quran.net/ajm/",
+    "dosari": "https://server11.mp3quran.net/yasser/",
+    "qatami": "https://server6.mp3quran.net/qtm/",
+    "juhany": "https://server13.mp3quran.net/jhn/",
+    "banna": "https://server8.mp3quran.net/bna/",
+    "tablawi": "https://server12.mp3quran.net/tbl/"
+  };
+
+  function mapReciterUrl(url) {
+    var s = String(url || "");
+    if (!s || s.indexOf("http://") === 0 || s.indexOf("https://") === 0 || s.indexOf("data:") === 0 || s.indexOf("blob:") === 0) return s;
+    if (s.indexOf("adhan") !== -1) return "audio/adhan_regular.mp3";
+    var m = s.match(/(\d{3})\.(ogg|mp3)$/);
+    if (m) {
+      var srv = servers["islam-sobhi"];
+      Object.keys(servers).forEach(function(k){ if (s.indexOf(k) !== -1) srv = servers[k]; });
+      return srv + m[1] + ".mp3";
+    }
+    return s;
+  }
+
+  var desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLMediaElement.prototype, "src", {
+      get: desc.get,
+      set: function(v) { desc.set.call(this, mapReciterUrl(v)); },
+      configurable: true
+    });
+  }
+
+  var OrigAudio = window.Audio;
+  if (OrigAudio) {
+    window.Audio = function(src) {
+      return new (Function.prototype.bind.apply(OrigAudio, [null, src ? mapReciterUrl(src) : undefined]))();
+    };
+    window.Audio.prototype = OrigAudio.prototype;
+  }
+})();
+</script>
 
 
 <script id="noor-unfreeze">
