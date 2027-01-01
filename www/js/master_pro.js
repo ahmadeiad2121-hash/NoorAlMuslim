@@ -104,7 +104,7 @@
     { name: "الشيخ هاني الرفاعي", off: 0, url: cdn + "ar.hanirifai/" }
   );
   window._curRec = reciters.at(0);
-  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "1.8");
+  window._syncOffset = Number(localStorage.getItem("noor_sync_offset") || "2.0");
 
   function resolveReciterUrl(val) {
     if (typeof val !== "string" || !window._curRec) return val;
@@ -254,7 +254,7 @@
     const nm = localStorage.getItem("noor_user_name") || "";
     const em = localStorage.getItem("noor_user_email") || "";
     const av = localStorage.getItem("noor_user_avatar") || "";
-    const fs = localStorage.getItem("noor_font_scale") || "1.8";
+    const fs = localStorage.getItem("noor_font_scale") || "2.0";
     const curLang = localStorage.getItem("noor_app_lang") || "ar";
     const curCity = localStorage.getItem("noor_city_name") || "GPS العالمي";
 
@@ -306,7 +306,7 @@
       <button id="ota-chk-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;background:rgba(2,132,199,0.18);color:#38bdf8;font-weight:bold;font-size:14px;margin-bottom:10px;">🔄 التحقق من التحديثات</button>
       <button id="test-adhan-btn" type="button" style="width:100%;padding:12px;border-radius:14px;border:1.5px solid #f59e0b;font-weight:bold;font-size:14px;margin-bottom:10px;">🔊 تجربة صوت الأذان وتفعيل التنبيهات</button>
       <button id="sv-set" type="button" style="width:100%;padding:13px;border-radius:14px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:15px;">✅ حفظ الملف الشخصي والإعدادات</button>
-      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "1.8"}</div>
+      <div style="text-align:center;margin-top:14px;padding:10px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;font-size:12px;font-weight:bold;">✨ تطبيق نور المسلم — إصدار النور ${localStorage.getItem("noor_ota_ver") || "2.0"}</div>
       <div style="text-align:center;margin-top:8px;padding:10px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;font-weight:bold;">👨‍💻 تطوير وبرمجة: إياد آدم</div>
     </div>`;
     document.body.appendChild(s);
@@ -790,8 +790,8 @@
       }
 
       // 2. الإحداثيات الدقيقة (سنورس - الفيوم افتراضياً) + المنطقة الزمنية للجهاز
-      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "1.8";
-      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "1.8";
+      const lat = localStorage.getItem("user_lat") || localStorage.getItem("noor_lat") || "2.0";
+      const lon = localStorage.getItem("user_lon") || localStorage.getItem("noor_lon") || "2.0";
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
       const now = new Date();
       const list = new Array();
@@ -913,7 +913,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "1.8";
+  window.CURRENT_NOOR_VER = "2.0";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -1667,8 +1667,8 @@
 
 // === DAILY_WISDOM_START ===
 (function(){
-  if (window._noorAudited18Init) return;
-  window._noorAudited18Init = true;
+  if (window._noorCompleteV20Init) return;
+  window._noorCompleteV20Init = true;
 
   var islamServer = "https://server14.mp3quran" + ".net/islam/Rewayat-Hafs-A-n-Assem/";
   var reciterMap = {
@@ -1705,39 +1705,64 @@
   HTMLMediaElement.prototype.play = function() {
     var curSrc = this.getAttribute("src") || this.src || "";
     var fixed = resolveAudioUrl(curSrc);
-    if (fixed && fixed !== curSrc) {
-      this.src = fixed;
-      this.load();
-    }
+    if (fixed && fixed !== curSrc) { this.src = fixed; this.load(); }
     return origPlay.apply(this, arguments);
   };
 
-  var dailyItems = [
-    {
-      ayah: "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ [الشرح: 5-6]",
-      ayahTafsir: "تفسير السعدي: بشارة عظيمة من الله بأن كل شدة وضيق يعقبهما فرج قريب وتيسير من حيث لا يحتسب العبد، ولن يغلب عسرٌ يسرين.",
-      hadith: "قال رسول الله ﷺ: «عَجَبًا لأَمْرِ المُؤْمِنِ، إنَّ أمْرَهُ كُلَّهُ خَيْرٌ، وليسَ ذاكَ لأَحَدٍ إلَّا لِلْمُؤْمِنِ، إنْ أصابَتْهُ سَرَّاءُ شَكَرَ، فَكانَ خَيْرًا له، وإنْ أصابَتْهُ ضَرَّاءُ، صَبَرَ فَكانَ خَيْرًا له» [رواه مسلم]",
-      hadithSharh: "شرح الحديث: المؤمن رابح في كل أحواله؛ إن رزقه الله النعمة شكر فنال أجر الشاكرين، وإن ابتلاه بشدة صبر واحتسب فنال أجر الصابرين."
-    },
-    {
-      ayah: "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]",
-      ayahTafsir: "تفسير ابن كثير: أي جديرٌ بالقلب وحقيقٌ به أن يزول قلقه واضطرابه، ويسكن ويستأنس بذكر الله تعالى وتلاوة كتابه.",
-      hadith: "قال رسول الله ﷺ: «كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ» [متفق عليه]",
-      hadithSharh: "شرح الحديث: هاتان الكلمتان يسيرتان في النطق لا تكلفان جهداً، لكن أجرهما عظيم وثقيل في ميزان الحسنات يوم القيامة لمحبة الله لهما."
-    },
-    {
-      ayah: "﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا • وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾ [الطلاق: 2-3]",
-      ayahTafsir: "تفسير الميسر: من يخف الله ويعمل بطاعته ويجتنب معاصيه، يجعل له مخرجاً من كل ضيق وكرب، ويسق إليه رزقه من جهة لا تخطر بباله.",
-      hadith: "قال رسول الله ﷺ: «مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللَّهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ هَمٍّ فَرَجًا، وَرَزَقَهُ مِنْ حَيْثُ لَا يَحْتَسِبُ» [رواه أبو داود]",
-      hadithSharh: "شرح الحديث: المداومة على الاستغفار بصدق وحضور قلب تفتح أبواب الفرج وتُذهب الهموم وتجلب البركة في الرزق."
-    },
-    {
-      ayah: "﴿وَقُل رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ﴾ [المؤمنون: 118]",
-      ayahTafsir: "تفسير السعدي: دعاء جامع يطلب فيه العبد من ربه مغفرة الذنوب وستر العيوب، والرحمة التي تنال بها كل خير في الدنيا والآخرة.",
-      hadith: "قال رسول الله ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ» [متفق عليه]",
-      hadithSharh: "شرح الحديث: القليل الدائم من الطاعات والذكر والقرآن خير وأبرك عند الله من الكثير المنقطع، لأنه يديم صلة العبد بربه."
+  var verseAudio = new Audio();
+  var baseEveryAyah = "https://everyayah" + ".com/data/";
+  var reciterVerseServers = {
+    "islam-sobhi": baseEveryAyah + "Alafasy_128kbps/",
+    "alafasy": baseEveryAyah + "Alafasy_128kbps/",
+    "abdulbasit": baseEveryAyah + "Abdul_Basit_Murattal_192kbps/",
+    "minshawi": baseEveryAyah + "Minshawy_Murattal_128kbps/",
+    "husary": baseEveryAyah + "Husary_128kbps/",
+    "sudais": baseEveryAyah + "Abdurrahmaan_As-Sudais_192kbps/",
+    "maher": baseEveryAyah + "MaherAlMuaiqly128kbps/",
+    "dosari": baseEveryAyah + "Yasser_Ad-Dussary_128kbps/"
+  };
+
+  function pad3(n) { return String(n).padStart(3, "0"); }
+
+  document.addEventListener("click", function(e) {
+    var ayahEl = e.target.closest("[data-surah][data-ayah], .ayah-item, .verse-item, [data-verse]");
+    if (!ayahEl) return;
+    var surah = ayahEl.getAttribute("data-surah") || window.currentSurahNumber || 1;
+    var ayah = ayahEl.getAttribute("data-ayah") || ayahEl.getAttribute("data-verse");
+    if (!ayah) {
+      var m = (ayahEl.innerText || "").match(/[﴿\(](\d+)[﴾\)]/);
+      if (m) ayah = m[1];
     }
-  ];
+    if (!ayah) return;
+    var recKey = localStorage.getItem("selectedReciter") || "alafasy";
+    var srv = reciterVerseServers[recKey] || reciterVerseServers["alafasy"];
+    document.querySelectorAll(".noor-playing-ayah").forEach(function(el){
+      el.classList.remove("noor-playing-ayah"); el.style.background = "";
+    });
+    ayahEl.classList.add("noor-playing-ayah");
+    ayahEl.style.background = "rgba(14, 165, 233, 0.16)";
+    ayahEl.style.borderRadius = "10px";
+    verseAudio.src = srv + pad3(surah) + pad3(ayah) + ".mp3";
+    verseAudio.play().catch(function(){});
+  });
+
+  var dailyItems = new Array(
+    { ayah: "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ [الشرح: 5-6]", ayahTafsir: "تفسير السعدي: بشارة عظيمة بأن كل شدة وضيق يعقبهما فرج قريب وتيسير، ولن يغلب عسرٌ يسرين.", hadith: "قال رسول الله ﷺ: «عَجَبًا لأَمْرِ المُؤْمِنِ، إنَّ أمْرَهُ كُلَّهُ خَيْرٌ، إنْ أصابَتْهُ سَرَّاءُ شَكَرَ، وإنْ أصابَتْهُ ضَرَّاءُ صَبَرَ» [رواه مسلم]", hadithSharh: "شرح الحديث: المؤمن رابح في كل أحواله بين شكر النعمة والصبر على البلاء." },
+    { ayah: "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]", ayahTafsir: "تفسير ابن كثير: يزول قلق القلب واضطرابه ويسكن ويستأنس بذكر الله تعالى وتلاوة كتابه.", hadith: "قال رسول الله ﷺ: «كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي المِيزَانِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ العَظِيمِ» [متفق عليه]", hadithSharh: "شرح الحديث: كلمتان يسيرتان في النطق عظيمتان في الأجر والميزان يوم القيامة." },
+    { ayah: "﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا • وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾ [الطلاق: 2-3]", ayahTafsir: "تفسير الميسر: من يتق الله يجعل له مخرجاً من كل ضيق ويسق إليه رزقه من جهة لا تخطر بباله.", hadith: "قال رسول الله ﷺ: «مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللَّهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا، وَمِنْ كُلِّ هَمٍّ فَرَجًا» [رواه أبو داود]", hadithSharh: "شرح الحديث: المداومة على الاستغفار بصدق تفتح أبواب الفرج وتذهب الهموم." },
+    { ayah: "﴿وَقُل رَّبِّ اغْفِرْ وَارْحَمْ وَأَنتَ خَيْرُ الرَّاحِمِينَ﴾ [المؤمنون: 118]", ayahTafsir: "تفسير السعدي: دعاء جامع يطلب فيه العبد مغفرة الذنوب وستر العيوب والرحمة في الدنيا والآخرة.", hadith: "قال رسول الله ﷺ: «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ» [متفق عليه]", hadithSharh: "شرح الحديث: القليل الدائم من الطاعات خير وأبرك من الكثير المنقطع." },
+    { ayah: "﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾ [البقرة: 201]", ayahTafsir: "تفسير ابن كثير: جمعت كل خير في الدنيا من عافية ورزق وعلم، وكل خير في الآخرة من جنة ونجاة.", hadith: "قال رسول الله ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا» [رواه مسلم]", hadithSharh: "شرح الحديث: صلاة الله على عبده رحمته وثناؤه عليه، فبصلاة واحدة ينالك عشر رحمات." },
+    { ayah: "﴿وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾ [هود: 115]", ayahTafsir: "تفسير الميسر: الزم الصبر على الطاعة والأقدار فإن الله يحفظ ثواب المحسنين ويجزيهم أوفى الجزاء.", hadith: "قال رسول الله ﷺ: «الدُّعَاءُ هُوَ العِبَادَةُ» [رواه الترمذي]", hadithSharh: "شرح الحديث: الدعاء يظهر افتقار العبد لربه ويقينه بقدرته وهو جوهر العبادة." },
+    { ayah: "﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾ [البقرة: 152]", ayahTafsir: "تفسير السعدي: وعد كريم بأن من ذكر الله بالطاعة والثناء ذكره الله بالرحمة والمغفرة.", hadith: "قال رسول الله ﷺ: «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» [رواه البخاري]", hadithSharh: "شرح الحديث: أرفع الناس منزلة عند الله أهل القرآن تعلماً وعملاً وتعليماً." },
+    { ayah: "﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا﴾ [الأحزاب: 56]", ayahTafsir: "تفسير الميسر: أمر إلهي بالإكثار من الصلاة والسلام على النبي ﷺ تعظيماً لقدره ونيلًا للأجر.", hadith: "قال رسول الله ﷺ: «البَخِيلُ مَنْ ذُكِرْتُ عِنْدَهُ فَلَمْ يُصَلِّ عَلَيَّ» [رواه الترمذي]", hadithSharh: "شرح الحديث: الحرمان الحقيقي أن يُذكر اسم النبي ﷺ فلا يغتنم المسلم أجر الصلاة عليه." },
+    { ayah: "﴿وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ﴾ [غافر: 60]", ayahTafsir: "تفسير السعدي: وعد صادق من الله بإجابة دعاء من دعاه مخلصاً واثقاً بربه.", hadith: "قال رسول الله ﷺ: «أَقْرَبُ مَا يَكُونُ العَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ، فَأَكْثِرُوا الدُّعَاءَ» [رواه مسلم]", hadithSharh: "شرح الحديث: السجود أعظم مواطن القرب من الله وإجابة الدعاء." },
+    { ayah: "﴿وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَى﴾ [الضحى: 5]", ayahTafsir: "تفسير ابن كثير: بشارة بالعطاء الجزيل والكرامة التي تُدخل الرضا والسرور على القلب.", hadith: "قال رسول الله ﷺ: «اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ، وَأَتْبِعِ السَّيِّئَةَ الحَسَنَةَ تَمْحُهَا» [رواه الترمذي]", hadithSharh: "شرح الحديث: مراقبة الله في السر والعلن والمبادرة بالحسنات لمحو الذنوب." },
+    { ayah: "﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾ [البقرة: 286]", ayahTafsir: "تفسير الميسر: من رحمة الله بعباده أنه لا يكلفهم من الأعمال والابتلاءات إلا ما يطيقون.", hadith: "قال رسول الله ﷺ: «يَسِّرُوا وَلَا تُعَسِّرُوا، وَبَشِّرُوا وَلَا تُنَفِّرُوا» [متفق عليه]", hadithSharh: "شرح الحديث: الرفق والتيسير وبث الأمل من هدي النبي ﷺ في التعامل مع الناس." },
+    { ayah: "﴿إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ﴾ [الأعراف: 56]", ayahTafsir: "تفسير السعدي: كلما أحسن العبد في عبادته ومعاملته كان أقرب إلى رحمة الله ولطفه.", hadith: "قال رسول الله ﷺ: «الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَنُ، ارْحَمُوا مَنْ فِي الأَرْضِ يَرْحَمْكُمْ مَنْ فِي السَّمَاءِ» [رواه الترمذي]", hadithSharh: "شرح الحديث: رحمة الخلق والإحسان إليهم سبب مباشر لنيل رحمة الله." },
+    { ayah: "﴿وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ﴾ [الفرقان: 58]", ayahTafsir: "تفسير الميسر: اعتمد بقلبك في جميع أمورك على الله الدائم الباقي الذي بيده مقاليد كل شيء.", hadith: "قال رسول الله ﷺ: «لَوْ أَنَّكُمْ تَتَوَكَّلُونَ عَلَى اللَّهِ حَقَّ تَوَكُّلِهِ لَرَزَقَكُمْ كَمَا يَرْزُقُ الطَّيْرَ» [رواه الترمذي]", hadithSharh: "شرح الحديث: التوكل الصادق يجمع بين اعتماد القلب على الله والسعي بالأسباب." },
+    { ayah: "﴿وَبَشِّرِ الصَّابِرِينَ﴾ [البقرة: 155]", ayahTafsir: "تفسير السعدي: بشارة عظيمة لأهل الصبر بالثواب الجزيل والفرج القريب في الدنيا والآخرة.", hadith: "قال رسول الله ﷺ: «مَا يُصِيبُ المُسْلِمَ مِنْ نَصَبٍ وَلَا وَصَبٍ وَلَا هَمٍّ وَلَا حَزَنٍ إِلَّا كَفَّرَ اللَّهُ بِهَا مِنْ خَطَايَاهُ» [متفق عليه]", hadithSharh: "شرح الحديث: كل تعب أو هم يصيب المؤمن فيحتسبه يرفع درجته ويكفر سيئاته." },
+    { ayah: "﴿قُلْ هُوَ اللَّهُ أَحَدٌ • اللَّهُ الصَّمَدُ﴾ [الإخلاص: 1-2]", ayahTafsir: "تفسير ابن كثير: إثبات وحدانية الله الكاملة وأنه السيد المقصود في جميع الحوائج.", hadith: "قال رسول الله ﷺ: «قُلْ هُوَ اللَّهُ أَحَدٌ تَعْدِلُ ثُلُثَ القُرْآنِ» [رواه مسلم]", hadithSharh: "شرح الحديث: قراءة سورة الإخلاص بتدبر تعدل ثلث القرآن في الأجر والثواب." }
+  );
 
   function drawHarmoniousCard(title, text, c1, c2, badgeColor) {
     var cv = document.createElement("canvas");
@@ -1751,7 +1776,9 @@
     ctx.fillStyle = badgeColor; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(title, 400, 62);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
-    var words = String(text || "").split(" "), lines = [], cur = "";
+    var words = String(text || "").split(" ");
+    var lines = new Array();
+    var cur = "";
     words.forEach(function(w){
       if ((cur + " " + w).length > 42) { lines.push(cur); cur = w; }
       else { cur = cur ? cur + " " + w : w; }
@@ -1764,9 +1791,77 @@
     return cv.toDataURL("image/png");
   }
 
+  function shareWisdom(title, text, note) {
+    var fullMsg = title + "\n" + text + "\n\n" + note + "\n\n📲 تطبيق نور المسلم";
+    if (navigator.share) {
+      navigator.share({ title: title, text: fullMsg }).catch(function(){});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(fullMsg);
+      alert("✅ تم نسخ النص للمشاركة!");
+    }
+  }
+
+  function buildSingleCard(title, text, note, c1, c2, badgeColor, toggleLabel, hideLabel, btnGrad, likeKey) {
+    var card = document.createElement("div");
+    card.className = "noor-harmonious-box";
+    card.style.cssText = "border-radius:18px;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,0.05);";
+
+    var img = document.createElement("img");
+    img.src = drawHarmoniousCard(title, text, c1, c2, badgeColor);
+    img.style.cssText = "width:100%;border-radius:12px;display:block;margin-bottom:9px;";
+    card.appendChild(img);
+
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;align-items:center;";
+
+    var btnToggle = document.createElement("button");
+    btnToggle.type = "button";
+    btnToggle.innerText = toggleLabel;
+    btnToggle.style.cssText = "flex:1;background:" + btnGrad + ";color:#fff;border:none;border-radius:11px;padding:9px;font-weight:bold;font-size:13px;cursor:pointer;";
+
+    var actStyle = "background:rgba(148,163,184,0.18);color:inherit;border:1px solid rgba(148,163,184,0.35);border-radius:11px;padding:9px 11px;font-weight:bold;font-size:13px;cursor:pointer;white-space:nowrap;";
+
+    var btnLike = document.createElement("button");
+    btnLike.type = "button";
+    btnLike.innerText = localStorage.getItem(likeKey) === "1" ? "❤️ أعجبني" : "🤍 إعجاب";
+    btnLike.style.cssText = actStyle;
+
+    var btnShare = document.createElement("button");
+    btnShare.type = "button";
+    btnShare.innerText = "📤 مشاركة";
+    btnShare.style.cssText = actStyle;
+
+    row.appendChild(btnToggle);
+    row.appendChild(btnLike);
+    row.appendChild(btnShare);
+    card.appendChild(row);
+
+    var panel = document.createElement("div");
+    panel.innerText = note;
+    panel.style.cssText = "display:none;margin-top:8px;padding:10px 12px;border-radius:11px;background:rgba(15,23,42,0.94);color:#f1f5f9;font-size:13px;line-height:1.75;";
+    card.appendChild(panel);
+
+    btnToggle.onclick = function() {
+      var show = panel.style.display === "none";
+      panel.style.display = show ? "block" : "none";
+      btnToggle.innerText = show ? hideLabel : toggleLabel;
+    };
+    btnLike.onclick = function() {
+      var next = localStorage.getItem(likeKey) === "1" ? "0" : "1";
+      localStorage.setItem(likeKey, next);
+      btnLike.innerText = next === "1" ? "❤️ أعجبني" : "🤍 إعجاب";
+    };
+    btnShare.onclick = function() {
+      shareWisdom(title, text, note);
+    };
+
+    return card;
+  }
+
   function injectCleanCards() {
     ["noor-daily-ayah-hadith", "noor-visual-daily-section"].forEach(function(id){
-      var el = document.getElementById(id); if (el) el.remove();
+      var el = document.getElementById(id);
+      if (el) el.remove();
     });
     var isDark = document.body && (document.body.classList.contains("dark") || document.body.classList.contains("dark-mode"));
     var ex = document.getElementById("noor-clean-daily-pair");
@@ -1795,42 +1890,19 @@
     if (!parent) return;
 
     var localNow = Date.now() - (new Date().getTimezoneOffset() * 60000);
-    var item = dailyItems[Math.floor(localNow / 86400000) % dailyItems.length];
-    var bg = isDark ? "rgba(30, 41, 59, 0.78)" : "rgba(255, 255, 255, 0.92)";
-    var bd = isDark ? "1px solid rgba(148, 163, 184, 0.25)" : "1px solid rgba(203, 213, 225, 0.9)";
+    var dayNum = Math.floor(localNow / 86400000);
+    var item = dailyItems[dayNum % dailyItems.length];
 
     var wrap = document.createElement("div");
     wrap.id = "noor-clean-daily-pair";
     wrap.style.cssText = "display:flex;flex-direction:column;gap:14px;margin:14px 0;";
 
-    var cAyah = document.createElement("div");
-    cAyah.className = "noor-harmonious-box";
-    cAyah.style.cssText = "border-radius:18px;padding:12px;background:" + bg + ";border:" + bd + ";box-shadow:0 4px 12px rgba(0,0,0,0.05);";
-    cAyah.innerHTML =
-      '<img src="' + drawHarmoniousCard("✨ آية اليوم", item.ayah, "#0f172a", "#1e3a8a", "#93c5fd") + '" style="width:100%;border-radius:12px;display:block;margin-bottom:9px;">' +
-      '<button type="button" id="noor-toggle-ayah" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;border-radius:11px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📖 عرض تفسير الآية</button>' +
-      '<div id="noor-tafsir-panel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:11px;background:rgba(15,23,42,0.94);color:#f1f5f9;font-size:13px;line-height:1.75;">' + item.ayahTafsir + '</div>';
+    var cAyah = buildSingleCard("✨ آية اليوم", item.ayah, item.ayahTafsir, "#0f172a", "#1e3a8a", "#93c5fd", "📖 التفسير", "🔼 إخفاء التفسير", "linear-gradient(135deg,#0284c7,#0369a1)", "noor_like_ayah_" + dayNum);
+    var cHadith = buildSingleCard("🕌 حديث اليوم", item.hadith, item.hadithSharh, "#064e3b", "#065f46", "#6ee7b7", "📚 شرح الحديث", "🔼 إخفاء الشرح", "linear-gradient(135deg,#059669,#047857)", "noor_like_hadith_" + dayNum);
 
-    var cHadith = document.createElement("div");
-    cHadith.className = "noor-harmonious-box";
-    cHadith.style.cssText = "border-radius:18px;padding:12px;background:" + bg + ";border:" + bd + ";box-shadow:0 4px 12px rgba(0,0,0,0.05);";
-    cHadith.innerHTML =
-      '<img src="' + drawHarmoniousCard("🕌 حديث اليوم", item.hadith, "#064e3b", "#065f46", "#6ee7b7") + '" style="width:100%;border-radius:12px;display:block;margin-bottom:9px;">' +
-      '<button type="button" id="noor-toggle-hadith" style="width:100%;background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:11px;padding:9px;font-weight:bold;font-size:13.5px;cursor:pointer;">📚 عرض شرح الحديث</button>' +
-parent.insertBefore(wrap, ref);
-
-    document.getElementById("noor-toggle-ayah").onclick = function() {
-      var p = document.getElementById("noor-tafsir-panel");
-      var s = p.style.display === "none";
-      p.style.display = s ? "block" : "none";
-      this.innerText = s ? "🔼 إخفاء تفسير الآية" : "📖 عرض تفسير الآية";
-    };
-    document.getElementById("noor-toggle-hadith").onclick = function() {
-      var p = document.getElementById("noor-sharh-panel");
-      var s = p.style.display === "none";
-      p.style.display = s ? "block" : "none";
-      this.innerText = s ? "🔼 إخفاء شرح الحديث" : "📚 عرض شرح الحديث";
-    };
+    wrap.appendChild(cAyah);
+    wrap.appendChild(cHadith);
+    parent.insertBefore(wrap, ref);
   }
 
   document.addEventListener("DOMContentLoaded", function(){ setTimeout(injectCleanCards, 400); });
