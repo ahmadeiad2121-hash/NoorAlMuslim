@@ -4,6 +4,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -15,16 +18,18 @@ jobs:
       - name: Build Standalone Windows Offline App
         shell: pwsh
         run: |
-          cd desktop_win
-          npm install electron@29.4.6 rcedit@4.0.1 --no-save
-          New-Item -ItemType Directory -Force -Path dist/NoorAlMuslim
-          Copy-Item -Path node_modules/electron/dist/* -Destination dist/NoorAlMuslim -Recurse -Force
-          Rename-Item -Path dist/NoorAlMuslim/electron.exe -NewName NoorAlMuslim.exe
-          New-Item -ItemType Directory -Force -Path dist/NoorAlMuslim/resources/app
-          Copy-Item -Path main.js -Destination dist/NoorAlMuslim/resources/app/main.js
-          Copy-Item -Path package.json -Destination dist/NoorAlMuslim/resources/app/package.json
-          Copy-Item -Path ../www -Destination dist/NoorAlMuslim/resources/app/www -Recurse -Force
-          Compress-Archive -Path dist/NoorAlMuslim/* -DestinationPath ../NoorAlMuslim_Windows_1.4.zip -Force
+          New-Item -ItemType Directory -Force -Path win_build
+          cd win_build
+          npm init -y
+          npm install electron@29.4.6
+          New-Item -ItemType Directory -Force -Path NoorAlMuslim
+          Copy-Item -Path node_modules/electron/dist/* -Destination NoorAlMuslim -Recurse -Force
+          Rename-Item -Path NoorAlMuslim/electron.exe -NewName NoorAlMuslim.exe
+          New-Item -ItemType Directory -Force -Path NoorAlMuslim/resources/app
+          Copy-Item -Path ../desktop_win/main.js -Destination NoorAlMuslim/resources/app/main.js
+          Copy-Item -Path ../desktop_win/package.json -Destination NoorAlMuslim/resources/app/package.json
+          Copy-Item -Path ../www -Destination NoorAlMuslim/resources/app/www -Recurse -Force
+          Compress-Archive -Path NoorAlMuslim/* -DestinationPath ../NoorAlMuslim_Windows_1.4.zip -Force
       - name: Upload Windows Release Asset
         uses: softprops/action-gh-release@v2
         with:
