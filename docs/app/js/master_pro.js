@@ -913,7 +913,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "2.1";
+  window.CURRENT_NOOR_VER = "2.5";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -2045,4 +2045,217 @@
       window.checkNoorUpdatesSmart();
     }
   }, true);
+})();
+
+// === AUTO_DAILY_PRAYER_SYNC_START ===
+(function(){
+  if (window._noorDailyDstEngineReady) return;
+  window._noorDailyDstEngineReady = true;
+
+  function isEgyptDstActive(dateObj) {
+    var d = dateObj || new Date();
+    var m = d.getMonth() + 1;
+    if (m > 4 && m < 10) return true;
+    if (m < 4 || m > 10) return false;
+    var year = d.getFullYear();
+    if (m === 4) {
+      var lastDayApr = new Date(year, 4, 0);
+      var diffFri = (lastDayApr.getDay() - 5 + 7) % 7;
+      var lastFriApr = lastDayApr.getDate() - diffFri;
+      return d.getDate() >= lastFriApr;
+    }
+    if (m === 10) {
+      var lastDayOct = new Date(year, 10, 0);
+      var diffThu = (lastDayOct.getDay() - 4 + 7) % 7;
+      var lastThuOct = lastDayOct.getDate() - diffThu;
+      return d.getDate() < lastThuOct;
+    }
+    return false;
+  }
+
+  function getDstMode() {
+    return localStorage.getItem("noor_dst_mode") || "auto";
+  }
+
+  function isEffectiveSummer() {
+    var mode = getDstMode();
+    if (mode === "summer") return true;
+    if (mode === "winter") return false;
+    return isEgyptDstActive(new Date());
+  }
+
+  function getDstLabel() {
+    var mode = getDstMode();
+    var active = isEffectiveSummer();
+    if (mode === "auto") return active ? "☀️ صيفي (تلقائي)" : "❄️ شتوي (تلقائي)";
+    return active ? "☀️ توقيت صيفي" : "❄️ توقيت شتوي";
+  }
+
+  function calcDailyEgyptPrayers(lat, lng, dateObj) {
+    var d = dateObj || new Date();
+    var rad = Math.PI / 180;
+    var deg = 180 / Math.PI;
+    var start = new Date(d.getFullYear(), 0, 0);
+    var dayOfYear = Math.floor((d - start) / 86400000);
+
+    var decl = 23.44 * Math.sin(rad * (360 / 365) * (dayOfYear - 81));
+    var b = rad * (360 / 365) * (dayOfYear - 81);
+    var eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+
+    var tz = isEffectiveSummer() ? 3 : 2;
+    var solarNoon = 12 + tz - (lng / 15) - (eot / 60);
+
+    function hourAngle(angle) {
+      var cosH = (Math.sin(rad * angle) - Math.sin(rad * lat) * Math.sin(rad * decl)) / (Math.cos(rad * lat) * Math.cos(rad * decl));
+      if (cosH > 1) cosH = 1;
+      if (cosH < -1) cosH = -1;
+      return deg * Math.acos(cosH) / 15;
+    }
+
+    var fajrH = solarNoon - hourAngle(-19.5);
+    var sunriseH = solarNoon - hourAngle(-0.833);
+    var dhuhrH = solarNoon + (2 / 60);
+    var asrAngle = deg * Math.atan(1 / (1 + Math.tan(rad * Math.abs(lat - decl))));
+    var asrH = solarNoon + hourAngle(asrAngle);
+    var maghribH = solarNoon + hourAngle(-0.833);
+    var ishaH = solarNoon + hourAngle(-17.5);
+
+    function fmt12(h) {
+      h = (h + 24) % 24;
+      var hh = Math.floor(h);
+      var mm = Math.round((h - hh) * 60);
+      if (mm === 60) { hh = (hh + 1) % 24; mm = 0; }
+      var suffix = hh >= 12 ? "م" : "ص";
+      var h12 = hh % 12;
+      if (h12 === 0) h12 = 12;
+      return String(h12).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + " " + suffix;
+    }
+
+    function fmt24(h) {
+      h = (h + 24) % 24;
+      var hh = Math.floor(h);
+      var mm = Math.round((h - hh) * 60);
+      if (mm === 60) { hh = (hh + 1) % 24; mm = 0; }
+      return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+    }
+
+    return {
+      fajr: fmt12(fajrH), sunrise: fmt12(sunriseH), dhuhr: fmt12(dhuhrH),
+      asr: fmt12(asrH), maghrib: fmt12(maghribH), isha: fmt12(ishaH),
+      raw: { fajr: fmt24(fajrH), sunrise: fmt24(sunriseH), dhuhr: fmt24(dhuhrH), asr: fmt24(asrH), maghrib: fmt24(maghribH), isha: fmt24(ishaH) }
+    };
+  }
+
+  function cycleDstMode() {
+    var cur = getDstMode();
+    var next = cur === "auto" ? "summer" : (cur === "summer" ? "winter" : "auto");
+    localStorage.setItem("noor_dst_mode", next);
+    applyDailyPrayersAndBadges(true);
+  }
+
+  function createDstBadge(id) {
+    var btn = document.createElement("button");
+    btn.id = id;
+    btn.type = "button";
+    btn.innerText = getDstLabel();
+    btn.title = "اضغط للتبديل بين التوقيت التلقائي والصيفي والشتوي";
+    btn.style.cssText = "background:rgba(255,255,255,0.2);color:inherit;border:1px solid rgba(255,255,255,0.38);border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;";
+    btn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      cycleDstMode();
+    };
+    return btn;
+  }
+
+  function updatePrayerDomValues(times) {
+    var mapAr = { "الفجر": times.fajr, "الشروق": times.sunrise, "الظهر": times.dhuhr, "العصر": times.asr, "المغرب": times.maghrib, "العشاء": times.isha };
+    Object.keys(mapAr).forEach(function(label) {
+      var val = mapAr[label];
+      document.querySelectorAll("div, li, tr").forEach(function(box) {
+        var txt = (box.innerText || "").trim();
+        if (txt.indexOf(label) !== -1 && txt.length < 45) {
+          var leaf = Array.from(box.querySelectorAll("span, div, b, strong")).find(function(c) {
+            return c.children.length === 0 && /\d{1,2}:\d{2}/.test(c.innerText || "");
+          });
+          if (leaf) leaf.innerText = val;
+        }
+      });
+    });
+  }
+
+  function ensureBadges() {
+    var nextCard = document.querySelector("[class*='next-prayer'], #next-prayer-card, .hero-prayer, .prayer-hero");
+    if (!nextCard) {
+      var candidates = Array.from(document.querySelectorAll("div, section")).filter(function(el){
+        var t = (el.innerText || "");
+        return t.indexOf("الصلاة القادمة") !== -1 && t.length < 180 && el.children.length <= 5;
+      });
+      if (candidates.length > 0) nextCard = candidates[candidates.length - 1];
+    }
+    if (nextCard) {
+      var bTop = document.getElementById("noor-dst-badge-top");
+      if (!bTop) {
+        bTop = createDstBadge("noor-dst-badge-top");
+        bTop.style.marginTop = "6px";
+        nextCard.appendChild(bTop);
+      } else {
+        bTop.innerText = getDstLabel();
+      }
+    }
+
+    var locEl = Array.from(document.querySelectorAll("div, p, span")).find(function(el){
+      var t = (el.innerText || "").trim();
+      return (t.indexOf("سنورس") !== -1 || t.indexOf("الفيوم") !== -1 || t.indexOf("مصر") !== -1 || t.indexOf("الموقع") !== -1) && t.length < 85 && el.children.length <= 2;
+    });
+    if (locEl && locEl.parentElement) {
+      var bBot = document.getElementById("noor-dst-badge-bottom");
+      if (!bBot) {
+        var rowWrap = document.createElement("div");
+        rowWrap.id = "noor-loc-dst-row";
+        rowWrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:6px;";
+        bBot = createDstBadge("noor-dst-badge-bottom");
+        bBot.style.border = "1px solid rgba(148,163,184,0.4)";
+        bBot.style.background = "rgba(14,165,233,0.14)";
+        bBot.style.color = "#0284c7";
+        locEl.parentElement.insertBefore(rowWrap, locEl);
+        rowWrap.appendChild(locEl);
+        rowWrap.appendChild(bBot);
+      } else {
+        bBot.innerText = getDstLabel();
+      }
+    }
+  }
+
+  function applyDailyPrayersAndBadges(force) {
+    var now = new Date();
+    var todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var lastDate = localStorage.getItem("noor_calc_day_stamp");
+    var lat = parseFloat(localStorage.getItem("userLat") || localStorage.getItem("lat") || "29.4084");
+    var lng = parseFloat(localStorage.getItem("userLng") || localStorage.getItem("lng") || "30.8650");
+
+    var times = calcDailyEgyptPrayers(lat, lng, now);
+    window.NOOR_TODAY_PRAYERS = times;
+
+    if (force || lastDate !== todayStr) {
+      localStorage.setItem("noor_calc_day_stamp", todayStr);
+      updatePrayerDomValues(times);
+      if (typeof window.scheduleDailyAdhan === "function") {
+        try { window.scheduleDailyAdhan(); } catch(e) {}
+      }
+    }
+    ensureBadges();
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ applyDailyPrayersAndBadges(true); }, 500); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) applyDailyPrayersAndBadges(true); });
+  setInterval(function(){
+    var now = new Date();
+    var todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    if (localStorage.getItem("noor_calc_day_stamp") !== todayStr) {
+      applyDailyPrayersAndBadges(true);
+    } else {
+      ensureBadges();
+    }
+  }, 5000);
 })();
