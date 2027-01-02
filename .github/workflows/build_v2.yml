@@ -1,42 +1,55 @@
-name: Build NoorAlMuslim 2.0
+name: Build NoorAlMuslim 2.1
 on:
   push:
+    branches: [ main ]
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build APK Noor 2.0
-        run: |
-          sudo apt-get update && sudo apt-get install -y python3-pip ffmpeg
-          pip install --break-system-packages edge-tts gTTS
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
-          npx cap add android
-          mkdir -p assets android/app/src/main/res/raw
-          cp www/icon.png assets/icon.png
-          mkdir -p android/app/src/main/res/raw
-          rm -f android/app/src/main/res/raw/*.mp3 android/app/src/main/res/raw/*.ogg
-          ffmpeg -y -i www/audio/adhan_fajr.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan_fajr.mp3
-          ffmpeg -y -i www/audio/adhan_regular.mp3 -ar 44100 -ac 2 -b:a 128k android/app/src/main/res/raw/adhan.mp3
-          ls -lh android/app/src/main/res/raw/
-          npx capacitor-assets generate --android --iconBackgroundColor '#0f172a'
-          python3 patch_android.py
-          npx cap sync android
-          cd android && chmod +x gradlew
-          ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/noor_permanent.jks -Pandroid.injected.signing.store.password=Noor123456 -Pandroid.injected.signing.key.alias=noor -Pandroid.injected.signing.key.password=Noor123456
-          mv app/build/outputs/apk/release/app-release.apk ../NoorAlMuslim_2.0.apk
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/setup-node@v4
         with:
-          tag_name: Noor-2.0
-          name: تطبيق نور المسلم — إصدار النور 2.0
-          files: NoorAlMuslim_2.0.apk
+          node-version: '20'
+      - name: Setup Capacitor Android & Inject Release Signing
+        run: |
+          npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let c = fs.readFileSync(p, "utf8");
+            c = c.replace(/versionCode\s+\d+/, "versionCode 21");
+            c = c.replace(/versionName\s+"[^"]+"/, "versionName \"2.1\"");
+            const sig = "signingConfigs {\n        release {\n            storeFile file(\"noor_release.keystore\")\n            storePassword \"NoorAlMuslim2026\"\n            keyAlias \"noor_key\"\n            keyPassword \"NoorAlMuslim2026\"\n        }\n    }\n    buildTypes {";
+            c = c.replace("buildTypes {", sig);
+            c = c.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/, "$1\n            signingConfig signingConfigs.release");
+            fs.writeFileSync(p, c, "utf8");
+          '
+      - name: Generate Official Keystore & Build Signed APK
+        run: |
+          cd android
+          keytool -genkeypair -v -storetype PKCS12 -keystore app/noor_release.keystore -alias noor_key -keyalg RSA -keysize 2048 -validity 10000 -storepass NoorAlMuslim2026 -keypass NoorAlMuslim2026 -dname "CN=NoorAlMuslim, OU=App, O=Noor, L=Cairo, S=Cairo, C=EG"
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_FILE" ../NoorAlMuslim_2.1.apk
+      - name: Publish Release 2.1
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: Noor-2.1
+          name: تطبيق نور المسلم — إصدار النور 2.1
+          files: NoorAlMuslim_2.1.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
