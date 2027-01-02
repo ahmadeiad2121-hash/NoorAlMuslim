@@ -39,8 +39,8 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
-          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          ./gradlew assembleDebug
+          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           cp "$APK_FILE" ../NoorAlMuslim_2.1.apk
           BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           "$BUILD_TOOLS/apksigner" verify --verbose ../NoorAlMuslim_2.1.apk
