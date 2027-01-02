@@ -19,22 +19,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Setup Capacitor Android & Inject Release Signing
+      - name: Prepare Capacitor & Sync Assets
         run: |
-          npm install --legacy-peer-deps
+          if [ -f "package.json" ]; then
+            npm install --legacy-peer-deps
+          else
+            npm init -y
+            npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps
+          fi
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
-          node scripts/sign_gradle.js
-      - name: Generate Official Keystore & Build Signed APK
+          mkdir -p android/app/src/main/res/raw
+          cp -f www/audio/*.mp3 android/app/src/main/res/raw/ 2>/dev/null || true
+          sed -i 's/versionCode [0-9]*/versionCode 21/g' android/app/build.gradle
+          sed -i 's/versionName "[^"]*"/versionName "2.1"/g' android/app/build.gradle
+      - name: Build Unsigned Release APK & Officially Sign
         run: |
           cd android
-          keytool -genkeypair -v -storetype PKCS12 -keystore app/noor_release.keystore -alias noor_key -keyalg RSA -keysize 2048 -validity 10000 -storepass NoorAlMuslim2026 -keypass NoorAlMuslim2026 -dname "CN=NoorAlMuslim, OU=App, O=Noor, L=Cairo, S=Cairo, C=EG"
           chmod +x gradlew
           ./gradlew assembleRelease
-          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          cp "$APK_FILE" ../NoorAlMuslim_2.1.apk
+          RAW_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$RAW_APK" aligned.apk
+          keytool -genkeypair -v -storetype PKCS12 -keystore noor.keystore -alias noor -keyalg RSA -keysize 2048 -validity 10000 -storepass Noor2026 -keypass Noor2026 -dname "CN=NoorAlMuslim, OU=App, O=Noor, L=Cairo, S=Cairo, C=EG"
+          "$BUILD_TOOLS/apksigner" sign --ks noor.keystore --ks-pass pass:Noor2026 --key-pass pass:Noor2026 --out ../NoorAlMuslim_2.1.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" verify ../NoorAlMuslim_2.1.apk
       - name: Publish Release 2.1
         uses: softprops/action-gh-release@v2
         with:
