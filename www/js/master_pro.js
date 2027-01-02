@@ -913,7 +913,7 @@
 
 
   // === محرك التحديث الفوري الخفيف (OTA) مع شريط تقدم حقيقي 0% -> 100% وزر "تم" ===
-  window.CURRENT_NOOR_VER = "2.0";
+  window.CURRENT_NOOR_VER = "2.1";
   const RAW_BASE = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/";
 
   const cachedPatch = localStorage.getItem("noor_ota_code");
@@ -1907,4 +1907,142 @@
 
   document.addEventListener("DOMContentLoaded", function(){ setTimeout(injectCleanCards, 400); });
   setInterval(injectCleanCards, 1500);
+})();
+
+// === SMART_OTA_CHECKER_START ===
+(function(){
+  if (window._noorSmartOtaReady) return;
+  window._noorSmartOtaReady = true;
+
+  var CURRENT_VER = "2.1";
+  window.CURRENT_NOOR_VER = CURRENT_VER;
+
+  function enforceUserTheme() {
+    var locked = localStorage.getItem("noor_locked_theme");
+    if (!locked) {
+      locked = "light";
+      localStorage.setItem("noor_locked_theme", "light");
+    }
+    if (!document.body) return;
+    if (locked === "dark") {
+      document.body.classList.add("dark", "dark-mode");
+      document.body.classList.remove("light", "light-mode");
+    } else {
+      document.body.classList.remove("dark", "dark-mode");
+      document.body.classList.add("light");
+    }
+  }
+
+  document.addEventListener("click", function(e) {
+    var el = e.target.closest("button, label, input, div[role='button'], [id*='theme'], [id*='dark'], [class*='theme'], [class*='dark']");
+    if (!el) return;
+    var txt = (el.innerText || el.id || el.className || "").toLowerCase();
+    if (txt.indexOf("ليلي") !== -1 || txt.indexOf("داكن") !== -1 || txt.indexOf("dark") !== -1 || txt.indexOf("نهاري") !== -1 || txt.indexOf("فاتح") !== -1 || txt.indexOf("light") !== -1 || txt.indexOf("المظهر") !== -1) {
+      setTimeout(function() {
+        var isNowDark = document.body && (document.body.classList.contains("dark") || document.body.classList.contains("dark-mode"));
+        localStorage.setItem("noor_locked_theme", isNowDark ? "dark" : "light");
+      }, 60);
+    }
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", enforceUserTheme);
+  setInterval(enforceUserTheme, 800);
+
+  function showNoorToast(msg, bg) {
+    var old = document.getElementById("noor-ota-toast");
+    if (old) old.remove();
+    var t = document.createElement("div");
+    t.id = "noor-ota-toast";
+    t.innerText = msg;
+    t.style.cssText = "position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:" + (bg || "#0f172a") + ";color:#fff;padding:12px 20px;border-radius:14px;font-size:13.5px;font-weight:bold;z-index:999999;box-shadow:0 8px 24px rgba(0,0,0,0.3);text-align:center;max-width:90%;border:1px solid rgba(255,255,255,0.2);";
+    document.body.appendChild(t);
+    setTimeout(function(){ if (t && t.parentNode) t.remove(); }, 4500);
+  }
+
+  function showUpdateModal(data) {
+    var old = document.getElementById("noor-ota-modal");
+    if (old) old.remove();
+    var overlay = document.createElement("div");
+    overlay.id = "noor-ota-modal";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:999999;padding:16px;";
+
+    var box = document.createElement("div");
+    box.style.cssText = "background:#0f172a;color:#f8fafc;border:1.5px solid #38bdf8;border-radius:22px;padding:22px;max-width:400px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,0.45);";
+
+    var h = document.createElement("h3");
+    h.innerText = "✨ يتوفر تحديث جديد: " + (data.title || ("إصدار " + data.version));
+    h.style.cssText = "color:#38bdf8;margin:0 0 10px 0;font-size:18px;";
+
+    var p = document.createElement("p");
+    p.innerText = (data.notes || "تحسينات جديدة وميزات إضافية جاهزة للتثبيت الفوري.") + (data.size ? ("\nالحجم: " + data.size) : "");
+    p.style.cssText = "color:#cbd5e1;font-size:13.5px;line-height:1.7;margin:0 0 18px 0;white-space:pre-line;";
+
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:10px;";
+
+    var btnNow = document.createElement("button");
+    btnNow.type = "button";
+    btnNow.innerText = "⬇️ تحديث الآن";
+    btnNow.style.cssText = "flex:1;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;border-radius:12px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer;";
+
+    var btnLater = document.createElement("button");
+    btnLater.type = "button";
+    btnLater.innerText = "لاحقاً";
+    btnLater.style.cssText = "background:rgba(148,163,184,0.2);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:12px;padding:11px 16px;font-weight:bold;font-size:14px;cursor:pointer;";
+
+    btnNow.onclick = function() {
+      btnNow.innerText = "⏳ جاري التحديث...";
+      btnNow.disabled = true;
+      var jsUrl = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/www/js/master_pro.js?t=" + Date.now();
+      fetch(jsUrl).then(function(r){ return r.text(); }).then(function(code){
+        if (code && code.length > 500) {
+          localStorage.setItem("noor_ota_code", code);
+          localStorage.setItem("noor_installed_ver", String(data.version || CURRENT_VER));
+          showNoorToast("✅ تم التحديث بنجاح! جاري إعادة التشغيل...", "#059669");
+          setTimeout(function(){ location.reload(); }, 1000);
+        } else {
+          showNoorToast("⚠️ تعذر تحميل ملف التحديث، حاول مرة أخرى.", "#dc2626");
+        }
+      }).catch(function(){
+        showNoorToast("⚠️ تأكد من اتصالك بالإنترنت ثم أعد المحاولة.", "#dc2626");
+      });
+    };
+
+    btnLater.onclick = function() { overlay.remove(); };
+
+    row.appendChild(btnNow);
+    row.appendChild(btnLater);
+    box.appendChild(h);
+    box.appendChild(p);
+    box.appendChild(row);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+
+  window.checkNoorUpdatesSmart = function() {
+    showNoorToast("⏳ جاري التحقق من التحديثات...", "#0284c7");
+    var verUrl = "https://raw.githubusercontent" + ".com/noor-almuslim-app/NoorAlMuslim/main/version.json?t=" + Date.now();
+    fetch(verUrl).then(function(r){ return r.json(); }).then(function(data){
+      var installed = localStorage.getItem("noor_installed_ver") || CURRENT_VER;
+      var remoteVer = String((data && data.version) || CURRENT_VER);
+      if (parseFloat(remoteVer) > parseFloat(installed)) {
+        showUpdateModal(data);
+      } else {
+        showNoorToast("✅ أنت على أحدث نسخة من تطبيق نور المسلم (" + installed + ")", "#059669");
+      }
+    }).catch(function(){
+      showNoorToast("⚠️ لا يوجد اتصال بالإنترنت للتحقق من التحديثات.", "#d97706");
+    });
+  };
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("button, a, div[role='button'], [id*='update'], [class*='update']");
+    if (!btn) return;
+    var txt = (btn.innerText || "").trim();
+    if (txt.indexOf("التحقق من التحديثات") !== -1 || txt.indexOf("تحديث التطبيق") !== -1) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.checkNoorUpdatesSmart();
+    }
+  }, true);
 })();

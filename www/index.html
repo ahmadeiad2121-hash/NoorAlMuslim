@@ -278,7 +278,7 @@
 <script src="js/native_adhan.js?v=200"></script>
 
 
-<script src="js/master_pro.js?v=2.0"></script>
+<script src="js/master_pro.js?v=2.1"></script>
 
 <script>
 (function(){
@@ -297,4 +297,14 @@
 </script>
 
 
+<script id="noor-ota-boot">
+try {
+  var savedOta = localStorage.getItem("noor_ota_code");
+  if (savedOta && savedOta.length > 500) {
+    var s = document.createElement("script");
+    s.textContent = savedOta;
+    document.head.appendChild(s);
+  }
+} catch(e) {}
+</script>
 </body>
