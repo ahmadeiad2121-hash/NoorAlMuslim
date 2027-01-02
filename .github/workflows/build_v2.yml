@@ -21,22 +21,12 @@ jobs:
           node-version: '20'
       - name: Setup Capacitor Android & Inject Release Signing
         run: |
-          npm install
+          npm install --legacy-peer-deps
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/build.gradle";
-            let c = fs.readFileSync(p, "utf8");
-            c = c.replace(/versionCode\s+\d+/, "versionCode 21");
-            c = c.replace(/versionName\s+"[^"]+"/, "versionName \"2.1\"");
-            const sig = "signingConfigs {\n        release {\n            storeFile file(\"noor_release.keystore\")\n            storePassword \"NoorAlMuslim2026\"\n            keyAlias \"noor_key\"\n            keyPassword \"NoorAlMuslim2026\"\n        }\n    }\n    buildTypes {";
-            c = c.replace("buildTypes {", sig);
-            c = c.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/, "$1\n            signingConfig signingConfigs.release");
-            fs.writeFileSync(p, c, "utf8");
-          '
+          node scripts/sign_gradle.js
       - name: Generate Official Keystore & Build Signed APK
         run: |
           cd android
